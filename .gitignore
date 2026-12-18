@@ -356,8 +356,9 @@ tests/cq-edge-actual.txt
 /symmetry-standalone/
 /build/
 
-# Local preview renders (scratch)
+# Local preview renders (scratch); package images stay tracked
 /*.png
+!/mahjongkit-*.png
 
 # Python bytecode (tools/)
 __pycache__/
