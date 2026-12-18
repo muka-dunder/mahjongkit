@@ -1,0 +1,85 @@
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{mjtex}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand\case[1]{\par\medskip\textbf{#1}\hfill\break}
+\begin{document}
+\small
+
+\case{A. 34 red tiles, JP}
+\mjtiles{r1m r2m r3m r4m r5m r6m r7m r8m r9m}\\
+\mjtiles{r1p r2p r3p r4p r5p r6p r7p r8p r9p}\\
+\mjtiles{r1s r2s r3s r4s r5s r6s r7s r8s r9s}\\
+\mjtiles{r1z r2z r3z r4z r5z r6z r7z}
+
+\case{B. 34 red tiles, CN}
+{\mjsetup{tile-set=cn}
+\mjtiles{r1m r2m r3m r4m r5m r6m r7m r8m r9m}\\
+\mjtiles{r1p r2p r3p r4p r5p r6p r7p r8p r9p}\\
+\mjtiles{r1s r2s r3s r4s r5s r6s r7s r8s r9s}\\
+\mjtiles{r1z r2z r3z r4z r5z r6z r7z}\par}
+
+\case{C. honor letters and veiled honors}
+\mjtiles{rE rS rW rN rG rR rWh}\quad
+\mjtiles{<rE rS rW rN rG rR rWh>}\quad
+\mjtiles{E S W N G R Wh}
+
+\case{D. prefix ambiguity: one-letter vs two-letter honors}
+\mjtiles{rW}\mjtiles{rWh}\mjtiles{rW}\quad
+\mjtiles{rW rWh rW rWh}\quad
+\mjtiles{rWh rW}\quad
+\mjtiles{rW rW rW}
+
+\case{E. adjacent values, no spaces}
+\mjtiles{r1mr2mr3mr9m}\quad
+\mjtiles{r1m2m3m}\quad
+\mjtiles{r1p23p}\quad
+\mjtiles{r9sr9sr9s}
+
+\case{F. zero as red five}
+\mjtiles{0m 0p 0s 00m}\quad
+\mjtiles{0m0m0m}\quad
+\mjtiles{<0m 0p 0s>}\quad
+\mjtiles{0m r5m}
+
+\case{G. collapsed groups with red}
+\mjtiles{1112r3m}\quad
+\mjtiles{112233p}\quad
+\mjtiles{r1r2r3m}\quad
+\mjtiles{555z}
+
+\case{H. stacking with red}
+\mjtiles{5[r5p]55p}\quad
+\mjtiles{1[r1m]11m}\quad
+\mjtiles{<5[r5p]5p>}
+
+\case{I. annotation with red}
+\mjtiles{[r5m]5m}\quad
+\mjtiles{12[r9s]9s}\quad
+\mjtiles{<[r5p]5p>}
+
+\case{J. styles with red}
+\mjtiles{-r1m -rE =r5p}\quad
+\mjtiles{-1[r1m]1m}\quad
+\mjtiles{=rE =rWh}
+
+\case{K. veil + red}
+\mjtiles{<r1m>}\quad
+\mjtiles{<r1m r9s rE>}\quad
+\mjtiles{<r5m 5m>}\quad
+\mjtiles{<rWh>}
+
+\case{L. hand display with red}
+\mjhand{r1m r2p r3s r4z; r9m r8m; <r1p> 0s; rE rW rWh}
+
+\case{M. mixed plain and red, long run}
+\mjtiles{1m r1m 2m r2m 3m r3m 4m r4m 5m 0m 6m r6m 7m r7m 8m r8m 9m r9m}
+
+\case{N. separators and repeated calls}
+\mjtiles{r1m;r2m;r3m}\quad
+\mjtiles{r1m r2m} \mjtiles{r3m}\quad
+\mjtiles{<r1m r9p>}\quad
+\mjtiles{Cqr1m}
+
+\end{document}

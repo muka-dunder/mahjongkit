@@ -1,0 +1,25 @@
+% tests/river-rows.tex
+%
+% The top-view river is laid out in at most three rows of six entries.
+% A fourth \texttt{|} group used to create a fourth row and push the river
+% outside the content-independent table body; surplus entries must join the
+% final row instead.
+\documentclass{article}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+\ExplSyntaxOn
+\cs_new_protected:Npn \riverrows:nn #1#2
+  {
+    \prop_put:Nnn \l__mjtopview_players_prop {east-river} {#2}
+    \__mjtopview_river_box:nn {east}{0}
+    \iow_term:x { RIVER-#1=\seq_count:N \l__mjtopview_rows_seq }
+  }
+\riverrows:nn {GROUPS} {1m|2m|3m|4m}
+\riverrows:nn {TWO}    {1m,2m|3m,4m}
+\riverrows:nn {EIGHTEEN}
+  {1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p}
+\riverrows:nn {TWENTYFOUR}
+  {1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,1s,2s,3s,4s,5s,6s}
+\ExplSyntaxOff
+\end{document}

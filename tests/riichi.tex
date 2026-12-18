@@ -1,0 +1,17 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{xcolor}\usepackage{mjtex}
+\begin{document}
+% Riichi: 136 tiles, no flowers. One closed (riichi) hand; the other three
+% show chi, pon, daiminkan, kakan and ankan. The three kans reveal four dora
+% indicators (the initial one plus one per kan). Rivers have two rows; East's
+% river has a lying riichi discard and a red five.
+\mjtabletop[
+  view=east, tile-height=2.4ex, width=0.95\linewidth, table-color=green!42!black,
+  round-wind=E, round=1, honba=2, kyoutaku=1, dora={6p,9s,3z,7s},
+  dealer=auto, count-tiles=true, stick-deposits=true,
+  self ={hand=234m567m789m34p22s, river={r5s,5p,-5s,4s,2z,1p,9s,4p}, score=34000, seat-label={E}, reveal=true,riichi=true},
+  next={hand=234m67m88p, melds={-123s,5-55p}, river={2p,6z,3s,4z,3p,8p,7z,8m}, score=25000, seat-label={S}, reveal=true},
+  opposite ={hand=234m56m34s, melds={=111m,7=77p}, river={7s,4p,8m,4s,1p,8p,1s,6p}, score=24000, seat-label={W}, reveal=true},
+  prev={hand=234m678m123s4z, melds={Cq9p}, river={4p,1z,9s,6s,2p,2z,7s,5m}, score=17000, seat-label={N}, reveal=true},
+]
+\end{document}

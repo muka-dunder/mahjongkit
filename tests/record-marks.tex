@@ -1,0 +1,11 @@
+% tests/record-marks.tex
+%
+% Customised V (tsumogiri) and _ (blank) symbols must apply inside the
+% \mjmoves table, not only when called through \mjrecordmark directly.
+\documentclass{article}
+\usepackage{mjtex}
+\pagestyle{empty}
+\mjsetrecordmarks{tsumogiri={ZZZ},blank={QQQ}}
+\begin{document}
+\mjmoves{init=123m, draw={V,1m,_}, discard={V,2m,_}, final=123m}
+\end{document}

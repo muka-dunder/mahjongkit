@@ -1,0 +1,29 @@
+% tests/tabletop-river-catcode.tex
+%
+% The tabletop river key must accept an active | as a row separator, just
+% like the standalone \mjriver command.  Wraps the internal row pusher to
+% count rendered rows (2 rows expected for two groups of two entries).
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\ExplSyntaxOn
+\int_new:N \g__probe_rows_int
+\cs_set_eq:NN \__probe_river_push: \__mjtopview_river_push_row:
+\cs_set_protected:Npn \__mjtopview_river_push_row:
+  {
+    \int_gincr:N \g__probe_rows_int
+    \__probe_river_push:
+  }
+\ExplSyntaxOff
+\pagestyle{empty}
+\begin{document}
+\ExplSyntaxOn
+\char_set_catcode_active:n { 124 }
+\def|{\char124}
+\mjtabletop[view=east, tile-height=1.6ex,
+  self={river={1m,2m|3m,4m}},
+  next={river={}}, opposite={river={}}, prev={river={}}]
+\iow_term:x { TABLETOP-RIVER-ROWS=\int_use:N \g__probe_rows_int }
+\ExplSyntaxOff
+\end{document}

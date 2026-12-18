@@ -1,0 +1,22 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\begin{document}
+% East 1: kan (=> two dora indicators), melds, grey tiles, riichi (and stick),
+% a self-drawn win, full rivers, and the round-wind plate at the dealer's right.
+\mjtabletop[
+  view=east, tile-height=2.4ex, width=0.95\linewidth,
+  table-color=green!42!black,
+  round-wind=E, round=1, honba=1, kyoutaku=2, dora={4m,9s},
+  dealer=auto, count-tiles=true, stick-deposits=true,
+  self ={hand=123m456m789m123p11z,
+         river={9m,1p,-5s,3z,2m,4p,6p,8s,1z,7m}, riichi=true,
+         flowers={Spr}, score=38000, seat-label={E},  reveal=true},
+  next={hand=234m12567p234s55z, river={1m,9p,3m,<4p>,7p,-8s,6s,9s,5m,2z},
+         cover=true, flowers={Sum,Aut}, score=25000, seat-label={S}, reveal=true},
+  opposite ={melds={-123s,=777z}, hand-count=7,
+         river={9m,9p,1s,2s,3s,4z,6m,7p,5z}, score=24000, seat-label={W}},
+  prev={hand=123m456p789s22z33z, river={2z,<5z>,7p,8p,9p,1m,4m,6s,3z},
+         flowers={Win}, score=13000, seat-label={N}},
+]
+\end{document}

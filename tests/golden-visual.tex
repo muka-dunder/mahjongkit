@@ -1,0 +1,18 @@
+% tests/golden-visual.tex
+%
+% Deterministic visual fixture for the parser/flush golden check.  Compile,
+% render at 200 dpi, and compare with tests/golden/visual.png.  It covers
+% collapsed, red, flowers, veils, annotations, styles, stacking, skip
+% suppression, and multiple blocks.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+\noindent\mjhand{123m456p789s\quad<123p>}\par
+\noindent\mjhand{r5p112233s; -789m}\par
+\noindent\mjsetup{stack-gap=2pt}\mjhand{=111p;5[r5p]55p}\par
+\noindent\mjsetup{inter-tile-skip=2pt}\mjhand{123m(456p)789s}\par
+\noindent\mjhand{"A"1m;1f2f3f;Cq5p}\par
+\end{document}

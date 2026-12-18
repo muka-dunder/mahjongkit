@@ -1,0 +1,46 @@
+% tests/topview-keys.tex
+%
+% Key-surface regression for \mjtabletop: every table-level and per-seat key
+% documented in mjtex.pdf must be accepted, and the legacy synonyms must
+% still work.  The Makefile greps the log for "is unknown and is being
+% ignored", so a rename or a missing alias fails the test.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+
+\mjtabletop[
+  view=east, tile-height=1.6ex, tile-set=jp, tile-bg=false, back-color=red,
+  table-color=green!42!black, panel-fill=white, panel-text=black,
+  outer-band=true, dealer=auto, round-wind=E, round=1,
+  honba=2, kyoutaku=1, dora={4m,9s}, uradora={1p},
+  width=0.9\linewidth, count-tiles=true, total-tiles=144,
+  deposits=true, stick-deposits=true, players=4,
+  self={hand=123m456p7s//-123m, melds={-123m,5-55p}, river={1m,2m,3m},
+        flowers={Spr,Sum}, cover=false, score=25000, seat-label=E,
+        outer-label={Alice}, reveal=true, riichi=true, hand-count=10},
+  next={hand=123m456p7s, river={1p,2p}, flowers={Aut},
+        cover=true, score=25000, seat-label=S, outer-label=Bob,
+        reveal=true, riichi=false, hand-count=13},
+  opposite={hand=123m456p7s, river={1s,2s}, cover=false,
+            score=25000, seat-label=W, outer-label=Carol, reveal=false},
+  prev={hand=123m456p7s, river={1z,2z}, cover=false,
+        score=25000, seat-label=N, outer-label=Dave, reveal=false},
+]
+
+\clearpage
+
+% Pre-1.3 spellings: wind-color / text-color / seat-wind / outer.
+\mjtabletop[
+  view=south, tile-height=1.6ex, wind-color=white, text-color=black,
+  round-wind=S, round=2, dealer=next,
+  self={hand=123m, score=25000, seat-wind=S, outer=Alice, reveal=true},
+  next={hand=123m, score=25000, seat-wind=W, outer=Bob, reveal=true},
+  opposite={hand=123m, score=25000, seat-wind=N, outer=Carol, reveal=true},
+  prev={hand=123m, score=25000, seat-wind=E, outer=Dave, reveal=true},
+]
+
+\typeout{MJTOPVIEW-KEYS-OK}
+\end{document}

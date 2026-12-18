@@ -1,0 +1,56 @@
+% tests/tokenizer-order.tex
+%
+% Regression test for tokenizer output order and for literal recovery when a
+% control sequence (or an invalid continuation) interrupts a literal.
+%
+% Covered defects:
+%   * \mjtiles{WX\quad} emitted W, the quad, then X (pending backtrack
+%     character was flushed after the CS instead of before it).
+%   * \mjtiles{Sp\quad} dropped S (the state-1 flush path discarded an
+%     invalid buffer instead of recovering its longest literal prefix).
+%   * \mjtiles{Sp5m} and \mjtiles{Sp\quad5m} dropped S for the same reason.
+%
+% The expected suit error caused by the recovered 'p' suffix is redirected to
+% a warning so the document compiles cleanly; the Makefile greps ORD-* lines.
+\documentclass{article}
+\usepackage{mjtex}
+\ExplSyntaxOn
+\msg_redirect_name:nnn {mjtex} {parse/suit-no-value} {warning}
+
+\tl_new:N \l__probe_seq_tl
+
+% Append one event to the current case's sequence.
+\cs_new_protected:Npn \probelog:n #1
+  { \tl_gput_right:Nx \l__probe_seq_tl { #1 , } }
+
+% Wrap the two operations whose relative order makes the output: emission of
+% a parsed token and execution of a control sequence.  Their call order is
+% the order in which material lands in \l__mjtex_output_tl.
+\cs_set_eq:NN \__probe_emit:nn \__mjtex_emit:nn
+\cs_set_protected:Npn \__mjtex_emit:nn #1#2
+  {
+    \probelog:n { emit-\detokenize{#2} }
+    \__probe_emit:nn {#1} {#2}
+  }
+\cs_set_eq:NN \__probe_shift_cs:N \__mjtex_shift_cs:N
+\cs_set_protected:Npn \__mjtex_shift_cs:N #1
+  {
+    \probelog:n { cs-\cs_to_str:N #1 }
+    \__probe_shift_cs:N #1
+  }
+
+\cs_new_protected:Npn \probecheck:nn #1#2
+  {
+    \tl_clear:N \l__probe_seq_tl
+    \mjtiles {#2}
+    \iow_term:x { ORD-#1=\tl_to_str:V \l__probe_seq_tl }
+  }
+\ExplSyntaxOff
+\begin{document}
+\ExplSyntaxOn
+\probecheck:nn {WXQUAD}     {WX\quad}
+\probecheck:nn {SPQUAD}     {Sp\quad}
+\probecheck:nn {SP5M}       {Sp5m}
+\probecheck:nn {SPQUAD5M}   {Sp\quad5m}
+\ExplSyntaxOff
+\end{document}

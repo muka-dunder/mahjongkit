@@ -1,0 +1,52 @@
+% tests/golden.tex
+%
+% Golden output snapshot for the MPSZ parser.  Each case is parsed with the
+% internal entry point and the resulting token list is written verbatim to
+% tests/golden-actual.txt.  The point is to make a flush/tokenizer refactor
+% behaviour-preserving: the output must match tests/golden-expected.txt byte
+% for byte, not merely produce the same widths.
+\documentclass{article}
+\usepackage{mjtex}
+\begin{document}
+\ExplSyntaxOn
+% Sp5m intentionally yields a bare-suit error while still recovering S.
+\msg_redirect_name:nnn {mjtex} {parse/suit-no-value} {warning}
+\iow_new:N \g__golden_iow
+\iow_open:Nn \g__golden_iow {golden-actual.txt}
+\cs_new_protected:Npn \golden:n #1
+  {
+    \__mjtex_tiles:nn {3ex} {#1}
+    \iow_now:Nx \g__golden_iow
+      { GOLD-\detokenize{#1}=\tl_to_str:V \l__mjtex_output_tl }
+  }
+\golden:n {123m}
+\golden:n {112233p}
+\golden:n {r1m}
+\golden:n {rWh}
+\golden:n {1f2f3f}
+\golden:n {Cq1f}
+\golden:n {-123m}
+\golden:n {=111p}
+\golden:n {5[3p]55p}
+\golden:n {"A"1m}
+\golden:n {<123m>}
+\golden:n {Cq5p}
+\golden:n {(123m)}
+\golden:n {1m\quad2m}
+\golden:n {123m456p789s}
+\golden:n {WX\quad}
+\golden:n {Sp5m}
+\golden:n {1m//2p}
+\golden:n {1m()}
+\golden:n {1m()2m}
+\golden:n {1m(2m)3m}
+\dim_set:Nn \l__mjtex_intertile_skip_dim {2pt}
+\golden:n {123m}
+\golden:n {112233p}
+% A CS separator inside a skip region supplies its own gap: the deferred
+% boundary must not add a second inter-tile skip.
+\golden:n {1m(\quad2m)}
+\dim_zero:N \l__mjtex_intertile_skip_dim
+\iow_close:N \g__golden_iow
+\ExplSyntaxOff
+\end{document}

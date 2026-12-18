@@ -1,0 +1,26 @@
+% tests/river-catcode.tex
+%
+% \mjriver must split on | even when | is an active character, as it is in
+% l3doc short-verb text.  Before the argument was re-tokenised, the active
+% token did not match the split delimiter: the river collapsed into one row
+% and/or the parser reported "Unknown character '|'".
+\documentclass{article}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+\ExplSyntaxOn
+\char_set_catcode_active:n { 124 }
+\def | { \char124 }
+% Public command: must compile and split into two rows.
+\hbox_set:Nn \l_tmpa_box { \mjriver{1m,2m|3m,4m} }
+% Internal build: the same delimiter must produce two row groups.  The count
+% is read inside the box group so the local row sequence is still alive.
+\vbox_set:Nn \l_tmpa_box
+  {
+    \__mjtex_river_build:n {1m,2m|3m,4m}
+    \iow_term:x { RIVERCAT-ROWS=\seq_count:N \l__mjtex_river_rows_seq }
+  }
+\ExplSyntaxOff
+% Visible output as well, so the document itself exercises the public path.
+\mjriver{1m,2m|3m,4m}
+\end{document}

@@ -1,0 +1,41 @@
+% tests/moves-22.tex
+%
+% Twenty-two draw/discard entries in one \mjmoves table.  The second copy
+% deliberately asks for too few columns (maxcols=15) so the automatic
+% expansion to 22 columns is exercised as well.  The Makefile checks the
+% log for both OK markers and the adjusted-maxcols warning.
+\documentclass{article}
+\usepackage[landscape,margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+
+\begin{center}
+{\Large\bfseries 22 draw / 22 discard entries}\par\vspace{8pt}
+\mjmoves[tile-height=3ex,maxcols=22,turn-markers={1,6,12,18,22}]{
+  init    = 123m456p789s11z23z,
+  draw    = {1m,2m,3m,4m,5m,6m,7m,8m,9m,
+             1p,2p,3p,4p,5p,6p,7p,8p,9p,1s,2s,3s,4s},
+  discard = {1z,2z,3z,4z,5z,6z,7z,1m,2m,3m,4m,5m,6m,
+             7m,8m,9m,1p,2p,3p,4p,5p,6p},
+  final   = 123m456p789s11z223z
+}
+\end{center}
+\typeout{MOVES-22-OK}
+
+\vspace{12pt}
+\begin{center}
+{\Large\bfseries maxcols=15, automatically widened}\par\vspace{8pt}
+\mjmoves[tile-height=3ex,maxcols=15,turn-markers={1,6,12,18,22}]{
+  init    = 123m456p789s11z23z,
+  draw    = {1m,2m,3m,4m,5m,6m,7m,8m,9m,
+             1p,2p,3p,4p,5p,6p,7p,8p,9p,1s,2s,3s,4s},
+  discard = {1z,2z,3z,4z,5z,6z,7z,1m,2m,3m,4m,5m,6m,
+             7m,8m,9m,1p,2p,3p,4p,5p,6p},
+  final   = 123m456p789s11z223z
+}
+\end{center}
+\typeout{MOVES-22-AUTO-OK}
+
+\end{document}

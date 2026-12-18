@@ -1,0 +1,68 @@
+% tests/panel-center.tex
+%
+% Horizontal-alignment fixtures for the centre panel.  Each page exercises
+% a different composition: automatic rows with outer labels/dealer, a
+% rotated view with custom text, sanma with stick deposits, and rotated
+% automatic text with numeric deposits.  tests/check-panel-center.py
+% renders every page and checks every central row against the panel centre.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+
+% (1) Automatic rows, five dora, sticks, outer band and dealer.
+\mjtabletop[
+  view=east, tile-height=3ex, width=0.55\linewidth,
+  table-color=green!42!black, outer-band=true, dealer=auto,
+  round-wind=E, round=1, honba=2, kyoutaku=3,
+  dora={5p,5p,5p,5p,5p}, stick-deposits=true,
+  count-tiles=true, total-tiles=144,
+  self={hand=123m456p, score=25000, outer-label=Alice, reveal=true},
+  next={hand=123m456p, score=25000, outer-label=Bob, reveal=true},
+  opposite={hand=123m456p, score=25000, outer-label=Carol, reveal=true},
+  prev={hand=123m456p, score=25000, outer-label=Dave, reveal=true},
+]
+\clearpage
+
+% (2) Rotated view and custom two-line text (automatic rows suppressed).
+\mjtabletop[
+  view=south, tile-height=3ex, width=0.55\linewidth,
+  table-color=green!42!black,
+  round-wind=S, round=2, honba=1, kyoutaku=0,
+  center-text={East 1\newline Rest 49},
+  self={hand=123m456p, score=25000, reveal=true},
+  next={hand=123m456p, score=25000, reveal=true},
+  opposite={hand=123m456p, score=25000, reveal=true},
+  prev={hand=123m456p, score=25000, reveal=true},
+]
+\clearpage
+
+% (3) Sanma: automatic rows with three indicators and stick deposits.
+\mjtabletop[
+  view=east, tile-height=3ex, width=0.55\linewidth,
+  table-color=green!42!black, players=3,
+  round-wind=E, round=1, honba=2, kyoutaku=1,
+  dora={5p,9s,3z}, stick-deposits=true,
+  count-tiles=true, total-tiles=108,
+  self={hand=123m456p, score=25000, reveal=true},
+  next={hand=123m456p, score=25000, reveal=true},
+  opposite={hand=123m456p, score=25000, reveal=true},
+]
+\clearpage
+
+% (4) Rotated view, numeric Cont./Bet./Rest rows and two indicators.
+\mjtabletop[
+  view=west, tile-height=3ex, width=0.55\linewidth,
+  table-color=green!42!black,
+  round-wind=E, round=1, honba=2, kyoutaku=1,
+  dora={5p,9s}, stick-deposits=false,
+  count-tiles=true, total-tiles=144,
+  self={hand=123m456p, score=25000, reveal=true},
+  next={hand=123m456p, score=25000, reveal=true},
+  opposite={hand=123m456p, score=25000, reveal=true},
+  prev={hand=123m456p, score=25000, reveal=true},
+]
+
+\end{document}

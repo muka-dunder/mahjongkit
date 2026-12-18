@@ -1,0 +1,87 @@
+% tests/api.tex
+%
+% Public-command smoke test: every documented non-tabletop command is called
+% at least once, including boundary denominations and action marks.  The
+% Makefile only checks that the document compiles without a package error and
+% that the PDF exists; the point is to catch missing symbols/pages.
+\documentclass{article}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+
+\noindent Sticks:
+\mjstick{100}\mjstick{500}\mjstick{1k}\mjstick{5k}\mjstick{10k}%
+\mjstick{heaven}\mjstick{earth}\mjstick{human}\mjstick{goose}\par
+
+\noindent Group: \mjsticks{1k,100}\par
+
+\noindent Winds: \mjwind{E}\mjwind{S}\mjwind{W}\mjwind{N}\par
+
+\noindent Numbers: \mjcircnum{1}\mjcircnum{9}\mjminus\par
+
+\noindent Marks:
+\mjrecordmark{C}\mjrecordmark{P}\mjrecordmark{K}\mjrecordmark{R}%
+\mjrecordmark{T}\mjrecordmark{ri}\mjrecordmark{x}\mjrecordmark{td}%
+\mjrecordmark{t1}\mjrecordmark{t2}\mjrecordmark{V}\par
+
+\mjsetrecordnames{draw=Drawn, discard=Discarded}%
+\mjsetrecordmarks{tenpai={T!},dealt-in={X!}}%
+\mjsettablenames{cont=Cnt, bet=Dep}%
+% Second calls must merge into the property lists, not replace them.
+\mjsetrecordnames{discard=Disc2}%
+\mjsetrecordmarks{tsumogiri={V2}}%
+\mjsettablenames{bet=Bet2}%
+\ExplSyntaxOn
+\iow_term:x { API-TAB-EAST=\prop_item:Nn \g__mjtopview_tablenames_prop {east} }
+\iow_term:x { API-TAB-CONT=\prop_item:Nn \g__mjtopview_tablenames_prop {cont} }
+\iow_term:x { API-TAB-BET=\prop_item:Nn \g__mjtopview_tablenames_prop {bet} }
+\iow_term:x { API-REC-DEAL=\prop_item:Nn \g__mjtexrecord_names_prop {deal} }
+\iow_term:x { API-REC-DRAW=\prop_item:Nn \g__mjtexrecord_names_prop {draw} }
+\iow_term:x { API-MARK-TENPAI=\prop_item:Nn \g__mjtexrecord_symbols_prop {tenpai} }
+\iow_term:x { API-MARK-V=\prop_item:Nn \g__mjtexrecord_symbols_prop {tsumogiri} }
+\ExplSyntaxOff
+% F4: one unknown key per setter must warn with localisation/unknown-key,
+% must not be stored, and must not stop a known key in the same call from
+% merging.  A bare key (table names, below) must warn as well.  The
+% Makefile greps for all four warnings and for the merge checks.
+\mjsetrecordnames{draw=Drawn3, bogus=ignored}%
+\mjsetrecordmarks{tenpai={T3}, bogus=ignored}%
+\mjsettablenames{bet=Bet3, bogus=ignored, barekey}%
+\ExplSyntaxOn
+\iow_term:x { API-UNKNOWN-REC-DRAW=\prop_item:Nn \g__mjtexrecord_names_prop {draw} }
+\iow_term:x { API-UNKNOWN-MARK-TENPAI=\prop_item:Nn \g__mjtexrecord_symbols_prop {tenpai} }
+\iow_term:x { API-UNKNOWN-TAB-BET=\prop_item:Nn \g__mjtopview_tablenames_prop {bet} }
+\iow_term:x { API-UNKNOWN-BAD-REC=\prop_if_in:NnTF \g__mjtexrecord_names_prop {bogus} {PRESENT} {ABSENT} }
+\iow_term:x { API-UNKNOWN-BAD-MARK=\prop_if_in:NnTF \g__mjtexrecord_symbols_prop {bogus} {PRESENT} {ABSENT} }
+\iow_term:x { API-UNKNOWN-BAD-TAB=\prop_if_in:NnTF \g__mjtopview_tablenames_prop {bogus} {PRESENT} {ABSENT} }
+\iow_term:x { API-UNKNOWN-BAD-BARE=\prop_if_in:NnTF \g__mjtopview_tablenames_prop {barekey} {PRESENT} {ABSENT} }
+\ExplSyntaxOff
+\mjsetup{inter-tile-skip=1pt}%
+\mjhand{123m<456p>(789s)}\par
+\noindent Escape: \mjtiles{1m\mjesc{+}2m}\par
+
+\mjmoves[tile-height=3ex,maxcols=15]{
+  init    = 245788m259p169s3z5z,
+  draw    = {_,1s,C@6m,V,4p,8s},
+  discard = {9s,5z,3z,2p,9s,t1@9p,4z},
+  final   = 34578m456p68s/-678m
+}
+
+\mjriver[cols=4,row-gap=1pt]{1m,2m,3m,4m,5m,6m|7m,8m,9m}\par
+\mahjongriver[tile-height=2ex]{<1m>,r5p,-5s,9s,1f}\par
+
+\par\noindent
+Inline height: \mjget{inline-height};
+tile set: \mjget{tile-set}.\par
+
+\mjdeftileset{testset}{tile-pdf=mjtex-tiles-jp.pdf}%
+\mjsetup{tile-set=testset}\mjtiles{123m}\mjsetup{tile-set=jp}%
+
+Back: \mjsetup{back-color=red}\mjtiles{X}%
+\mjsetup{back-color=blue}\mjtiles{X}%
+\mjsetup{back-bg=symbols/back-green.pdf}\mjtiles{X}%
+\mjsetup{back-color=none}\mjtiles{X}%
+
+\typeout{MJAPI-OK}
+\end{document}

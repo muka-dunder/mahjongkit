@@ -1,0 +1,106 @@
+% tests/regression.tex
+%
+% Cross-cutting regression checks for scope isolation, nested regions,
+% expandable \mjget, custom aspect ratios, custom page-map aliases, and
+% whitespace-tolerant auxiliary commands.  The Makefile checks the REG-*
+% log markers and the absence of warnings.
+\documentclass{article}
+\usepackage{mjtex}
+\newbox\mjregA
+\newbox\mjregB
+\def\mjregcheck#1#2#3{%
+  \ifdim\dimexpr#2\relax=\dimexpr#3\relax
+    \typeout{REG-#1=OK}%
+  \else
+    \typeout{REG-#1=FAIL}%
+  \fi}
+\def\mjregdiff#1#2#3{%
+  \ifdim\dimexpr#2\relax=\dimexpr#3\relax
+    \typeout{REG-#1=FAIL}%
+  \else
+    \typeout{REG-#1=OK}%
+  \fi}
+\begin{document}
+
+% Nested \mjtiles must not let the inner call change the outer tile size.
+\setbox\mjregA=\hbox{\mjtiles[10ex]{1m\mjesc{\mjtiles[2ex]{}}3m}}
+\setbox\mjregB=\hbox{\mjtiles[10ex]{1m\mjesc{}3m}}
+\mjregcheck{NESTED-TILES}{\wd\mjregA}{\wd\mjregB}
+
+% Nested () and <...> regions are counted.
+\mjsetup{inter-tile-skip=3pt}
+\setbox\mjregA=\hbox{\mjtiles{(123m456p)}}
+\setbox\mjregB=\hbox{\mjtiles{((123m)456p)}}
+\mjregcheck{NESTED-SKIP}{\wd\mjregA}{\wd\mjregB}
+\setbox\mjregA=\hbox{\mjtiles{<1m>2m}}
+\setbox\mjregB=\hbox{\mjtiles{<<1m>>2m}}
+\mjregcheck{NESTED-GRAY}{\wd\mjregA}{\wd\mjregB}
+
+% \mjsetup is local to the current TeX group.
+\mjsetup{inter-tile-skip=2pt}
+{\mjsetup{inter-tile-skip=7pt}}
+\edef\mjregskip{\mjget{inter-tile-skip}}
+\ifdim\mjregskip=2pt
+  \typeout{REG-GROUP=OK}
+\else
+  \typeout{REG-GROUP=FAIL}
+\fi
+
+% \mjget is expandable for every documented readable key.
+\edef\mjregtileset{\mjget{tile-set}}
+\def\mjregjp{jp}
+\ifx\mjregtileset\mjregjp
+  \typeout{REG-MJGET-EXPAND=OK}
+\else
+  \typeout{REG-MJGET-EXPAND=FAIL}
+\fi
+\edef\mjreginline{\mjget{inline-height}}
+\ifdim\mjreginline=3ex
+  \typeout{REG-MJGET-DIM=OK}
+\else
+  \typeout{REG-MJGET-DIM=FAIL}
+\fi
+
+% Fraction and decimal aspect-ratio forms must agree.
+\mjdeftileset{arfrac}{tile-pdf=mjtex-tiles-jp.pdf,
+  aspect-ratio=17.4pt/24.9pt}
+\mjdeftileset{ardec}{tile-pdf=mjtex-tiles-jp.pdf,
+  aspect-ratio=0.6987951807228916}
+\mjsetup{tile-set=arfrac}\setbox\mjregA=\hbox{\mjtiles{1m/2m}}
+\mjsetup{tile-set=ardec}\setbox\mjregB=\hbox{\mjtiles{1m/2m}}
+\mjregcheck{ASPECT-RATIO}{\wd\mjregA}{\wd\mjregB}
+
+% Redeclaring the active tile set refreshes the active state (the ratio
+% drives spacing, not the image's intrinsic box).
+\mjdeftileset{live}{tile-pdf=mjtex-tiles-jp.pdf, aspect-ratio=0.5}
+\mjsetup{tile-set=live}\setbox\mjregA=\hbox{\mjtiles{1m/2m}}
+\mjdeftileset{live}{tile-pdf=mjtex-tiles-jp.pdf, aspect-ratio=1}
+\setbox\mjregB=\hbox{\mjtiles{1m/2m}}
+\mjregdiff{TILESET-RELOAD}{\wd\mjregA}{\wd\mjregB}
+
+% Custom page maps accept public aliases without listing every spelling.
+\mjdeftileset{pm}{tile-pdf=mjtex-tiles-jp.pdf,
+  page-map={1m=1, 1z=28, r1z=71, r5z=75, Spr=35, X=43}}
+\mjsetup{tile-set=pm}\mjtiles{1m,E,rE,rWh,1f,X}
+% Alias-only page map keys must resolve through normalisation too.
+\mjdeftileset{pmalias}{tile-pdf=mjtex-tiles-jp.pdf,
+  page-map={rE=71, rWh=75, 1f=35, X=43}}
+\mjsetup{tile-set=pmalias}\mjtiles{rE,rWh,1f,X}
+% Millimetre lengths produce the same decimal ratio.
+\mjdeftileset{armixed}{tile-pdf=mjtex-tiles-jp.pdf,
+  aspect-ratio=23.2mm/33.2mm}
+\mjdeftileset{ardec2}{tile-pdf=mjtex-tiles-jp.pdf,
+  aspect-ratio=0.6987951807228916}
+\mjsetup{tile-set=armixed}\setbox\mjregA=\hbox{\mjtiles{1m/2m}}
+\mjsetup{tile-set=ardec2}\setbox\mjregB=\hbox{\mjtiles{1m/2m}}
+\mjregcheck{ASPECT-MIXED}{\wd\mjregA}{\wd\mjregB}
+\typeout{REG-PAGEMAP-ALIAS=OK}
+
+% Auxiliary commands tolerate surrounding whitespace and expandable args.
+\def\mjregone{1}
+\mjstick{ 100 }\mjstick{500 }\mjwind{ E }\mjrecordmark{ V }
+\mjcircnum{ 1 }\mjcircnum{ \mjregone }
+\typeout{REG-TRIM=OK}
+
+\typeout{REG-OK}
+\end{document}

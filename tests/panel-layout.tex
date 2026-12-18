@@ -1,0 +1,84 @@
+% tests/panel-layout.tex
+%
+% Centre-panel stack regression.  The panel content is now a measured
+% vertical stack rather than fixed percentages, so this test compiles the
+% layouts that used to collide (default sticks, dora+uradora with a four-line
+% automatic text, and a four-line custom center-text) at two tile sizes, plus
+% one over-tall custom text that must shrink.  The internal measure flag also
+% reports the built stack height and the safe band to the log.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+
+\ExplSyntaxOn
+\bool_set_true:N \l__mjtopview_panel_measure_bool
+\ExplSyntaxOff
+
+\newcommand\panelcase[3]{%
+  \par\begingroup
+  \mjtabletop[
+    view=east, tile-height=#2, table-color=green!42!black,
+    round-wind=E, round=1, total-tiles=136, dealer=auto,
+    #3,
+    self={hand=123m456p, river={1m,9p}, score=34000, reveal=true},
+    next={hand=456p789p, river={2m,5p}, score=26000, reveal=true},
+    opposite={hand=789s123s, river={3p,7s}, score=25000, reveal=true},
+    prev={hand=11z22z, river={4m,6p}, score=15000, reveal=true},
+  ]%
+  \endgroup
+  \typeout{PANEL-#1-#2-OK}%
+  \clearpage
+}
+
+% (a) Default panel: dora, both stick deposit rows, and Rest.
+\panelcase{DEFAULT}{2ex}{%
+  dora={5p}, honba=1, kyoutaku=1,
+  stick-deposits=true, count-tiles=true,
+}
+\panelcase{DEFAULT}{6ex}{%
+  dora={5p}, honba=1, kyoutaku=1,
+  stick-deposits=true, count-tiles=true,
+}
+
+% (b) Dora + uradora + count-tiles, with the four automatic text lines
+% (round, Cont., Bet, Rest).
+\panelcase{DORAURA}{2ex}{%
+  dora={5p}, uradora={1m}, honba=2, kyoutaku=3,
+  stick-deposits=false, count-tiles=true,
+}
+\panelcase{DORAURA}{6ex}{%
+  dora={5p}, uradora={1m}, honba=2, kyoutaku=3,
+  stick-deposits=false, count-tiles=true,
+}
+
+% (c) Custom center-text: four lines, all automatic rows suppressed.
+\panelcase{CUSTOM}{2ex}{%
+  dora={5p}, uradora={1m}, honba=2, kyoutaku=3,
+  stick-deposits=true, count-tiles=true,
+  center-text={{\bfseries East 1}\newline
+               25000\newline
+               Cont.~1\newline
+               Rest~42},
+}
+\panelcase{CUSTOM}{6ex}{%
+  dora={5p}, uradora={1m}, honba=2, kyoutaku=3,
+  stick-deposits=true, count-tiles=true,
+  center-text={{\bfseries East 1}\newline
+               25000\newline
+               Cont.~1\newline
+               Rest~42},
+}
+
+% (d) A deliberately over-tall custom center-text exercises the text-only
+% shrink path.  The stack must still fit inside the score-free band and the
+% text must be reported as shrunk (automatic rows stay suppressed).
+\panelcase{SHRINK}{2ex}{%
+  center-text={Line 1\newline Line 2\newline Line 3\newline Line 4\newline
+               Line 5\newline Line 6\newline Line 7\newline Line 8},
+}
+
+\typeout{PANEL-LAYOUT-OK}
+\end{document}

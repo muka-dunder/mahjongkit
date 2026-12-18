@@ -1,0 +1,299 @@
+\documentclass{article}
+\usepackage[a4paper,margin=1.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKfamilyfont{zh}{Noto Serif CJK SC}
+\setCJKfamilyfont{ja}{Noto Serif CJK JP}
+\newcommand{\zh}{\CJKfamily{zh}}
+\newcommand{\ja}{\CJKfamily{ja}}
+\usepackage{mjtex}
+\usepackage{listings}
+\pagestyle{empty}
+
+\newcommand{\shot}[2]{%
+  \vspace*{\fill}%
+  \begin{center}
+    \mjtabletop[#1]%
+    \par\vspace{1.1em}%
+    {\small #2}%
+  \end{center}%
+  \vspace*{\fill}%
+  \clearpage
+}
+
+\begin{document}
+
+\vspace*{\fill}
+\begin{center}
+  {\LARGE\bfseries mjtopview\quad 顶视图牌谱效果展示}\\[0.6em]
+  {\large 四家手牌 / 副露 / 大明杠 / 四杠 / 花牌 / 短牌河 / 长牌河}\\[0.3em]
+  {\large 立直横牌 / 灰色遮罩 / 赤五 / 中央对局信息 / 外侧名牌 / 牌背重色}\\[1.2em]
+  {\small 模块 \texttt{mjtopview}\quad 命令 \verb|\mjtabletop[view=east, ...]|}\\[0.3em]
+  {\small 本册 7 个牌桌示例：东家视角、南家视角、四杠上限、日本语/无桌面色、超 18 张牌河、花牌与牌背重色}
+\end{center}
+\vspace*{\fill}
+\clearpage
+
+\shot{
+  view=east, tile-height=4ex,
+  table-color=green!42!black,
+  center-text={\zh 东1局~0本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  self={hand=123m456p7s/5s, river={1m,r5m,1s,3z,<2z>,5m,7p,-8s},
+        melds={-123m,5-55p}, score=25000, seat-label={\zh 东}, outer-label={Alice},
+        reveal=true, riichi=true},
+  next={hand=123m456p789s1z, river={1p,2p,3p,4p,r5p,6p,1s,2s,3s,4s,<5s>,6s,9s},
+        melds={-789s}, score=25000, seat-label={\zh 南}, outer-label={Bob}, reveal=true},
+  opposite={river={9m,9m,9m,1z,1z,<1z>,2z}, melds={-111p},
+        score=25000, seat-label={\zh 西}, outer-label={Carol}, hand-count=10},
+  prev={river={1s,1s,<5s>,5s,5s}, melds={555z},
+        score=25000, seat-label={\zh 北}, outer-label={Dave}, hand-count=10},
+}{1. 东家视角：外侧名牌、短牌河、立直横牌、赤五、灰遮罩、中心对局信息}
+
+\shot{
+  view=south, tile-height=4ex,
+  table-color=green!42!black,
+  center-text={\zh 南2局~1本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  next={hand=123m456p7s, river={1m,2m,3m,4m,5m,6m,-5p},
+         melds={-111m,=555z}, score=34800, seat-label={\zh 南}, outer-label={You},
+         reveal=true, riichi=true},
+  self={river={3p,4p,5p,6p,7p,8p,9p,1s}, melds={-234s},
+        score=21600, seat-label={\zh 东}, outer-label={E}, hand-count=10},
+  opposite={hand=123p456p789p11z22z, river={7s,8s,9s,1p,1p},
+        score=24000, seat-label={\zh 西}, outer-label={W}, reveal=true},
+  prev={river={2m,3m,4m,5m,6m,7m|8m,9m,1z}, melds={-777z},
+         score=19600, seat-label={\zh 北}, outer-label={N}, hand-count=10},
+}{2. 南家视角：大明杠、暗杠、立直横牌、强制换行牌河}
+
+\shot{
+  view=east, tile-height=4ex,
+  table-color=green!42!black,
+  center-text={\zh 东4局~0本场\newline 四杠子\newline 宝牌~\mjtiles{5p}},
+  self={hand=22z, melds={=111m,=555p,=111s,=111z},
+        river={1m,2m,3m,4m,5m,6m,7m}, score=48000,
+        seat-label={\zh 东}, outer-label={Suukantsu}, reveal=true},
+  next={hand=123m456p789s1z, melds={-123m},
+         river={1p,2p,3p,4p,5p,6p,7p}, score=25000,
+         seat-label={\zh 南}, outer-label={B}, reveal=true},
+  opposite={hand=123m456p789s1z, melds={-789s},
+        river={1s,2s,3s,4s,5s}, score=25000,
+        seat-label={\zh 西}, outer-label={C}, reveal=true},
+  prev={hand=123m456p789s1z, melds={-111p},
+         river={9m,9m,9m,1z,1z}, score=25000,
+         seat-label={\zh 北}, outer-label={D}, reveal=true},
+}{3. 合法上限：四杠 + 雀头（18 张，全家副露）}
+
+\shot{
+  view=north, tile-height=4ex,
+  table-color=none,
+  center-text={\ja 東1局~0本場\newline 供託なし\newline ドラ~\mjtiles{5p}},
+  self={hand=123m456p7s, river={1m,2m,3m,4m,5m,6m,-5s},
+        melds={-123m,5-55p}, score=25000, seat-label={\ja 東},
+        outer-label={\ja 東家}, reveal=true, riichi=true},
+  next={hand=123m456p789s1z, melds={-123m},
+         river={1p,2p,3p,4p}, score=25000,
+         seat-label={\ja 南}, outer-label={\ja 南家}, reveal=true},
+  opposite={hand=123m456p789s1z, melds={-111m},
+        river={1s,2s,3s}, score=25000,
+        seat-label={\ja 西}, outer-label={\ja 西家}, reveal=true},
+  prev={hand=123m456p789s1z, melds={-789s},
+         river={9m,9m}, score=25000,
+         seat-label={\ja 北}, outer-label={\ja 北家}, reveal=true},
+}{4. 日本语 / 无桌面色 / 北家视角：全家翻开}
+
+\shot{
+  view=east, tile-height=4ex,
+  table-color=green!42!black,
+  center-text={\zh 东1局~0本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  self={hand=123m456p789s11z22z,
+        river={1m,2m,3m,4m,r5m,6m,1p,2p,3p,4p,<5p>,6p,1s,2s,3s,4s,r5s,6s,7m,8m,<9m>,1z},
+        score=25000, seat-label={\zh 东}, outer-label={长河}, reveal=true},
+  next={hand=123m456p789s11z22z, river={1m,r5m,<3p>,4m,5m,6m,1p},
+         score=25000, seat-label={\zh 南}, outer-label={S}, reveal=true},
+  opposite={hand=123m456p789s11z22z,
+        river={1m,2m,3m,4m,<5m>,6m,1p,2p,3p,4p,r5p,6p,7m,8m,9m},
+        score=25000, seat-label={\zh 西}, outer-label={W}, reveal=true},
+  prev={hand=123m456p789s11z22z, river={1m,r5m,<3p>,4m,5m},
+         score=25000, seat-label={\zh 北}, outer-label={N}, reveal=true},
+}{5. 超出 18 张的牌河：前两行各 6 张，第三行承载其余；行首与中心框左边对齐，含赤五与灰遮罩}
+
+\shot{
+  view=east, tile-height=4ex,
+  table-color=green!42!black,
+  center-text={\zh 东1局~0本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  self={hand=123m456p7s, melds={-123m,5-55p}, river={1m,2m,3m},
+        flowers={Spr,Sum,Aut,Win}, score=25000,
+        seat-label={\zh 东}, outer-label={花牌：名称}, reveal=true},
+  next={hand=123m456p789s11z22z, river={1m,2m,3m,4m,5m,6m},
+        flowers={1f,2f,3f,4f}, score=25000,
+        seat-label={\zh 南}, outer-label={花牌：1f--8f}, reveal=true},
+  opposite={river={9m,9m,9m,1z,1z}, score=25000,
+        seat-label={\zh 西}, reveal=true},
+  prev={river={1s,1s,<5s>,5s}, score=25000,
+        seat-label={\zh 北}, reveal=true},
+}{6. 花牌（f 花色）：中文名称与 1f--8f 紧写，显示于座位侧方}
+
+\shot{
+  view=east, tile-height=4ex,
+  table-color=green!42!black,
+  back-color=red,
+  panel-fill=gray!18,
+  panel-text=black,
+  center-text={\zh 东1局~0本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  self={hand=123m456p7s/5s, river={1m,r5m,1s}, melds={-123m},
+        score=25000, seat-label={\zh 东}, outer-label={牌背：红}, reveal=true},
+  next={hand=123m456p789s1z, river={1p,2p,3p}, melds={-789s},
+        score=25000, seat-label={\zh 南}, outer-label={-}, reveal=true},
+  opposite={river={9m,9m,9m}, score=25000,
+        seat-label={\zh 西}, outer-label={-}, hand-count=10},
+  prev={river={1s,1s}, score=25000,
+        seat-label={\zh 北}, outer-label={-}, hand-count=10},
+}{7. 牌背重色：back-color=red，panel-fill/panel-text 自定义中心面板}
+
+\clearpage
+\section*{示例源代码}
+
+以下为上面各例的完整 \LaTeX{} 源代码（可直接替换 \texttt{tile-height}、手牌与牌河）。
+
+\subsection*{1. 东家视角：外侧名牌、短牌河、立直横牌}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible, frame=single, extendedchars=true, keepspaces=true, xleftmargin=0.5em]
+\usepackage{xcolor}
+\usepackage{xeCJK}
+\setCJKfamilyfont{zh}{Noto Serif CJK SC}
+\newcommand{\zh}{\CJKfamily{zh}}
+\usepackage{mjtex}
+
+\mjtabletop[
+  view=east, tile-height=4ex, table-color=green!42!black,
+  center-text={\zh 东1局~0本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  self={hand=123m456p7s/5s, river={1m,r5m,1s,3z,<2z>,5m,7p,-8s},
+        melds={-123m,5-55p}, score=25000,
+        seat-label={\zh 东}, outer-label={Alice}, reveal=true, riichi=true},
+  next={hand=123m456p789s1z,
+         river={1p,2p,3p,4p,r5p,6p,1s,2s,3s,4s,<5s>,6s,9s},
+         melds={-789s}, score=25000,
+         seat-label={\zh 南}, outer-label={Bob}, reveal=true},
+  opposite={river={9m,9m,9m,1z,1z,<1z>,2z}, melds={-111p},
+         score=25000, seat-label={\zh 西}, outer-label={Carol}, hand-count=10},
+  prev={river={1s,1s,<5s>,5s,5s}, melds={555z},
+         score=25000, seat-label={\zh 北}, outer-label={Dave}, hand-count=10},
+]
+\end{lstlisting}
+
+\subsection*{2. 南家视角：大明杠、暗杠、立直横牌、强制换行牌河}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible, frame=single, extendedchars=true, keepspaces=true, xleftmargin=0.5em]
+\mjtabletop[
+  view=south, tile-height=4ex, table-color=green!42!black,
+  center-text={\zh 南2局~1本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  next={hand=123m456p7s, river={1m,2m,3m,4m,5m,6m,-5p},
+         melds={-111m,=555z}, score=34800,
+         seat-label={\zh 南}, outer-label={You}, reveal=true, riichi=true},
+  self={river={3p,4p,5p,6p,7p,8p,9p,1s}, melds={-234s},
+        score=21600, seat-label={\zh 东}, outer-label={E}, hand-count=10},
+  opposite={hand=123p456p789p11z22z, river={7s,8s,9s,1p,1p},
+        score=24000, seat-label={\zh 西}, outer-label={W}, reveal=true},
+  prev={river={2m,3m,4m,5m,6m,7m|8m,9m,1z}, melds={-777z},
+        score=19600, seat-label={\zh 北}, outer-label={N}, hand-count=10},
+]
+\end{lstlisting}
+
+\subsection*{3. 合法上限：四杠 + 雀头（18 张，全家副露）}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible, frame=single, extendedchars=true, keepspaces=true, xleftmargin=0.5em]
+\mjtabletop[
+  view=east, tile-height=4ex, table-color=green!42!black,
+  center-text={\zh 东4局~0本场\newline 四杠子\newline 宝牌~\mjtiles{5p}},
+  self={hand=22z, melds={=111m,=555p,=111s,=111z},
+        river={1m,2m,3m,4m,5m,6m,7m}, score=48000,
+        seat-label={\zh 东}, outer-label={Suukantsu}, reveal=true},
+  next={hand=123m456p789s1z, melds={-123m},
+         river={1p,2p,3p,4p,5p,6p,7p}, score=25000,
+         seat-label={\zh 南}, outer-label={B}, reveal=true},
+  opposite={hand=123m456p789s1z, melds={-789s},
+        river={1s,2s,3s,4s,5s}, score=25000,
+        seat-label={\zh 西}, outer-label={C}, reveal=true},
+  prev={hand=123m456p789s1z, melds={-111p},
+         river={9m,9m,9m,1z,1z}, score=25000,
+         seat-label={\zh 北}, outer-label={D}, reveal=true},
+]
+\end{lstlisting}
+
+\subsection*{4. 日本语 / 无桌面色 / 北家视角：全家翻开}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible, frame=single, extendedchars=true, keepspaces=true, xleftmargin=0.5em]
+\usepackage{xeCJK}
+\setCJKfamilyfont{ja}{Noto Serif CJK JP}
+\newcommand{\ja}{\CJKfamily{ja}}
+\usepackage{mjtex}
+
+\mjtabletop[
+  view=north, tile-height=4ex, table-color=none,
+  center-text={\ja 東1局~0本場\newline 供託なし\newline ドラ~\mjtiles{5p}},
+  self={hand=123m456p7s, river={1m,2m,3m,4m,5m,6m,-5s},
+        melds={-123m,5-55p}, score=25000, seat-label={\ja 東},
+        outer-label={\ja 東家}, reveal=true, riichi=true},
+  next={hand=123m456p789s1z, melds={-123m},
+         river={1p,2p,3p,4p}, score=25000,
+         seat-label={\ja 南}, outer-label={\ja 南家}, reveal=true},
+  opposite={hand=123m456p789s1z, melds={-111m},
+        river={1s,2s,3s}, score=25000,
+        seat-label={\ja 西}, outer-label={\ja 西家}, reveal=true},
+  prev={hand=123m456p789s1z, melds={-789s},
+         river={9m,9m}, score=25000,
+         seat-label={\ja 北}, outer-label={\ja 北家}, reveal=true},
+]
+\end{lstlisting}
+
+\subsection*{5. 超出 18 张的牌河：前两行各 6 张，第三行承载其余}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible, frame=single, extendedchars=true, keepspaces=true, xleftmargin=0.5em]
+\mjtabletop[
+  view=east, tile-height=4ex, table-color=green!42!black,
+  center-text={\zh 东1局~0本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  self={hand=123m456p789s11z22z,
+        river={1m,2m,3m,4m,r5m,6m,1p,2p,3p,4p,<5p>,6p,1s,2s,3s,4s,r5s,6s,7m,8m,<9m>,1z},
+        score=25000, seat-label={\zh 东}, outer-label={长河}, reveal=true},
+  next={hand=123m456p789s11z22z, river={1m,r5m,<3p>,4m,5m,6m,1p},
+         score=25000, seat-label={\zh 南}, outer-label={S}, reveal=true},
+  opposite={hand=123m456p789s11z22z,
+        river={1m,2m,3m,4m,<5m>,6m,1p,2p,3p,4p,r5p,6p,7m,8m,9m},
+        score=25000, seat-label={\zh 西}, outer-label={W}, reveal=true},
+  prev={hand=123m456p789s11z22z, river={1m,r5m,<3p>,4m,5m},
+         score=25000, seat-label={\zh 北}, outer-label={N}, reveal=true},
+]
+\end{lstlisting}
+
+\subsection*{6. 花牌（f 花色）：中文名称与 1f--8f 紧写}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible, frame=single, extendedchars=true, keepspaces=true, xleftmargin=0.5em]
+\mjtabletop[
+  view=east, tile-height=4ex, table-color=green!42!black,
+  center-text={\zh 东1局~0本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  self={hand=123m456p7s, melds={-123m,5-55p}, river={1m,2m,3m},
+        flowers={Spr,Sum,Aut,Win}, score=25000,
+        seat-label={\zh 东}, outer-label={花牌：名称}, reveal=true},
+  next={hand=123m456p789s11z22z, river={1m,2m,3m,4m,5m,6m},
+        flowers={1f,2f,3f,4f}, score=25000,
+        seat-label={\zh 南}, outer-label={花牌：1f--8f}, reveal=true},
+  opposite={river={9m,9m,9m,1z,1z}, score=25000,
+        seat-label={\zh 西}, reveal=true},
+  prev={river={1s,1s,<5s>,5s}, score=25000,
+        seat-label={\zh 北}, reveal=true},
+]
+\end{lstlisting}
+
+\subsection*{7. 牌背重色：back-color=red，panel-fill/panel-text}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible, frame=single, extendedchars=true, keepspaces=true, xleftmargin=0.5em]
+\mjtabletop[
+  view=east, tile-height=4ex, table-color=green!42!black,
+  back-color=red, panel-fill=gray!18, panel-text=black,
+  center-text={\zh 东1局~0本场\newline 供托~0\newline 宝牌~\mjtiles{5p}},
+  self={hand=123m456p7s/5s, river={1m,r5m,1s}, melds={-123m},
+        score=25000, seat-label={\zh 东}, outer-label={牌背：红}, reveal=true},
+  next={hand=123m456p789s1z, river={1p,2p,3p}, melds={-789s},
+        score=25000, seat-label={\zh 南}, outer-label={-}, reveal=true},
+  opposite={river={9m,9m,9m}, score=25000,
+        seat-label={\zh 西}, outer-label={-}, hand-count=10},
+  prev={river={1s,1s}, score=25000,
+        seat-label={\zh 北}, outer-label={-}, hand-count=10},
+]
+\end{lstlisting}
+
+
+\end{document}

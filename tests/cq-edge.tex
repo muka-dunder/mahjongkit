@@ -1,0 +1,45 @@
+% tests/cq-edge.tex
+%
+% CQ boundary regressions:
+%   * a complete literal followed by more notation must keep the quad
+%     (CqE5m used to lose CqE entirely);
+%   * a control sequence after an incomplete Cq value must be re-dispatched
+%     untouched (Cq5\quad used to x-expand \quad into \hskip);
+%   * a Cq inside a value block is rejected instead of reordering output;
+%     the rest of the block (digit and suit) stays in the block, so
+%     `12Cqm` renders 1m,2m and `12Cq5p` renders 1p,2p,5p;
+%   * a nested Cq warns instead of disappearing silently.
+%
+% The token streams are written to tests/cq-edge-actual.txt and compared
+% with cq-edge-expected.txt byte for byte by the Makefile.
+\documentclass{article}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+\ExplSyntaxOn
+% The value-block rejection is intentional and tested as a warning here so
+% the run can continue to the later cases.
+\msg_redirect_name:nnn {mjtex} {parse/token-in-block} {warning}
+\iow_new:N \g__mjtex_cqedge_iow
+\iow_open:Nn \g__mjtex_cqedge_iow {cq-edge-actual.txt}
+\cs_new_protected:Npn \probecq:nn #1#2
+  {
+    \__mjtex_tiles:nn {3ex} {#2}
+    \iow_now:Nx \g__mjtex_cqedge_iow
+      { CQ-#1=\tl_to_str:V \l__mjtex_output_tl }
+  }
+\probecq:nn {E}      {CqE5m}
+\probecq:nn {S}      {CqS5m}
+\probecq:nn {RW}     {CqrW1m}
+\probecq:nn {QUAD}   {Cq5\quad}
+\probecq:nn {HSPACE} {Cq\hspace{1em}5m}
+\probecq:nn {NESTED} {CqCq5p}
+\probecq:nn {EMPTY}  {Cq}
+\probecq:nn {INBLOCK}{12Cqm}
+% Cq is rejected, but the value digit 5 and suit p that follow it are still
+% collected in the block: 12Cq5p must render as 1p,2p,5p.  This pins the
+% current "reject the Cq only" semantics rather than dropping 5p.
+\probecq:nn {INBLOCK-5P}{12Cq5p}
+\iow_close:N \g__mjtex_cqedge_iow
+\ExplSyntaxOff
+\end{document}

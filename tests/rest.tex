@@ -1,0 +1,25 @@
+% tests/rest.tex
+%
+% End-to-end Rest calculation: 5 and 6 listed dora indicators must produce
+% the same Rest (extra indicators are ignored), and trim/empty entries do
+% not count.  self hand 123m = 3 tiles, other seats hand-count 0.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+\mjtabletop[
+  view=east, tile-height=1.6ex, count-tiles=true, total-tiles=136,
+  dora={1m,2m,3m,4m,5m},
+  self={hand=123m, reveal=true},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0}
+]
+\clearpage
+\mjtabletop[
+  view=east, tile-height=1.6ex, count-tiles=true, total-tiles=136,
+  dora={1m,2m,3m,4m,5m,6m, },
+  self={hand=123m, reveal=true},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0}
+]
+\end{document}

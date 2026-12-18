@@ -1,0 +1,25 @@
+% tests/options.tex
+%
+% Package-option loading (all core options together), readback, and the
+% table-background/back-colour asset paths.
+\documentclass{article}
+\usepackage[
+  inline-height=4ex, display-height=6ex,
+  inter-tile-skip=1pt, stack-gap=2pt,
+  tile-bg, tile-set=cn, back-color=red
+]{mjtex}
+\pagestyle{empty}
+\begin{document}
+\edef\optinline{\mjget{inline-height}}
+\edef\optdisplay{\mjget{display-height}}
+\edef\optskip{\mjget{inter-tile-skip}}
+\edef\optgap{\mjget{stack-gap}}
+\edef\optset{\mjget{tile-set}}
+\def\optcn{cn}
+\ifdim\optinline=4ex \typeout{OPT-INLINE=OK}\else\typeout{OPT-INLINE=FAIL}\fi
+\ifdim\optdisplay=6ex \typeout{OPT-DISPLAY=OK}\else\typeout{OPT-DISPLAY=FAIL}\fi
+\ifdim\optskip=1pt \typeout{OPT-SKIP=OK}\else\typeout{OPT-SKIP=FAIL}\fi
+\ifdim\optgap=2pt \typeout{OPT-GAP=OK}\else\typeout{OPT-GAP=FAIL}\fi
+\ifx\optset\optcn \typeout{OPT-SET=OK}\else\typeout{OPT-SET=FAIL}\fi
+\mjtiles{1m}\mjtiles{X}\typeout{OPT-OK}
+\end{document}

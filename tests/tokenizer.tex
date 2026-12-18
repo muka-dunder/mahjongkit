@@ -1,0 +1,119 @@
+% tests/tokenizer.tex
+%
+% Regression test for the tokenizer deadlock where an honour alias
+% immediately followed by a face-down tile (WXXXX / WX / SXXXX / SX)
+% left state 1 stuck, blanking the rest of the figure and document.
+%
+% Run with:  make test
+%
+% The document asserts by measuring \wd of \hbox{\mjtiles{...}} and
+% raising \errmessage on failure, so xelatex must be run with
+% -halt-on-error.  The Makefile additionally greps the log for the
+% expected/unexpected warnings.
+\documentclass{article}
+\usepackage{mjtex}
+
+\newbox\mjtboxa
+\newbox\mjtboxb
+
+% \mjcheck{actual}{expected}: both must render to the same width and the
+% actual notation must not be blank.
+\newcommand\mjcheck[2]{%
+  \setbox\mjtboxa=\hbox{\mjtiles{#1}}%
+  \setbox\mjtboxb=\hbox{\mjtiles{#2}}%
+  \ifdim\wd\mjtboxa>0pt\else
+    \errmessage{TEST FAIL: `#1' rendered blank}%
+  \fi
+  \ifdim\wd\mjtboxa=\wd\mjtboxb\else
+    \errmessage{TEST FAIL: width of `#1' (\the\wd\mjtboxa) != `#2' (\the\wd\mjtboxb)}%
+  \fi
+}
+
+% \mjnonblank{notation}: must render something.
+\newcommand\mjnonblank[1]{%
+  \setbox\mjtboxa=\hbox{\mjtiles{#1}}%
+  \ifdim\wd\mjtboxa>0pt\else
+    \errmessage{TEST FAIL: `#1' rendered blank}%
+  \fi
+}
+
+\begin{document}
+
+% --- The reported bug: honour alias immediately followed by face-down X ---
+\mjcheck{WXXXX}{3zXXXX}
+\mjcheck{WXXX}{3zXXX}
+\mjcheck{WXX}{3zXX}
+\mjcheck{SXXXX}{2zXXXX}
+\mjcheck{SXXX}{2zXXX}
+\mjcheck{WhXXXX}{5zXXXX}
+\mjcheck{WXXXX5m}{3zXXXX5m}
+\mjcheck{SX5m}{2zX5m}
+% Minimal two-token form: the backtracked character must not be dropped
+% at end of input.
+\mjcheck{WX}{3zX}
+\mjcheck{SX}{2zX}
+
+% --- No cascade: a later, independent parse must still render ---
+\mjnonblank{WXXXX}
+\mjcheck{123m}{1m2m3m}
+
+% --- Ambiguous-prefix regression: S / W / Wh / Win / Spr / Sum ---
+\mjcheck{S}{2z}
+\mjcheck{W}{3z}
+\mjcheck{Wh}{5z}
+\mjnonblank{Spr}
+\mjnonblank{Sum}
+\mjnonblank{Win}
+\mjcheck{r5m}{5m}
+
+% --- Other literals and operators must still work ---
+\mjnonblank{N}
+\mjnonblank{G}
+\mjnonblank{R}
+\mjnonblank{E}
+\mjnonblank{X}
+\mjnonblank{Cq5p}
+\mjnonblank{CqSpr}
+\mjnonblank{r3p}
+\mjnonblank{rWh}
+\mjnonblank{"a"5m}
+% Groups inside annotations must keep their braces so a preceding CS still
+% receives them (regression: \mjesc{\ensuremath{\times}} used to lose them).
+\mjnonblank{"\mjesc{\ensuremath{\times}}2"1m}
+\mjnonblank{"\textbf{A}"1m}
+\mjnonblank{5[3p]55p}
+\mjnonblank{=111p}
+
+% --- Regression: red values, CQ red values, veiled/custom-stack literals ---
+% (Page-level assertions for rWh / CqrWh / veiled literals live in
+%  tests/pages.sh; widths alone cannot distinguish some colour variants.)
+\mjcheck{rWh}{r5z}
+\mjcheck{Cqr1m}{Cqr5p}
+\mjcheck{CqrWh}{Cqr5p}
+\mjcheck{5[E]5p}{5[1z]5p}
+\mjcheck{5[0m]5p}{5[r5m]5p}
+\mjcheck{5[Wh]5p}{5[5z]5p}
+
+% --- \hspace* must behave exactly like \hspace ---
+\setbox\mjtboxa=\hbox{\mjtiles{1p\hspace{1.5cm}2p}}%
+\setbox\mjtboxb=\hbox{\mjtiles{1p\hspace*{1.5cm}2p}}%
+\ifdim\wd\mjtboxa=\wd\mjtboxb\else
+  \errmessage{TEST FAIL: \string\hspace* differs from \string\hspace}%
+\fi
+\ifdim\wd\mjtboxa>0pt\else
+  \errmessage{TEST FAIL: hspace test rendered blank}%
+\fi
+
+% --- () must suppress inter-tile skip inside a concealed quad ---
+\mjsetup{inter-tile-skip=3pt}%
+\setbox\mjtboxa=\hbox{\mjtiles{Cq5p}}%
+\setbox\mjtboxb=\hbox{\mjtiles{(Cq5p)}}%
+\ifdim\wd\mjtboxb<\wd\mjtboxa\else
+  \errmessage{TEST FAIL: () does not suppress Cq inner skip}%
+\fi
+\mjsetup{inter-tile-skip=0pt}%
+
+% --- A genuinely invalid literal still warns (checked via the log) ---
+\mjnonblank{QX}
+
+\end{document}

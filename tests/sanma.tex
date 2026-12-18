@@ -1,0 +1,18 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{xcolor}\usepackage{mjtex}
+\begin{document}
+% Three-player (sanma) example: North is absent; count base is 108.
+\mjtabletop[
+  view=east, tile-height=2.2ex, width=0.9\linewidth,
+  table-color=green!42!black,
+  players=3, round-wind=E, round=1, dealer=auto,
+  honba=1, kyoutaku=1, dora={9p},
+  count-tiles=true, stick-deposits=true,
+  self    ={hand=111m123p456p789s1z,
+             river={9m,1p}, score=42000, seat-label={E}, reveal=true},
+  next    ={hand=19m789p123s33z, melds={-456s},
+             river={1s,9p,2z}, score=33000, seat-label={S}, reveal=true},
+  opposite={hand=19m99p789s44z, melds={Cq1p},
+             river={9s,2p,3z}, score=25000, seat-label={W}, reveal=true},
+]
+\end{document}

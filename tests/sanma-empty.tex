@@ -1,0 +1,22 @@
+% tests/sanma-empty.tex
+%
+% Regression test for the empty North seat in three-player (sanma) mode.
+% Supplying data for the relative seat that resolves to North must warn and
+% ignore that data; previously the seat still received its riichi stick and
+% outer label ("GhostSeat" below appeared in the output).
+%
+% The Makefile checks the sanma-empty-seat warning and that the ghost outer
+% label does not appear in the PDF text.
+\documentclass[border=2pt]{standalone}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\begin{document}
+\mjtabletop[
+  view=east, tile-height=2.2ex, width=0.9\linewidth,
+  players=3, round-wind=E, round=1, honba=0,
+  self    ={hand=19m123p456p789s11z, reveal=true, river={1m,9m}},
+  next    ={hand=19m789p123s456s22z, reveal=true, river={1p,9p}},
+  opposite={hand=19m111p999p123s33z, reveal=true, river={1s,9s}},
+  prev    ={riichi=true, outer-label={GhostSeat}, score=99000},
+]
+\end{document}

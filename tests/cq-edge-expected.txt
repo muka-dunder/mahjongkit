@@ -1,0 +1,9 @@
+CQ-E=\__mjtex_tile:n {X}\hspace {0.0pt}\__mjtex_tile:n {1z}\hspace {0.0pt}\__mjtex_tile:n {1z}\hspace {0.0pt}\__mjtex_tile:n {X}\hspace {0.0pt}\__mjtex_tile:n {5m}
+CQ-S=\__mjtex_tile:n {X}\hspace {0.0pt}\__mjtex_tile:n {2z}\hspace {0.0pt}\__mjtex_tile:n {2z}\hspace {0.0pt}\__mjtex_tile:n {X}\hspace {0.0pt}\__mjtex_tile:n {5m}
+CQ-RW=\__mjtex_tile:n {X}\hspace {0.0pt}\__mjtex_tile:n {rW}\hspace {0.0pt}\__mjtex_tile:n {rW}\hspace {0.0pt}\__mjtex_tile:n {X}\hspace {0.0pt}\__mjtex_tile:n {1m}
+CQ-QUAD=\hspace {\l__mjtex_quad_dim }
+CQ-HSPACE=\hspace {1em}\__mjtex_tile:n {5m}
+CQ-NESTED=\__mjtex_tile:n {X}\hspace {0.0pt}\__mjtex_tile:n {5p}\hspace {0.0pt}\__mjtex_tile:n {5p}\hspace {0.0pt}\__mjtex_tile:n {X}
+CQ-EMPTY=
+CQ-INBLOCK=\__mjtex_tile:n {1m}\hspace {0.0pt}\__mjtex_tile:n {2m}
+CQ-INBLOCK-5P=\__mjtex_tile:n {1p}\hspace {0.0pt}\__mjtex_tile:n {2p}\hspace {0.0pt}\__mjtex_tile:n {5p}

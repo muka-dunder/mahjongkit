@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{geometry}
+\geometry{paperwidth=20cm,paperheight=20cm,margin=1cm}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+
+% All four seats receive the same key list so the diagram must be
+% invariant under a 90-degree rotation (centre game info is suppressed).
+\newcommand{\symmetricfour}[2]{%
+  \mjtabletop[
+    view=east, tile-height=2ex, width=\linewidth,
+    table-color=green!42!black, center-text={\phantom{0}},
+    self={#2}, next={#2}, opposite={#2}, prev={#2}]%
+}
+
+\begin{document}
+
+\symmetricfour{Square container: no melds, no riichi}
+  {hand=123m456p789s11z22z, river={1m,2m,3m,4m,5m,6m,1p,2p,3p,4p,5p,6p,1s,2s,3s,4s,5s,6s}, score=25000, seat-label=X, reveal=true}
+\clearpage
+
+\symmetricfour{Square container: horizontal melds, no riichi}
+  {hand=123m456p7s, melds={-123m,5-55p}, river={1m,2m,3m,4m,5m,6m,1p,2p,3p,4p,5p,6p,1s,2s,3s,4s,5s,6s},
+   score=25000, seat-label=X, reveal=true}
+\clearpage
+
+\symmetricfour{Square container: no melds, riichi}
+  {hand=123m456p789s11z22z, river={1m,2m,3m,4m,5m,6m,1p,2p,3p,4p,5p,6p,1s,2s,3s,4s,5s,6s}, score=25000, seat-label=X,
+   reveal=true, riichi=true}
+\clearpage
+
+\symmetricfour{Square container: melds, riichi, full 18-tile river}
+  {hand=123m456p7s, melds={-123m,5-55p},
+   river={1m,2m,3m,4m,5m,6m,1p,2p,3p,4p,5p,6p,1s,2s,3s,4s,5s,6s},
+   score=25000, seat-label=X, reveal=true, riichi=true}
+\clearpage
+
+\symmetricfour{Square container: three melds, riichi, full river}
+  {hand=123m1z, melds={-123m,5-55p,789s},
+   river={1m,2m,3m,4m,5m,6m,1p,2p,3p,4p,5p,6p,1s,2s,3s,4s,5s,6s},
+   score=25000, seat-label=X, reveal=true, riichi=true}
+
+\end{document}

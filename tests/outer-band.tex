@@ -1,0 +1,32 @@
+% tests/outer-band.tex
+%
+% Outer-label band regression for F8.  With table-color the visible table box
+% is wider than \l__mjtopview_side_dim because \colorbox adds \fboxsep on each
+% side.  outer-band=true must use the measured table-box width so \hfill
+% labels reach both ends of the coloured edge.  This fixture only needs to
+% compile cleanly; the Makefile checks for no Package mjtex error and for
+% OUTER-BAND-OK in the log.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+
+\mjtabletop[
+  view=east, tile-height=3ex,
+  table-color=green!42!black, outer-band=true,
+  round-wind=E, round=1, total-tiles=136, dealer=auto,
+  honba=1, kyoutaku=1, count-tiles=true,
+  self={hand=123m456p, river={1m,9p}, score=34000,
+        outer-label={\hfill East\hfill}, reveal=true},
+  next={hand=456p789p, river={2m,5p}, score=26000,
+        outer-label={\hfill South\hfill}, reveal=true},
+  opposite={hand=789s123s, river={3p,7s}, score=25000,
+        outer-label={\hfill West\hfill}, reveal=true},
+  prev={hand=11z22z, river={4m,6p}, score=15000,
+        outer-label={\hfill North\hfill}, reveal=true},
+]
+
+\typeout{OUTER-BAND-OK}
+\end{document}

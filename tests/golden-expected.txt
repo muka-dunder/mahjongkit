@@ -1,0 +1,24 @@
+GOLD-123m=\__mjtex_tile:n {1m}\hspace {0.0pt}\__mjtex_tile:n {2m}\hspace {0.0pt}\__mjtex_tile:n {3m}
+GOLD-112233p=\__mjtex_tile:n {1p}\hspace {0.0pt}\__mjtex_tile:n {1p}\hspace {0.0pt}\__mjtex_tile:n {2p}\hspace {0.0pt}\__mjtex_tile:n {2p}\hspace {0.0pt}\__mjtex_tile:n {3p}\hspace {0.0pt}\__mjtex_tile:n {3p}
+GOLD-r1m=\__mjtex_tile:n {r1m}
+GOLD-rWh=\__mjtex_tile:n {rWh}
+GOLD-1f2f3f=\__mjtex_tile:n {1f}\hspace {0.0pt}\__mjtex_tile:n {2f}\hspace {0.0pt}\__mjtex_tile:n {3f}
+GOLD-Cq1f=\__mjtex_tile:n {X}\hspace {0.0pt}\__mjtex_tile:n {1f}\hspace {0.0pt}\__mjtex_tile:n {1f}\hspace {0.0pt}\__mjtex_tile:n {X}
+GOLD--123m=\__mjtex_make_rotated:n {\__mjtex_tile:n {1m}}\hspace {0.0pt}\__mjtex_tile:n {2m}\hspace {0.0pt}\__mjtex_tile:n {3m}
+GOLD-=111p=\__mjtex_stack_dup:n {\__mjtex_tile:n {1p}}\hspace {0.0pt}\__mjtex_tile:n {1p}\hspace {0.0pt}\__mjtex_tile:n {1p}
+GOLD-5[3p]55p=\__mjtex_tile:n {5p}\hspace {0.0pt}\__mjtex_stack:nn {\__mjtex_tile:n {3p}}{\__mjtex_tile:n {5p}}\hspace {0.0pt}\__mjtex_tile:n {5p}
+GOLD-"A"1m=\__mjtex_make_annotation:nn {A}{\__mjtex_tile:n {1m}}
+GOLD-<123m>=\__mjtex_take_tile:n {1m}\hspace {0.0pt}\__mjtex_take_tile:n {2m}\hspace {0.0pt}\__mjtex_take_tile:n {3m}
+GOLD-Cq5p=\__mjtex_tile:n {X}\hspace {0.0pt}\__mjtex_tile:n {5p}\hspace {0.0pt}\__mjtex_tile:n {5p}\hspace {0.0pt}\__mjtex_tile:n {X}
+GOLD-(123m)=\__mjtex_tile:n {1m}\__mjtex_tile:n {2m}\__mjtex_tile:n {3m}
+GOLD-1m\quad 2m=\__mjtex_tile:n {1m}\hspace {\l__mjtex_quad_dim }\__mjtex_tile:n {2m}
+GOLD-123m456p789s=\__mjtex_tile:n {1m}\hspace {0.0pt}\__mjtex_tile:n {2m}\hspace {0.0pt}\__mjtex_tile:n {3m}\hspace {0.0pt}\__mjtex_tile:n {4p}\hspace {0.0pt}\__mjtex_tile:n {5p}\hspace {0.0pt}\__mjtex_tile:n {6p}\hspace {0.0pt}\__mjtex_tile:n {7s}\hspace {0.0pt}\__mjtex_tile:n {8s}\hspace {0.0pt}\__mjtex_tile:n {9s}
+GOLD-WX\quad =\__mjtex_tile:n {3z}\hspace {0.0pt}\__mjtex_tile:n {X}\hspace {\l__mjtex_quad_dim }
+GOLD-Sp5m=\__mjtex_tile:n {2z}\hspace {0.0pt}\__mjtex_tile:n {5m}
+GOLD-1m//2p=\__mjtex_tile:n {1m}\hfill \__mjtex_tile:n {2p}
+GOLD-1m()=\__mjtex_tile:n {1m}
+GOLD-1m()2m=\__mjtex_tile:n {1m}\hspace {0.0pt}\__mjtex_tile:n {2m}
+GOLD-1m(2m)3m=\__mjtex_tile:n {1m}\hspace {0.0pt}\__mjtex_tile:n {2m}\hspace {0.0pt}\__mjtex_tile:n {3m}
+GOLD-123m=\__mjtex_tile:n {1m}\hspace {2.0pt}\__mjtex_tile:n {2m}\hspace {2.0pt}\__mjtex_tile:n {3m}
+GOLD-112233p=\__mjtex_tile:n {1p}\hspace {2.0pt}\__mjtex_tile:n {1p}\hspace {2.0pt}\__mjtex_tile:n {2p}\hspace {2.0pt}\__mjtex_tile:n {2p}\hspace {2.0pt}\__mjtex_tile:n {3p}\hspace {2.0pt}\__mjtex_tile:n {3p}
+GOLD-1m(\quad 2m)=\__mjtex_tile:n {1m}\hspace {\l__mjtex_quad_dim }\__mjtex_tile:n {2m}

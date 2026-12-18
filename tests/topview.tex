@@ -1,0 +1,95 @@
+\documentclass{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{xeCJK}
+\setCJKfamilyfont{zh}{Noto Serif CJK SC}
+\newcommand{\zh}{\CJKfamily{zh}}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+
+\section*{Top-view table (default East at bottom)}
+
+\mjtabletop[
+  view=east,
+  tile-height=1.8ex,
+  width=0.9\linewidth,
+  table-color=green!42!black,
+  round-wind=E, round=1, honba=0, kyoutaku=1,
+  dora=5p,
+  self={hand=123m456p7s/5s, river={1m,9p,1s,3z,2z,5m,7p,8s,4z}, melds={-123m,5-55p}, score=25000, seat-label=Alice, reveal=true, riichi=true},
+  next={river={1p,2p,3p,4p,5p,6p,7p}, melds={-789s}, score=25000, hand-count=10, riichi=true},
+  opposite={river={9m,9m,9m,1z,1z,1z,2z,2z}, melds={-111p}, score=25000, hand-count=10},
+  prev={river={1s,1s,1s,2s,2s}, melds={555z}, score=25000, hand-count=10},
+]
+
+\clearpage
+
+\section*{View from South, one opponent revealed, custom centre text}
+
+\mjtabletop[
+  view=south,
+  tile-height=1.8ex,
+  width=0.9\linewidth,
+  table-color=green!42!black,
+  round-wind=S, round=2, honba=1, kyoutaku=0,
+  dora=3s, uradora=7m,
+  center-text={South 2\newline Cont. 1\newline Dora 3s\newline Wall 42},
+  next={hand=123m456p7s, river={1m,1m,9p,9p,1z,2z,3z}, melds={-111m,=555z}, score=34800, seat-label=You, reveal=true},
+  self={river={3p,4p,5p}, melds={-234s}, score=21600, hand-count=10},
+  opposite={river={7s,8s,9s,1p,1p}, score=24000, reveal=true, hand=123p456p789p11z22z},
+  prev={river={2m,3m,4m,5m,6m,7m,8m,9m}, melds={-777z}, score=19600, hand-count=10},
+]
+
+\clearpage
+
+\section*{No table colour, three horizontal melds}
+
+\mjtabletop[
+  view=east, tile-height=1.8ex, width=0.7\linewidth,
+  round-wind=E, round=1, honba=0, kyoutaku=0, dora=1z,
+  self={hand=123m1z, melds={-123m,5-55p,789s}, score=25000, reveal=true, riichi=true},
+  next={melds={-789s}, score=25000, hand-count=10},
+  prev={river={1s,2s}, score=25000},
+]
+
+
+\clearpage
+
+\section*{Short rivers, riichi sideways discard, four winds, centre info and outer names}
+
+\mjtabletop[
+  view=east, tile-height=1.8ex, width=0.9\linewidth,
+  table-color=green!42!black,
+  center-text={\zh 东1局~0本场\newline 供托~0\newline 宝牌},
+  self={hand=123m456p789s11z22z, river={1m,2m,3m,4m,5m,6m,-5s}, score=25000, seat-label={\zh 东}, outer-label={Alice}, reveal=true, riichi=true},
+  next={hand=123m456p789s11z22z, river={1m,2m,3m,4m,5m,6m,1p}, score=25000, seat-label={\zh 南}, outer-label={Bob}, reveal=true},
+  opposite={hand=123m456p789s11z22z, river={1m,2m,3m,4m,5m,6m,1p,2p}, score=25000, seat-label={\zh 西}, outer-label={Carol}, reveal=true},
+  prev={hand=123m456p789s11z22z, river={1m,2m,3m,4m,5m}, score=25000, seat-label={\zh 北}, outer-label={Dave}, reveal=true},
+]
+
+\clearpage
+
+\section*{Back recolouring and centre-panel colours (canonical keys)}
+
+\mjtabletop[
+  view=east,
+  tile-height=1.8ex,
+  width=0.9\linewidth,
+  table-color=green!42!black,
+  back-color=red,
+  panel-fill=yellow!22,
+  panel-text=black,
+  round-wind=E, round=1, honba=0, kyoutaku=0,
+  dora=5p,
+  self={hand=123m456p7s/5s, river={1m,9p,1s}, melds={-123m},
+        score=25000, seat-label=East, outer-label={Alice}, reveal=true},
+  next={river={1p,2p,3p}, melds={-789s}, score=25000,
+        seat-label=South, outer-label={Bob}, reveal=true},
+  opposite={river={9m,9m,9m}, score=25000,
+        seat-label=West, outer-label={Carol}, hand-count=10},
+  prev={river={1s,1s}, score=25000,
+        seat-label=North, outer-label={Dave}, hand-count=10},
+]
+
+\end{document}

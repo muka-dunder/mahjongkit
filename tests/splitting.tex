@@ -1,0 +1,21 @@
+% tests/splitting.tex
+%
+% API-level separators (|, comma, semicolon, //) inside annotation quotes
+% must stay inside their cell; they must not split entries or swallow tiles.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mjtex}
+\pagestyle{empty}
+\begin{document}
+\mjriver{"a|b"1m,"a,b"2m}\par
+\mjmoves{init=123m, draw={"a,b"1m,V}, discard={"c;d"2m,_}, final=123m}\par
+\mjtabletop[
+  view=east, tile-height=1.6ex, count-tiles=true,
+  dora={"a,b"1m},
+  self={hand={"a//b"1m}, melds={"a;b"1m,"c,d"2m},
+        river={"a|b"3m,"c,d"4m}, reveal=true},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0}
+]
+\typeout{SPLITTING-OK}
+\end{document}
