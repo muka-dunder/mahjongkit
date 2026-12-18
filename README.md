@@ -103,6 +103,10 @@ Top-view tables: the manual’s legal East 1 riichi example, with revealed hands
 
 Game records: `\mjmoves` builds a play-by-play table of up to six rows for the initial hand, draws, discards, and final hand; the gallery image shows a Deal/Draw/Discard/Final four-row excerpt with turn markers.
 
+<p align="center"><img src="imgs/gallery-symbols.png" alt="Auxiliary symbols: Japanese point sticks 10k to 100, four Chinese sticks labelled heaven, earth, human and goose, and the orange East, South, West and North round-wind plates used as dealer markers" width="80%"></p>
+
+Auxiliary symbols: Japanese score sticks (`10k`, `5k`, `1k`, `500`, `100`), Chinese score sticks (`heaven`, `earth`, `human`, `goose`), and the orange round-wind plates (`\mjwind{E}`, `\mjwind{S}`, `\mjwind{W}`, `\mjwind{N}`), which are also drawn as the dealer marker in top-view tables.
+
 Centre-panel styling is covered in the manual’s “Centre-panel styles” subsection: `panel-fill` and `panel-text` set the panel colours, `center-text` replaces the automatic panel content (including the dora, deposit, and Rest lines), and `\mjsettablenames` localises the panel strings.
 
 ## What you get

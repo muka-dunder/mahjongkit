@@ -36,7 +36,9 @@ for f in \
   tex/latex/mjtex/symbols/back-black.pdf \
   tex/latex/mjtex/symbols/back-white.pdf \
   imgs/banner.png \
-  doc/latex/mjtex/imgs/banner.png
+  imgs/gallery-symbols.png \
+  doc/latex/mjtex/imgs/banner.png \
+  doc/latex/mjtex/imgs/gallery-symbols.png
 do
   test -f "$BASE/$f" || fail "CTAN archive missing mjtex/$f"
 done

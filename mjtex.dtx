@@ -6951,15 +6951,21 @@ The Current Maintainer of this work is muka-dunder.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_wind_render:n #1
   {
+    % \baselineskip can be zero inside a tabular cell; fall back to the
+    % current font's em so the wind plate does not expand to its raw PDF
+    % page size in that case.
+    \dim_set:Nn \l_tmpa_dim { 1.2 \baselineskip }
+    \dim_compare:nNnT { \l_tmpa_dim } < { 1pt }
+      { \dim_set:Nn \l_tmpa_dim { 1.2 em } }
     \str_case:nnF {#1}
       {
-        {E} { \includegraphics[height=1.2\baselineskip,
+        {E} { \includegraphics[height=\l_tmpa_dim,
         page=1]{symbols/wind-markers.pdf} }
-        {S} { \includegraphics[height=1.2\baselineskip,
+        {S} { \includegraphics[height=\l_tmpa_dim,
         page=2]{symbols/wind-markers.pdf} }
-        {W} { \includegraphics[height=1.2\baselineskip,
+        {W} { \includegraphics[height=\l_tmpa_dim,
         page=3]{symbols/wind-markers.pdf} }
-        {N} { \includegraphics[height=1.2\baselineskip,
+        {N} { \includegraphics[height=\l_tmpa_dim,
         page=4]{symbols/wind-markers.pdf} }
       }
       { \msg_warning:nnn {mjtex} {invalid-wind} {#1} }

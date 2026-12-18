@@ -27,7 +27,8 @@ SYMBOLS = $(BG) symbols/star.pdf symbols/sticks.pdf symbols/wind-markers.pdf \
           symbols/back-yellow.pdf symbols/back-purple.pdf \
           symbols/back-orange.pdf symbols/back-black.pdf symbols/back-white.pdf
 IMGS = imgs/banner.png imgs/gallery-tiles.png imgs/gallery-notation.png \
-       imgs/gallery-tabletop.png imgs/gallery-record.png
+       imgs/gallery-tabletop.png imgs/gallery-record.png \
+       imgs/gallery-symbols.png
 
 # Package version and date, parsed from \ProvidesExplPackage in the .dtx
 VERSION = $(shell sed -n 's/.*ProvidesExplPackage{mjtex}{[^}]*}{\([^}]*\)}.*/\1/p' $(DTX))

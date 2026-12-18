@@ -102,5 +102,18 @@
 \mjcircnum{ 1 }\mjcircnum{ \mjregone }
 \typeout{REG-TRIM=OK}
 
+% \mjwind must stay a sensible size inside a tabular cell, where
+% \baselineskip is zero.
+\sbox\mjregA{\begin{tabular}{@{}c@{}}\mjwind{E}\end{tabular}}
+\ifdim\ht\mjregA > 10pt
+  \ifdim\ht\mjregA < 30pt
+    \typeout{REG-WIND-TABULAR=OK}
+  \else
+    \typeout{REG-WIND-TABULAR=FAIL}
+  \fi
+\else
+  \typeout{REG-WIND-TABULAR=FAIL}
+\fi
+
 \typeout{REG-OK}
 \end{document}
