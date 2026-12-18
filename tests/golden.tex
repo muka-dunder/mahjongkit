@@ -6,18 +6,18 @@
 % behaviour-preserving: the output must match tests/golden-expected.txt byte
 % for byte, not merely produce the same widths.
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \begin{document}
 \ExplSyntaxOn
 % Sp5m intentionally yields a bare-suit error while still recovering S.
-\msg_redirect_name:nnn {mjtex} {parse/suit-no-value} {warning}
+\msg_redirect_name:nnn {mahjongkit} {parse/suit-no-value} {warning}
 \iow_new:N \g__golden_iow
 \iow_open:Nn \g__golden_iow {golden-actual.txt}
 \cs_new_protected:Npn \golden:n #1
   {
-    \__mjtex_tiles:nn {3ex} {#1}
+    \__mahjongkit_tiles:nn {3ex} {#1}
     \iow_now:Nx \g__golden_iow
-      { GOLD-\detokenize{#1}=\tl_to_str:V \l__mjtex_output_tl }
+      { GOLD-\detokenize{#1}=\tl_to_str:V \l__mahjongkit_output_tl }
   }
 \golden:n {123m}
 \golden:n {112233p}
@@ -40,13 +40,13 @@
 \golden:n {1m()}
 \golden:n {1m()2m}
 \golden:n {1m(2m)3m}
-\dim_set:Nn \l__mjtex_intertile_skip_dim {2pt}
+\dim_set:Nn \l__mahjongkit_intertile_skip_dim {2pt}
 \golden:n {123m}
 \golden:n {112233p}
 % A CS separator inside a skip region supplies its own gap: the deferred
 % boundary must not add a second inter-tile skip.
 \golden:n {1m(\quad2m)}
-\dim_zero:N \l__mjtex_intertile_skip_dim
+\dim_zero:N \l__mahjongkit_intertile_skip_dim
 \iow_close:N \g__golden_iow
 \ExplSyntaxOff
 \end{document}

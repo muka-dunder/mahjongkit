@@ -16,7 +16,7 @@ cd "$ROOT"
 mkdir -p "$OUT"
 failed=0
 
-latex -interaction=nonstopmode -halt-on-error mjtex.ins >/dev/null 2>&1
+latex -interaction=nonstopmode -halt-on-error mahjongkit.ins >/dev/null 2>&1
 
 label() {
   case "$1:$2" in

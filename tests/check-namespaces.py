@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Guard the mjtex module namespace contract.
+"""Guard the mahjongkit module namespace contract.
 
-`mjtex.dtx` is a single source file with three docstrip module regions:
-core (`%<@@=mjtex>`), record (`%<@@=mjtexrecord>`) and topview
+`mahjongkit.dtx` is a single source file with three docstrip module regions:
+core (`%<@@=mahjongkit>`), record (`%<@@=mahjongkitrecord>`) and topview
 (`%<@@=mjtopview>`).  Module-local `\\@@_...` definitions therefore get the
-matching `\\__mjtex_...`, `\\__mjtexrecord_...` or `\\__mjtopview_...`
-prefix in the generated `mjtex.sty`.
+matching `\\__mahjongkit_...`, `\\__mahjongkitrecord_...` or `\\__mjtopview_...`
+prefix in the generated `mahjongkit.sty`.
 
 This check fails if a module region defines an explicitly core-prefixed
 internal function/variable (a sign that the definition escaped its module),
@@ -21,8 +21,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DTX = ROOT / "mjtex.dtx"
-STY = ROOT / "mjtex.sty"
+DTX = ROOT / "mahjongkit.dtx"
+STY = ROOT / "mahjongkit.sty"
 
 SWITCH = re.compile(r"^%<@@=([A-Za-z0-9]*)>")
 DEF = re.compile(
@@ -32,7 +32,7 @@ DEF = re.compile(
     r"[A-Za-z_]*(?::[A-Za-z]+)?\s+"
     r"(\\(?:[lgc]_)?@@_[A-Za-z0-9_:]+|\\__[A-Za-z0-9_:]+)"
 )
-PREFIX = re.compile(r"\\(__mjtex(?:record|topview)?_)")
+PREFIX = re.compile(r"\\(__mahjongkit(?:record|topview)?_)")
 
 
 def regions():
@@ -54,7 +54,7 @@ def regions():
 
 def main() -> int:
     failures: list[str] = []
-    counts = {"mjtex": 0, "mjtexrecord": 0, "mjtopview": 0}
+    counts = {"mahjongkit": 0, "mahjongkitrecord": 0, "mjtopview": 0}
     module_regions = 0
     for module, start, end, body in regions():
         if module is None:
@@ -84,20 +84,20 @@ def main() -> int:
         failures.append(
             f"expected >=3 module regions, found {module_regions}"
         )
-    for module in ("mjtex", "mjtexrecord", "mjtopview"):
+    for module in ("mahjongkit", "mahjongkitrecord", "mjtopview"):
         if counts.get(module, 0) == 0:
             failures.append(f"no explicit {module}-prefixed definitions found")
 
     if STY.exists():
         sty = STY.read_text(encoding="utf-8", errors="replace")
-        for module in ("mjtex", "mjtexrecord", "mjtopview"):
+        for module in ("mahjongkit", "mahjongkitrecord", "mjtopview"):
             if f"\\__{module}_" not in sty:
-                failures.append(f"generated mjtex.sty lacks \\__{module}_ names")
+                failures.append(f"generated mahjongkit.sty lacks \\__{module}_ names")
         # A documentation-only command must never leak into the generated package.
         if "\\clearpage" in sty:
-            failures.append("generated mjtex.sty contains a leaked \\clearpage")
+            failures.append("generated mahjongkit.sty contains a leaked \\clearpage")
         if "\\begin{documentation}" in sty:
-            failures.append("generated mjtex.sty contains documentation markup")
+            failures.append("generated mahjongkit.sty contains documentation markup")
 
     if failures:
         print("FAIL: module namespace violations:")
@@ -106,7 +106,7 @@ def main() -> int:
         return 1
     print(
         "namespace contract: OK "
-        f"(core={counts['mjtex']} record={counts['mjtexrecord']} "
+        f"(core={counts['mahjongkit']} record={counts['mahjongkitrecord']} "
         f"topview={counts['mjtopview']})"
     )
     return 0

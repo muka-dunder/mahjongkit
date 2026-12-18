@@ -297,43 +297,43 @@ TSWLatexianTemp*
 *.sta
 
 # ---------------------------------------------------------------------------
-# mjtex project-specific ignores
+# mahjongkit project-specific ignores
 # ---------------------------------------------------------------------------
 
-# Generated package and documentation files (build with `latex mjtex.ins`,
+# Generated package and documentation files (build with `latex mahjongkit.ins`,
 # `make pdf`, `make pdf-full`); these are *not* committed; release bundles
 # contain the built copies.
-/mjtex.sty
-/mjtex.pdf
-/mjtex-implementation.pdf
-/mjtex-implementation.cmds
-/mjtex-implementation-keys.*
-/mjtex-keys.*
+/mahjongkit.sty
+/mahjongkit.pdf
+/mahjongkit-implementation.pdf
+/mahjongkit-implementation.cmds
+/mahjongkit-implementation-keys.*
+/mahjongkit-keys.*
 *.cmds
 *.lpz
 *.xwm
 *.xdv
 
 # LaTeX/makeindex auxiliary files at the repository root
-/mjtex.aux
-/mjtex.log
-/mjtex.idx
-/mjtex.ilg
-/mjtex.ind
-/mjtex.out
-/mjtex.toc
-/mjtex.hd
-/mjtex.auxlock
+/mahjongkit.aux
+/mahjongkit.log
+/mahjongkit.idx
+/mahjongkit.ilg
+/mahjongkit.ind
+/mahjongkit.out
+/mahjongkit.toc
+/mahjongkit.hd
+/mahjongkit.auxlock
 
 # Release archives and unpacked/staging trees (built by `make tds`,
 # `make dist`, `make l3build-ctan`)
-/mjtex*.zip
-/mjtex-ctan.zip
-/mjtex.tds/
-/mjtex/
+/mahjongkit*.zip
+/mahjongkit-ctan.zip
+/mahjongkit.tds/
+/mahjongkit/
 /*.tar.gz
 
-# Per-tile intermediate PDFs (the bundled sheets are mjtex-tiles-jp/cn.pdf)
+# Per-tile intermediate PDFs (the bundled sheets are mahjongkit-tiles-jp/cn.pdf)
 /mjt-*.pdf
 
 # Generated documents and test outputs

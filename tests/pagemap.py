@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DTX = os.path.join(ROOT, 'mjtex.dtx')
+DTX = os.path.join(ROOT, 'mahjongkit.dtx')
 
 
 def load_map():
@@ -33,17 +33,17 @@ def run_case(pairs, tag, tmp):
     tex = os.path.join(tmp, 'pagemap-%s.tex' % tag)
     with open(tex, 'w', encoding='utf-8') as fh:
         fh.write('\\documentclass{article}\n')
-        fh.write('\\usepackage{mjtex}\n')
+        fh.write('\\usepackage{mahjongkit}\n')
         fh.write('\\pagestyle{empty}\n')
         fh.write('\\begin{document}\n')
         if tag == 'cn':
             fh.write('\\mjsetup{tile-set=cn}\n')
         fh.write('\\ExplSyntaxOn\n')
-        fh.write('\\dim_set:Nn \\l__mjtex_tile_height_dim {3ex}\n')
-        fh.write('\\dim_set:Nn \\l__mjtex_tile_width_dim '
-                 '{3ex * \\__mjtex_aspect_ratio:}\n')
+        fh.write('\\dim_set:Nn \\l__mahjongkit_tile_height_dim {3ex}\n')
+        fh.write('\\dim_set:Nn \\l__mahjongkit_tile_width_dim '
+                 '{3ex * \\__mahjongkit_aspect_ratio:}\n')
         for name, _ in pairs:
-            fh.write('\\noindent\\__mjtex_tile:n {%s}\\par\n' % name)
+            fh.write('\\noindent\\__mahjongkit_tile:n {%s}\\par\n' % name)
         fh.write('\\ExplSyntaxOff\n')
         fh.write('\\end{document}\n')
     env = dict(os.environ, TEXINPUTS=ROOT + os.pathsep)
@@ -56,7 +56,7 @@ def run_case(pairs, tag, tmp):
         return False, 'xelatex failed'
     log = open(os.path.join(tmp, 'pagemap-%s.log' % tag),
                encoding='utf-8', errors='replace').read()
-    got = [int(n) for n in re.findall(r'<use mjtex-tiles-%s\.pdf, page (\d+)>' % tag, log)]
+    got = [int(n) for n in re.findall(r'<use mahjongkit-tiles-%s\.pdf, page (\d+)>' % tag, log)]
     want = [int(p) for _, p in pairs]
     if got != want:
         for i, (g, w) in enumerate(zip(got, want)):
@@ -90,7 +90,7 @@ def main():
                   % (name, by_name.get(name), page))
             return 1
     failed = False
-    with tempfile.TemporaryDirectory(prefix='mjtex-pagemap-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='mahjongkit-pagemap-') as tmp:
         for tag in ('jp', 'cn'):
             ok, msg = run_case(pairs, tag, tmp)
             print('%s %-3s %s' % ('ok  ' if ok else 'FAIL', tag, msg))

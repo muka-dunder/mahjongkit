@@ -1,6 +1,6 @@
 % \iffalse meta-comment
 %
-% Copyright (C) 2025-2026 muka-dunder
+% Copyright (C) 2025-2026 Muka Ngae
 %
 % This file may be distributed and/or modified under the
 % conditions of the LaTeX Project Public License, either
@@ -13,17 +13,17 @@
 % LaTeX version 2008-05-04 or later.
 %
 % This work has the LPPL maintenance status `maintained'.
-% The Current Maintainer of this work is muka-dunder.
+% The Current Maintainer of this work is Muka Ngae.
 %
-% This work consists of the files mjtex.dtx, mjtex.ins,
-% mjtexdoc.sty, README, README.md, THIRD-PARTY.md, LICENSE,
-% Makefile, build.lua, tests/*, tools/*, imgs/*.png, symbols/*.pdf,
-% and the derived files mjtex.sty, mjtex.pdf, and packaged archives.
+% This work consists of the files mahjongkit.dtx, mahjongkit.ins,
+% mahjongkitdoc.sty, README, README.md, THIRD-PARTY.md, LICENSE,
+% Makefile, build.lua, tests/*, tools/*, mahjongkit-*.png, mahjongkit-*.pdf,
+% and the derived files mahjongkit.sty, mahjongkit.pdf, and packaged archives.
 % (The maintainer tooling under tools/ is not included in the public
 % source snapshot or release archives; the tile sheets are not part of
 % the LPPL-licensed work.)
 %
-% The tile sheets mjtex-tiles-jp.pdf and mjtex-tiles-cn.pdf are third-party
+% The tile sheets mahjongkit-tiles-jp.pdf and mahjongkit-tiles-cn.pdf are third-party
 % derivative artwork distributed under the upstream font licence terms; see
 % THIRD-PARTY.md.
 %
@@ -40,7 +40,7 @@
 \preamble
 
 This is a generated file.
-Copyright (C) 2025-2026 muka-dunder
+Copyright (C) 2025-2026 Muka Ngae
 
 This work may be distributed and/or modified under the
 conditions of the LaTeX Project Public License, either version 1.3
@@ -51,9 +51,9 @@ and version 1.3c or later is part of all distributions of LaTeX
 version 2008 or later.
 
 This work has the LPPL maintenance status `maintained'.
-The Current Maintainer of this work is muka-dunder.
+The Current Maintainer of this work is Muka Ngae.
 \endpreamble
-\generate{\file{mjtex.sty}{\from{mjtex.dtx}{package}}}
+\generate{\file{mahjongkit.sty}{\from{mahjongkit.dtx}{package}}}
 \ifx\fmtname\nameofplainTeX
   \expandafter\endbatchfile
 \else
@@ -75,7 +75,7 @@ The Current Maintainer of this work is muka-dunder.
 %<package>\RequirePackage{stackengine}
 %<package>\RequirePackage{xparse}
 %<package>\RequirePackage{xcolor}
-%<package>\ProvidesExplPackage{mjtex}{2026-12-18}{1.0.0}{Mahjong tile typesetting}
+%<package>\ProvidesExplPackage{mahjongkit}{2026-12-18}{1.0.0}{Mahjong tile typesetting}
 %<package>\RequirePackage{graphbox}
 %<package>
 %<*driver>
@@ -84,7 +84,7 @@ The Current Maintainer of this work is muka-dunder.
 \else
   \documentclass[check,onlydoc]{l3doc}
 \fi
-\usepackage{mjtexdoc}
+\usepackage{mahjongkitdoc}
 \usepackage{url}
 \usepackage{trimclip}
 \newsavebox{\mjpanelbox}
@@ -111,7 +111,7 @@ The Current Maintainer of this work is muka-dunder.
 
 \begin{document}
 \gdef\macrocodefont{\small\ttfamily}
-\DocInput{mjtex.dtx}
+\DocInput{mahjongkit.dtx}
 \IfFileExists{\jobname-keys.ind}
   {
     \clearpage
@@ -128,9 +128,9 @@ The Current Maintainer of this work is muka-dunder.
 %</driver>
 % \fi
 %
-% \title{The \pkg{mjtex} package}
-% \author{muka-dunder}
-% \GetFileInfo{mjtex.sty}
+% \title{The \pkg{mahjongkit} package}
+% \author{Muka Ngae}
+% \GetFileInfo{mahjongkit.sty}
 % \date{\filedate \qquad \fileversion}
 %
 % \maketitle
@@ -138,7 +138,7 @@ The Current Maintainer of this work is muka-dunder.
 % \begin{documentation}
 %
 % \begin{abstract}
-% \pkg{mjtex} typesets Japanese and Chinese mahjong tiles from compact
+% \pkg{mahjongkit} typesets Japanese and Chinese mahjong tiles from compact
 % MPSZ notation, both inline and in full table diagrams.  It supports
 % translucent grey veils, lying and stacked meld tiles, concealed quads,
 % text annotations, honour shorthands, eight flowers, seven separator
@@ -166,7 +166,7 @@ The Current Maintainer of this work is muka-dunder.
 % \textbf{Minimal document:}
 % \begin{verbatim}
 % \documentclass{article}
-% \usepackage[inter-tile-skip=1pt]{mjtex} % or simply \usepackage{mjtex}
+% \usepackage[inter-tile-skip=1pt]{mahjongkit} % or simply \usepackage{mahjongkit}
 % \begin{document}
 % \mjtiles{123m456p789s}
 % % Complete hand with one called chi (the 2s is the called tile)
@@ -205,7 +205,7 @@ The Current Maintainer of this work is muka-dunder.
 % \href{https://ctan.org/pkg/mahjonggame}{\pkg{mahjonggame}} by Clignniis
 % draws complete table layouts with LaTeX3 and TikZ.
 %
-% \pkg{mjtex} builds on the same foundations.  Its features overlap with
+% \pkg{mahjongkit} builds on the same foundations.  Its features overlap with
 % those packages, but it adds the following capabilities:
 %
 % \begin{description}
@@ -225,12 +225,12 @@ The Current Maintainer of this work is muka-dunder.
 %     kan, ron, tsumo, riichi, and tenpai are built in.
 %   \item[Top-view tables and standalone rivers.]
 %     \cs{mjtabletop} draws a four/three-player table and wind-panel
-%     layout with the extended MPSZ used throughout \pkg{mjtex}---red
+%     layout with the extended MPSZ used throughout \pkg{mahjongkit}---red
 %     fives, lying and called tiles, kakan, concealed quads, annotations,
 %     and the grey \texttt{<...>} veil---so prose and tables share one
-%     notation and one set of tile assets.  \cs{mjriver} (alias
-%     \cs{mahjongriver}) renders a discard river outside a table, with
-%     configurable columns and row gap.  \pkg{mjtex} covers sanma,
+%     notation and one set of tile assets.  \cs{mjriver} renders a discard
+%     river outside a table, with
+%     configurable columns and row gap.  \pkg{mahjongkit} covers sanma,
 %     flowers, multi-dora, deposit sticks, a remaining-tile count and a
 %     per-tile ``take'' veil, as \pkg{mahjonggame} does; it differs by
 %     using only the core graphics stack (\pkg{graphicx}, \pkg{xcolor})
@@ -303,7 +303,7 @@ The Current Maintainer of this work is muka-dunder.
 %     Render one mark or special-entry symbol (chii, pon, tsumogiri, \dots).
 %   \item[\cs{mjriver}\oarg{keys}\marg{tiles}]
 %     Standalone discard river (comma-separated tiles, \texttt{\textbar} row
-%     break, \texttt{cols} wrapping); \cs{mahjongriver} is an alias.
+%     break, \texttt{cols} wrapping).
 %   \item[\cs{mjsettablenames}\marg{key=value,\dots}]
 %     Localises the top-view centre-panel strings (round wind, Cont., Bet,
 %     Rest).
@@ -370,8 +370,8 @@ The Current Maintainer of this work is muka-dunder.
 % of this kind, while flowers and the tile back do not
 % (Section~\ref{sec:tiles}).
 %
-% \subsection{Extended Notation in \pkg{mjtex}}
-% \pkg{mjtex} extends standard MPSZ with typesetting features.  An
+% \subsection{Extended Notation in \pkg{mahjongkit}}
+% \pkg{mahjongkit} extends standard MPSZ with typesetting features.  An
 % \texttt{ex-mpsz} (``extended MPSZ'') string is a sequence of
 % \meta{block}s, each one logical unit:
 % \begin{itemize}
@@ -802,10 +802,10 @@ The Current Maintainer of this work is muka-dunder.
 % unmatched closing \sep{>} warns, and an unclosed region warns at the end
 % of the input.
 %
-% The overlay uses \file{symbols/take.pdf} when the tile being veiled has
+% The overlay uses \file{mahjongkit-veil.pdf} when the tile being veiled has
 % a background: \texttt{tile-bg} is on, or the tile is \hon{X} and
 % \texttt{back-color}/\texttt{back-bg} selected a back body.  Otherwise it
-% uses \file{symbols/take-face.pdf}.  Replace either file with
+% uses \file{mahjongkit-veil-face.pdf}.  Replace either file with
 % \cs{mjsetup}\{take-pdf=\meta{file}\} or
 % \cs{mjsetup}\{take-face-pdf=\meta{file}\}.
 % \begin{CodeExample}[Grey-veiled tiles with \texttt{<\ldots>}]
@@ -923,7 +923,7 @@ The Current Maintainer of this work is muka-dunder.
 % (Implementors: see \S\ref{sec:implementation}.)
 % \else
 % (The annotated implementation is available in the separate
-% \texttt{mjtex-implementation.pdf}, built with \texttt{make pdf-full}.)
+% \texttt{mahjongkit-implementation.pdf}, built with \texttt{make pdf-full}.)
 % \fi
 %
 %
@@ -934,7 +934,7 @@ The Current Maintainer of this work is muka-dunder.
 %  \begin{syntax}
 %     \cs{mjsetup} \marg{key=value, \dots}
 % \end{syntax}
-%   Configures \pkg{mjtex} settings via key--value pairs at runtime.
+%   Configures \pkg{mahjongkit} settings via key--value pairs at runtime.
 %   Accepted keys are listed below (they match the package options,
 %   \S\ref{sec:package-options}).  Use \cs{mjget} to read back the
 %   current value of a dimension key or the tile-set name.
@@ -999,7 +999,7 @@ The Current Maintainer of this work is muka-dunder.
 %   \end{syntax}
 %   Whether to render a white background behind each tile (initial
 %   false).  When enabled, the tile is overlaid on
-%   \file{symbols/mjtex-bg.pdf}.  Without it, tiles are transparent and may
+%   \file{mahjongkit-bg.pdf}.  Without it, tiles are transparent and may
 %   be hard to read against a dark or coloured page background.  The tile
 %   back is handled separately by \texttt{back-color}/\texttt{back-bg}.
 % \end{function}
@@ -1024,9 +1024,9 @@ The Current Maintainer of this work is muka-dunder.
 %   Two tile sets are built-in and ready to use without registration:
 %   \begin{description}
 %     \item[\texttt{jp}] Japanese-style tiles (default).  Rounded-corner tiles
-%       with standard Japanese mahjong designs (\file{mjtex-tiles-jp.pdf}).
+%       with standard Japanese mahjong designs (\file{mahjongkit-tiles-jp.pdf}).
 %     \item[\texttt{cn}] Chinese-style tiles.  Framed (bordered) tiles with
-%       traditional Chinese mahjong designs (\file{mjtex-tiles-cn.pdf}).
+%       traditional Chinese mahjong designs (\file{mahjongkit-tiles-cn.pdf}).
 %       Shares the JP aspect ratio (|17.4pt/24.9pt|).
 %       Red tiles (e.g.\ \mjmpsz{r5m}) are dedicated artwork pages drawn
 %       entirely in red (\mjmpsz{r5m} is page~48, \mjmpsz{r1p} is page~53), not an
@@ -1045,7 +1045,7 @@ The Current Maintainer of this work is muka-dunder.
 % \end{CodeExample}
 % The tile set can also be selected at package-load time:
 % \begin{verbatim}
-% \usepackage[tile-set=cn]{mjtex}
+% \usepackage[tile-set=cn]{mahjongkit}
 % \end{verbatim}
 %
 % \begin{function}{take-pdf}
@@ -1054,7 +1054,7 @@ The Current Maintainer of this work is muka-dunder.
 %     \texttt{take-pdf} \marg{file}
 %   \end{syntax}
 %   PDF used as the grey veil when the tile being veiled has a background
-%   (initial \file{symbols/take.pdf}).
+%   (initial \file{mahjongkit-veil.pdf}).
 % \end{function}
 %
 % \begin{function}{take-face-pdf}
@@ -1063,7 +1063,7 @@ The Current Maintainer of this work is muka-dunder.
 %     \texttt{take-face-pdf} \marg{file}
 %   \end{syntax}
 %   PDF used as the grey veil when the tile being veiled has no background
-%   (initial \file{symbols/take-face.pdf}).
+%   (initial \file{mahjongkit-veil-face.pdf}).
 % \end{function}
 %
 % \begin{function}{back-color}
@@ -1085,7 +1085,9 @@ The Current Maintainer of this work is muka-dunder.
 %   \end{syntax}
 %   Uses \meta{file} as the back body instead of a \texttt{back-color}
 %   palette entry.  The PDF should use the same 18\,pt $\times$ 25\,pt
-%   geometry as \file{symbols/mjtex-bg.pdf}.
+%   geometry as \file{mahjongkit-bg.pdf}; the custom file is used at
+%   page~1.  The built-in colours are pages of \file{mahjongkit-back.pdf}
+%   except |white|, which reuses \file{mahjongkit-bg.pdf}.
 % \end{function}
 %
 % \subsection{\texorpdfstring{\cs{mjget}}{mjget}}
@@ -1150,7 +1152,7 @@ The Current Maintainer of this work is muka-dunder.
 %     \item[\texttt{tile-pdf}] (required) Multi-page PDF with tile images.
 %       Each page is one tile.
 %     \item[\texttt{bg-pdf}] (optional) Background PDF for |tile-bg|
-%       mode.  Defaults to \file{symbols/mjtex-bg.pdf}.
+%       mode.  Defaults to \file{mahjongkit-bg.pdf}.
 %     \item[\texttt{aspect-ratio}] (optional) Tile width--height ratio,
 %       as a decimal (|0.699|) or as a fraction of two lengths
 %       (|17.4pt/24.9pt|).  The default is |23.2mm/33.2mm|, about
@@ -1244,8 +1246,8 @@ The Current Maintainer of this work is muka-dunder.
 % \begin{verbatim}
 % \mjdeftileset{mytileset}
 % {
-%   tile-pdf = mjtex-tiles-cn.pdf,
-%   bg-pdf = symbols/mjtex-bg.pdf,
+%   tile-pdf = mahjongkit-tiles-cn.pdf,
+%   bg-pdf = mahjongkit-bg.pdf,
 %   aspect-ratio = 0.6988,
 %   page-map =
 %   {
@@ -1271,16 +1273,16 @@ The Current Maintainer of this work is muka-dunder.
 % \subsection{Package Options}
 % \label{sec:package-options}
 %
-% The \pkg{mjtex} package accepts key--value options when loaded:
+% The \pkg{mahjongkit} package accepts key--value options when loaded:
 % \begin{verbatim}
-% \usepackage[inline-height=4ex]{mjtex}
-% \usepackage[inline-height=3ex, display-height=6ex]{mjtex}
-% \usepackage[display-height=6ex]{mjtex}
-% \usepackage[inter-tile-skip=1pt]{mjtex}
-% \usepackage[stack-gap=2pt]{mjtex}
-% \usepackage[tile-bg]{mjtex}
-% \usepackage[tile-set=cn]{mjtex}
-% \usepackage[back-color=red]{mjtex}
+% \usepackage[inline-height=4ex]{mahjongkit}
+% \usepackage[inline-height=3ex, display-height=6ex]{mahjongkit}
+% \usepackage[display-height=6ex]{mahjongkit}
+% \usepackage[inter-tile-skip=1pt]{mahjongkit}
+% \usepackage[stack-gap=2pt]{mahjongkit}
+% \usepackage[tile-bg]{mahjongkit}
+% \usepackage[tile-set=cn]{mahjongkit}
+% \usepackage[back-color=red]{mahjongkit}
 % \end{verbatim}
 %
 % These options are equivalent to calling \cs{mjsetup} with the same keys
@@ -1290,7 +1292,7 @@ The Current Maintainer of this work is muka-dunder.
 % \begin{verbatim}
 % \mjsetup{inline-height=4ex, inter-tile-skip=1pt, tile-bg=true}
 % \mjsetup{back-color=red}          % recolour the tile back
-% \mjsetup{back-bg=symbols/back-blue.pdf}
+% \mjsetup{back-bg=mahjongkit-bg.pdf}
 % \end{verbatim}
 %
 % \subsection{Auxiliary Commands}
@@ -1300,8 +1302,8 @@ The Current Maintainer of this work is muka-dunder.
 %  \begin{syntax}
 %     \cs{mjstick} \marg{value}
 %   \end{syntax}
-%   Renders a single score-point stick from the \texttt{symbols/}
-%   directory.  \meta{value} is one of |100|, |500|, |1k| (or |1000|),
+%   Renders a single score-point stick from the bundled
+%   \file{mahjongkit-sticks.pdf} sheet.  \meta{value} is one of |100|, |500|, |1k| (or |1000|),
 %   |5k| (or |5000|), |10k| (or |10000|),
 %   |heaven|, |earth|, |human|, or |goose|.
 % \begin{CodeExample}[Japanese score sticks]
@@ -1347,10 +1349,10 @@ The Current Maintainer of this work is muka-dunder.
 % \section{Game Record}
 % \label{sec:mjrecord}
 %
-% The game-record commands are part of \pkg{mjtex}; no additional package
+% The game-record commands are part of \pkg{mahjongkit}; no additional package
 % is needed.  Load it as usual:
 % \begin{verbatim}
-% \usepackage{mjtex}
+% \usepackage{mahjongkit}
 %\end{verbatim}
 %
 % \subsection{Move Table}
@@ -1634,7 +1636,7 @@ The Current Maintainer of this work is muka-dunder.
 %
 % \subsection{Game Record Example}
 %
-% Below is a complete game record typeset with the \pkg{mjtex} macros
+% Below is a complete game record typeset with the \pkg{mahjongkit} macros
 % described in \S\ref{sec:mjrecord}:
 %
 %   \noindent{\LARGE East 2} 1 continuance  1 bet\hfill
@@ -1714,9 +1716,8 @@ The Current Maintainer of this work is muka-dunder.
 % outside a top-view table; inside a table, use the \texttt{river} seat key
 % instead.
 %
-% \begin{function}{\mjriver, \mahjongriver}
+% \begin{function}{\mjriver}
 % \keyindex{mjriver@\cs{mjriver}}
-% \keyindex{mahjongriver@\cs{mahjongriver}}
 %  \begin{syntax}
 %   \cs{mjriver} \oarg{key=value, \dots} \marg{tiles}
 %  \end{syntax}
@@ -1730,8 +1731,6 @@ The Current Maintainer of this work is muka-dunder.
 %   is one row of two cells.  Empty entries (two commas in a row, or a
 %   trailing comma) are skipped, and a \texttt{cols} value below 1 is
 %   treated as 1; there is no blank-cell entry---use \texttt{\textbar}
-%   for layout.  \cs{mahjongriver} is an alias using the
-%   \pkg{mahjong-tiles} command name.
 %   \begin{description}
 %   \item[\texttt{tile-height}] tile height (default: current inline height).
 %   \item[\texttt{cols}] comma-separated entries (grid cells) per row
@@ -2428,7 +2427,7 @@ The Current Maintainer of this work is muka-dunder.
 % \section{Glossary}
 %
 % \begin{description}
-%   \item[ex-mpsz] The ``extended MPSZ'' notation string that \pkg{mjtex}
+%   \item[ex-mpsz] The ``extended MPSZ'' notation string that \pkg{mahjongkit}
 %     parses: tile blocks, separators, styles, annotations, concealed
 %     quads, skip/veil regions, and raw-TeX escapes.
 %   \item[Value block] A run of values ending in one suit letter, such as
@@ -2446,7 +2445,7 @@ The Current Maintainer of this work is muka-dunder.
 %   \item[MPSZ] An acronym for Man (\suit{m}), Pin (\suit{p}), Sou
 %     (\suit{s}), Zi/honours (\suit{z}) --- the four core tile suit
 %     identifiers.
-%     \pkg{mjtex} adds \suit{f} for the eight flowers
+%     \pkg{mahjongkit} adds \suit{f} for the eight flowers
 %     (\mjmpsz{1f}--\mjmpsz{8f}), as in \pkg{mahjong-tiles}.
 %   \item[Collapsed form] Writing multiple tiles of the same suit without
 %     repeating the suit letter: \mjmpsz{112233p} instead of \mjmpsz{1p2p3p1p2p3p}.
@@ -2472,7 +2471,7 @@ The Current Maintainer of this work is muka-dunder.
 %     another player to win (ron).  Mark \mjrecordmark{x}.
 %   \item[Veil / take] The translucent overlay written \sep{<}\ldots\sep{>};
 %     it marks a tile as uncertain or unimportant.  Drawn from
-%     \file{symbols/take.pdf} or \file{symbols/take-face.pdf}.
+%     \file{mahjongkit-veil.pdf} or \file{mahjongkit-veil-face.pdf}.
 %   \item[River] A seat's row of discards, written with the \texttt{river}
 %     seat key or with \cs{mjriver} outside a table.
 %   \item[Page map] The \meta{tile-name}~=~\meta{page} list that maps a
@@ -2487,25 +2486,25 @@ The Current Maintainer of this work is muka-dunder.
 % \section{Troubleshooting}
 %
 % \textbf{Tiles don't appear in the output.}
-% Make sure the active tile PDF (\texttt{mjtex-tiles-jp.pdf} or
-% \texttt{mjtex-tiles-cn.pdf}) and the files under \texttt{symbols/}
-% (sticks, wind markers, star, take veils, back bodies) are in a location that
-% \texttt{kpsewhich} can find (same folder as \texttt{mjtex.sty}, or
+% Make sure the active tile PDF (\texttt{mahjongkit-tiles-jp.pdf} or
+% \texttt{mahjongkit-tiles-cn.pdf}) and the supporting symbol PDFs
+% (sticks, wind markers, symbols, veils, back bodies) are in a location that
+% \texttt{kpsewhich} can find (same folder as \texttt{mahjongkit.sty}, or
 % installed in your TDS tree).  If a tile name is misspelled, a framed
 % placeholder (showing the tile name) is rendered with a warning in the
 % log instead of the tile image.
 % Run
 % \begin{verbatim}
-% kpsewhich mjtex-tiles-jp.pdf
+% kpsewhich mahjongkit-tiles-jp.pdf
 % \end{verbatim}
 % to verify that the engine can locate the file.
 %
 % \medskip
-% \textbf{LaTeX Error: File \texttt{mjtex-tiles-jp.pdf} not found.}
-% Add the directory containing the \texttt{mjtex} files to the TeX input
-% path, or copy \texttt{mjtex-tiles-jp.pdf} into the same folder as your
+% \textbf{LaTeX Error: File \texttt{mahjongkit-tiles-jp.pdf} not found.}
+% Add the directory containing the \texttt{mahjongkit} files to the TeX input
+% path, or copy \texttt{mahjongkit-tiles-jp.pdf} into the same folder as your
 % document.  For a system-wide install, place the files under
-% \texttt{\$TEXMF/tex/latex/mjtex/} and run \texttt{mktexlsr}.
+% \texttt{\$TEXMF/tex/latex/mahjongkit/} and run \texttt{mktexlsr}.
 %
 % \medskip
 % \textbf{My MPSZ notation shows an error.}
@@ -2563,13 +2562,13 @@ The Current Maintainer of this work is muka-dunder.
 %
 % \medskip
 % \textbf{DVI mode fails with \texttt{dvipdfmx} errors.}
-% \pkg{mjtex} works with any modern \TeX{} engine.  The \texttt{latex}
+% \pkg{mahjongkit} works with any modern \TeX{} engine.  The \texttt{latex}
 % command on modern distributions runs pdftex in DVI mode, and the package
 % auto-detects this and loads the \texttt{dvipdfmx} driver for
 % \texttt{graphicx} and \texttt{xcolor} when it is loaded first.  For a
 % different engine with DVI output, or if \texttt{graphicx} or
-% \texttt{xcolor} is loaded before \pkg{mjtex}, pass the driver before
-% those packages are loaded (for example by loading \pkg{mjtex} first, or
+% \texttt{xcolor} is loaded before \pkg{mahjongkit}, pass the driver before
+% those packages are loaded (for example by loading \pkg{mahjongkit} first, or
 % by adding these lines before any \texttt{\string\usepackage} that loads
 % them):
 % \begin{verbatim}
@@ -2581,13 +2580,13 @@ The Current Maintainer of this work is muka-dunder.
 % 
 % \textbf{Compiler warning and error messages.}
 % The following table lists the 22 core parser, rendering, and API messages
-% that \pkg{mjtex} can issue, grouped by severity (11 errors and 11
+% that \pkg{mahjongkit} can issue, grouped by severity (11 errors and 11
 % warnings).  The table includes the tile-set validation errors
 % |tileset/invalid-aspect-ratio| and |tileset/invalid-page-map|; other
 % tile-set registration messages (|tileset/*|), |back-color/unknown|, the
 % localisation setters (|localisation/*|), the auxiliary/record/moves
 % commands, and the top-view keys (|topview/*|) also emit their own
-% messages with the same \texttt{Package mjtex} prefix.
+% messages with the same \texttt{Package mahjongkit} prefix.
 % \begin{center}
 % \begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{0.46\linewidth} @{}}
 %   \toprule
@@ -2637,14 +2636,14 @@ The Current Maintainer of this work is muka-dunder.
 % \end{description}
 %
 % \section{Acknowledgements}
-% Japanese tile glyphs (\file{mjtex-tiles-jp.pdf}, including the derived
+% Japanese tile glyphs (\file{mahjongkit-tiles-jp.pdf}, including the derived
 % red pages) are adapted from GL-MahjongTile by Gutenberg Labo:
 % \url{https://github.com/Gutenberg-Labo/DingbatFonts}.  They are used
 % under GL-MahjongTile's upstream terms (unlimited permission to use, copy,
 % and distribute, with or without modification, commercially or
 % non-commercially), which are equivalent to the M+ font terms.
 %
-% Chinese tile glyphs (\file{mjtex-tiles-cn.pdf}, including the derived
+% Chinese tile glyphs (\file{mahjongkit-tiles-cn.pdf}, including the derived
 % red pages) are adapted from the I.Mahjong font family by
 % SyaoranHinata, which is itself based on GL-MahjongTile:
 % \url{https://github.com/SyaoranHinata/I.Mahjong}.  I.Mahjong is
@@ -2652,16 +2651,17 @@ The Current Maintainer of this work is muka-dunder.
 % upstream terms, and the full GL-MahjongTile and M+ licence texts are in
 % \file{THIRD-PARTY.md}.
 %
-% The tile background \file{symbols/mjtex-bg.pdf}, the veil assets
-% \file{symbols/take.pdf} and \file{symbols/take-face.pdf} are original
+% The tile background \file{mahjongkit-bg.pdf}, the veil assets
+% \file{mahjongkit-veil.pdf} and \file{mahjongkit-veil-face.pdf} are original
 % package artwork distributed under LPPL 1.3 or later.  The recoloured
-% back bodies \file{symbols/back-*.pdf} are generated from the bundled
-% background artwork and use the same licence.
+% back bodies \file{mahjongkit-back.pdf} are generated from the bundled
+% background artwork and use the same licence; the white back reuses
+% \file{mahjongkit-bg.pdf}.
 %
 % \paragraph{Licence.}
 % The package source and this documentation are distributed under the
 % \LaTeX{} Project Public License 1.3 or later.  The tile sheets
-% \file{mjtex-tiles-jp.pdf} and \file{mjtex-tiles-cn.pdf} are distributed
+% \file{mahjongkit-tiles-jp.pdf} and \file{mahjongkit-tiles-cn.pdf} are distributed
 % under their upstream font licence terms (GL-MahjongTile's permissive
 % terms for the JP sheet and the M+ font licence for the CN sheet; see
 % \file{THIRD-PARTY.md}).  The tile background, take veils, recoloured
@@ -2680,7 +2680,7 @@ The Current Maintainer of this work is muka-dunder.
 % building up understanding.  Functions are grouped by concern
 % rather than by numbered layers.
 %
-% \DescribeMacro{mjtex Module}
+% \DescribeMacro{mahjongkit Module}
 % \begin{itemize}
 %   \item \textbf{Rendering} -- primitive tile output and annotations
 %   \item \textbf{Transformations} -- rotation, stacking, tile construction
@@ -2688,7 +2688,7 @@ The Current Maintainer of this work is muka-dunder.
 %   \item \textbf{Interface} -- public commands and entry-point functions
 % \end{itemize}
 %
-% \DescribeMacro{mjtexrecord Module}
+% \DescribeMacro{mahjongkitrecord Module}
 % \begin{itemize}
 %   \item \textbf{Symbols} -- game record symbols and public helpers
 %   \item \textbf{Localisation} -- label customization
@@ -2700,9 +2700,9 @@ The Current Maintainer of this work is muka-dunder.
 %
 %
 %<*package>
-%<@@=mjtex>
+%<@@=mahjongkit>
 
-% \subsection{mjtex Module}
+% \subsection{mahjongkit Module}
 %
 % Core package for mahjong tile typesetting: rendering, parsing,
 % and the public interface commands.
@@ -2883,11 +2883,11 @@ The Current Maintainer of this work is muka-dunder.
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{macro}[no-user-doc]{mjtex/tile-set-def}
+% \begin{macro}[no-user-doc]{mahjongkit/tile-set-def}
 %   Keys for |\mjdeftileset|.  |tile-pdf| is required; |bg-pdf|,
 %   |aspect-ratio|, and |page-map| are optional.
 %    \begin{macrocode}
-\keys_define:nn { mjtex / tile-set-def }
+\keys_define:nn { mahjongkit / tile-set-def }
   {
     tile-pdf .tl_set:N = \l_@@_tileset_tile_pdf_tl,
     tile-pdf .value_required:n = true,
@@ -2899,7 +2899,7 @@ The Current Maintainer of this work is muka-dunder.
       { \tl_set:Nn \l_@@_tileset_page_map_tl {#1} },
     page-map .value_required:n = true,
     unknown .code:n =
-      { \msg_error:nnx {mjtex} {api/unknown-key} {#1} },
+      { \msg_error:nnx {mahjongkit} {api/unknown-key} {#1} },
   }
 %    \end{macrocode}
 % \end{macro}
@@ -2911,13 +2911,13 @@ The Current Maintainer of this work is muka-dunder.
 \cs_new_protected:Npn \@@_init_builtin_sets:
   {
     \prop_gput:Nnn \g_@@_tile_sets_prop {jp}
-      { tile-pdf={mjtex-tiles-jp.pdf}, bg-pdf={symbols/mjtex-bg.pdf} }
+      { tile-pdf={mahjongkit-tiles-jp.pdf}, bg-pdf={mahjongkit-bg.pdf} }
     \prop_gput:Nnn \g_@@_tile_sets_prop {cn}
-      { tile-pdf={mjtex-tiles-cn.pdf}, bg-pdf={symbols/mjtex-bg.pdf},
+      { tile-pdf={mahjongkit-tiles-cn.pdf}, bg-pdf={mahjongkit-bg.pdf},
         }
     \tl_set:Nn \l_@@_current_tile_set_tl {jp}
-    \tl_set:Nn \l_@@_current_tile_pdf_tl {mjtex-tiles-jp.pdf}
-    \tl_set:Nn \l_@@_current_bg_pdf_tl {symbols/mjtex-bg.pdf}
+    \tl_set:Nn \l_@@_current_tile_pdf_tl {mahjongkit-tiles-jp.pdf}
+    \tl_set:Nn \l_@@_current_bg_pdf_tl {mahjongkit-bg.pdf}
   }
 \@@_init_builtin_sets:
 %    \end{macrocode}
@@ -2934,23 +2934,23 @@ The Current Maintainer of this work is muka-dunder.
 % \end{variable}
 %
 %    \begin{macrocode}
-\msg_new:nnn {mjtex} {tileset/invalid-name}
+\msg_new:nnn {mahjongkit} {tileset/invalid-name}
   {
     Invalid~tile~set~name~'#1'~(must~start~with~a~letter~or~underscore~
     and~contain~only~ASCII~letters,~digits,~or~underscores)
   }
-\msg_new:nnn {mjtex} {tileset/invalid-aspect-ratio}
+\msg_new:nnn {mahjongkit} {tileset/invalid-aspect-ratio}
   {
     Invalid~aspect-ratio~'#1'~(expected~a~positive~decimal~
     or~a~fraction~of~two~lengths)
   }
-\msg_new:nnn {mjtex} {tileset/invalid-page-map}
+\msg_new:nnn {mahjongkit} {tileset/invalid-page-map}
   { Invalid~page-map~entry~'#1=#2'~(page~must~be~a~positive~integer) }
-\msg_new:nnn {mjtex} {tileset/missing-tile-pdf}
+\msg_new:nnn {mahjongkit} {tileset/missing-tile-pdf}
   { Tile~set~'#1'~is~missing~required~'tile-pdf'~key }
-\msg_new:nnn {mjtex} {tileset/blank-name}
+\msg_new:nnn {mahjongkit} {tileset/blank-name}
   { Tile~set~name~cannot~be~blank }
-\msg_new:nnn {mjtex} {tileset/unknown}
+\msg_new:nnn {mahjongkit} {tileset/unknown}
   { Unknown~tile~set~'#1' }
 %    \end{macrocode}
 
@@ -3092,7 +3092,7 @@ The Current Maintainer of this work is muka-dunder.
 
 % \begin{variable}[no-user-doc]{\c_@@_tile_page_prop}
 %   Maps every valid tile name to its page number in
-%   \file{mjtex-tiles-jp.pdf}.  Used by |\@@_tile:n| to extract the
+%   \file{mahjongkit-tiles-jp.pdf}.  Used by |\@@_tile:n| to extract the
 %   correct page via |\includegraphics[page=N]|.
 %   Pages 1--77 follow the grouped convention: all normal tiles (1--43)
 %   and all red tiles (44--77).  Within each block the order is |m|, |p|,
@@ -3170,11 +3170,13 @@ The Current Maintainer of this work is muka-dunder.
 \tl_new:N   \l_@@_take_face_pdf_tl
 \tl_new:N   \l_@@_take_active_tl
 \tl_new:N   \l_@@_back_bg_tl
+\tl_new:N   \l_@@_back_bg_page_tl
 \tl_new:N   \l_@@_active_bg_tl
+\tl_new:N   \l_@@_active_bg_page_tl
 \bool_new:N \l_@@_is_back_bool
 \bool_new:N \l_@@_bg_drawn_bool
-\tl_set:Nn  \l_@@_take_pdf_tl {symbols/take.pdf}
-\tl_set:Nn  \l_@@_take_face_pdf_tl {symbols/take-face.pdf}
+\tl_set:Nn  \l_@@_take_pdf_tl {mahjongkit-veil.pdf}
+\tl_set:Nn  \l_@@_take_face_pdf_tl {mahjongkit-veil-face.pdf}
 \cs_new_protected:Npn \@@_take_tile:n #1
   {
     \group_begin:
@@ -3215,11 +3217,13 @@ The Current Maintainer of this work is muka-dunder.
   {
     \bool_set_false:N \l_@@_bg_drawn_bool
     \tl_set_eq:NN \l_@@_active_bg_tl \l_@@_current_bg_pdf_tl
+    \tl_set:Nn \l_@@_active_bg_page_tl {1}
     \bool_if:NT \l_@@_is_back_bool
       {
         \tl_if_empty:NF \l_@@_back_bg_tl
           {
             \tl_set_eq:NN \l_@@_active_bg_tl \l_@@_back_bg_tl
+            \tl_set_eq:NN \l_@@_active_bg_page_tl \l_@@_back_bg_page_tl
             \bool_set_true:N \l_@@_bg_drawn_bool
           }
       }
@@ -3240,7 +3244,8 @@ The Current Maintainer of this work is muka-dunder.
           \hbox_to_wd:nn { \l_@@_tile_width_dim }
             {
               \hss
-              \includegraphics[height=\l_@@_tile_height_dim, align=c]
+              \includegraphics[height=\l_@@_tile_height_dim, align=c,
+                page=\l_@@_active_bg_page_tl]
                 { \l_@@_active_bg_tl }
               \hss
             }
@@ -3283,7 +3288,7 @@ The Current Maintainer of this work is muka-dunder.
 }
 \cs_new_protected:Npn \@@_tile_fallback:n #1
 {
-  \msg_warning:nnn {mjtex} {render/unknown-tile} {#1}
+  \msg_warning:nnn {mahjongkit} {render/unknown-tile} {#1}
   \@@_tile_placeholder:n {#1}
 }
 \cs_new_protected:Npn \@@_tile_placeholder:n #1
@@ -3295,7 +3300,7 @@ The Current Maintainer of this work is muka-dunder.
           { \centering \footnotesize \texttt{#1} }
       }
   }
-\msg_new:nnn {mjtex} {render/unknown-tile}
+\msg_new:nnn {mahjongkit} {render/unknown-tile}
   { Tile~'#1'~not~found~in~the~tile~page~map;
     rendering~placeholder~instead. }
 %    \end{macrocode}
@@ -3772,7 +3777,7 @@ The Current Maintainer of this work is muka-dunder.
               {
                 % A nested |Cq| (|CqCq|) leaves the outer quad without a
                 % tile; report it instead of discarding the buffer silently.
-                \msg_warning:nnn {mjtex} {parse/incomplete-cq} {}
+                \msg_warning:nnn {mahjongkit} {parse/incomplete-cq} {}
                 \int_zero:N \l_@@_tok_state_int
                 \tl_clear:N \l_@@_tok_buf_tl
               }
@@ -3796,7 +3801,7 @@ The Current Maintainer of this work is muka-dunder.
                   { \@@_shift_char:n {##1} }
               }
               {
-                \msg_warning:nnx {mjtex} {token/bad-literal}
+                \msg_warning:nnx {mahjongkit} {token/bad-literal}
                   { \l_@@_tok_buf_tl }
                 \int_zero:N \l_@@_tok_state_int
                 \tl_clear:N \l_@@_tok_buf_tl
@@ -3806,10 +3811,10 @@ The Current Maintainer of this work is muka-dunder.
             \tl_if_empty:NTF \l_@@_tok_buf_tl
               {
                 % |Cq| followed by no tile at all (|Cq|, |Cq\quad|).
-                \msg_warning:nnn {mjtex} {parse/incomplete-cq} {}
+                \msg_warning:nnn {mahjongkit} {parse/incomplete-cq} {}
               }
               {
-                \msg_warning:nnx {mjtex} {token/bad-literal}
+                \msg_warning:nnx {mahjongkit} {token/bad-literal}
                   { \l_@@_tok_buf_tl }
               }
             \int_zero:N \l_@@_tok_state_int
@@ -4019,7 +4024,7 @@ The Current Maintainer of this work is muka-dunder.
         \int_compare:nNnT { \l_@@_gray_depth_int } = {0}
           { \tl_clear:N \l_@@_gray_tl }
       }
-      { \msg_warning:nnx {mjtex} {parse/stray-toggle} {>} }
+      { \msg_warning:nnx {mahjongkit} {parse/stray-toggle} {>} }
   }
 \cs_new_protected:Npn \@@_skip_on:
   {
@@ -4044,7 +4049,7 @@ The Current Maintainer of this work is muka-dunder.
             \bool_set_false:N \l_@@_skip_boundary_bool
           }
       }
-      { \msg_warning:nnx {mjtex} {parse/stray-toggle} {)} }
+      { \msg_warning:nnx {mahjongkit} {parse/stray-toggle} {)} }
   }
 \cs_new_protected:Npn \@@_check_dangling:n #1
   {
@@ -4053,7 +4058,7 @@ The Current Maintainer of this work is muka-dunder.
         ! \tl_if_empty_p:N \l_@@_annot_tl
         || ! \tl_if_empty_p:N \l_@@_parsestyle_tl
       }
-      { \msg_warning:nnx {mjtex} {parse/dangling-decor} {#1} }
+      { \msg_warning:nnx {mahjongkit} {parse/dangling-decor} {#1} }
     \tl_clear:N \l_@@_annot_tl
     \tl_clear:N \l_@@_parsestyle_tl
   }
@@ -4171,7 +4176,7 @@ The Current Maintainer of this work is muka-dunder.
         {\c_@@_type_literal}  { \@@_emit_literal:n {#2} }
         {\c_@@_type_sep}
           { \@@_check_dangling:n {#2} \@@_render_sep:n {#2} }
-        {\c_@@_type_suit} { \msg_error:nnn {mjtex} {parse/suit-no-value}
+        {\c_@@_type_suit} { \msg_error:nnn {mahjongkit} {parse/suit-no-value}
         {#2} }
         {\c_@@_type_style_r}  { \tl_set:Nn \l_@@_parsestyle_tl {R} }
         {\c_@@_type_style_d}  { \tl_set:Nn \l_@@_parsestyle_tl {D} }
@@ -4180,15 +4185,15 @@ The Current Maintainer of this work is muka-dunder.
         {\c_@@_type_skip_on}  { \@@_skip_on: }
         {\c_@@_type_skip_off} { \@@_skip_off: }
       }
-      { \msg_error:nnn {mjtex} {token/unknown} {#1} }
+      { \msg_error:nnn {mahjongkit} {token/unknown} {#1} }
   }
 %    \end{macrocode}
 
 %    \begin{macrocode}
-\msg_new:nnn {mjtex} {parse/suit-no-value}
+\msg_new:nnn {mahjongkit} {parse/suit-no-value}
 {Suit~'#1'~without~a~preceding~value}
-\msg_new:nnn {mjtex} {token/unknown} {Unknown~token~type~'#1'}
-\msg_new:nnn {mjtex} {parse/no-suit}
+\msg_new:nnn {mahjongkit} {token/unknown} {Unknown~token~type~'#1'}
+\msg_new:nnn {mahjongkit} {parse/no-suit}
 {Values~accumulated~without~a~closing~suit}
 %    \end{macrocode}
 
@@ -4254,11 +4259,11 @@ The Current Maintainer of this work is muka-dunder.
         % <value>+ <suit>.  Dropping it silently would merge two blocks and
         % lose the requested spacing (345;m used to render as 345m), so
         % report it and keep the values for the following suit.
-        {\c_@@_type_sep}     { \msg_error:nnx {mjtex} {parse/token-in-block}
+        {\c_@@_type_sep}     { \msg_error:nnx {mahjongkit} {parse/token-in-block}
                                  {#2} }
         % A named literal cannot occur inside <value>+ <suit>: dropping it
         % silently would lose the tile (12Em used to render only 1m and 2m).
-        {\c_@@_type_literal} { \msg_error:nnx {mjtex} {parse/literal-in-block}
+        {\c_@@_type_literal} { \msg_error:nnx {mahjongkit} {parse/literal-in-block}
                                  {#2} }
         {\c_@@_type_gray_on}  { \@@_gray_on: }
         {\c_@@_type_gray_off} { \@@_gray_off: }
@@ -4723,7 +4728,7 @@ The Current Maintainer of this work is muka-dunder.
                               { \@@_shift_normal:n {#1} } % Prio 5: char
                           }
                           {
-                            \msg_error:nnx {mjtex} {parse/group-braces}
+                            \msg_error:nnx {mahjongkit} {parse/group-braces}
                               { \detokenize{#1} }
                           }
                       }
@@ -5015,7 +5020,7 @@ The Current Maintainer of this work is muka-dunder.
           }
         \bool_if:NT \l_@@_cs_in_block_bool
           {
-            \msg_error:nnx {mjtex} {parse/token-in-block}
+            \msg_error:nnx {mahjongkit} {parse/token-in-block}
               { \token_to_str:N #1 }
           }
       }
@@ -5046,23 +5051,23 @@ The Current Maintainer of this work is muka-dunder.
                 \int_set:Nn \l_@@_cs_pending_int {1}
               }
           }
-          { \msg_error:nnx {mjtex} {token/unknown-cs}
+          { \msg_error:nnx {mahjongkit} {token/unknown-cs}
               { \token_to_str:N #1 } }
       }
   }
 %    \end{macrocode}
 
 %    \begin{macrocode}
-\msg_new:nnn {mjtex} {token/unknown-cs} {Unknown~CS~in~MPSZ:~#1}
-\msg_new:nnn {mjtex} {parse/token-in-block}
+\msg_new:nnn {mahjongkit} {token/unknown-cs} {Unknown~CS~in~MPSZ:~#1}
+\msg_new:nnn {mahjongkit} {parse/token-in-block}
   {
     Token~'#1'~inside~a~value~block;~write~the~suit~before~the~separator
   }
-\msg_new:nnn {mjtex} {parse/literal-in-block}
+\msg_new:nnn {mahjongkit} {parse/literal-in-block}
   {
     Token~'#1'~inside~a~value~block;~finish~the~value~block~first
   }
-\msg_new:nnn {mjtex} {parse/group-braces}
+\msg_new:nnn {mahjongkit} {parse/group-braces}
   {
     Group~braces~are~not~part~of~the~tile~notation~(found~'#1');~
     use~\string\mjesc\{...\}~for~raw~TeX
@@ -5149,9 +5154,9 @@ The Current Maintainer of this work is muka-dunder.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_tok_unknown:n #1
   {
-    \msg_warning:nnx {mjtex} {token/unknown-char} { \token_to_str:N #1 }
+    \msg_warning:nnx {mahjongkit} {token/unknown-char} { \token_to_str:N #1 }
   }
-\msg_new:nnn {mjtex} {token/unknown-char}
+\msg_new:nnn {mahjongkit} {token/unknown-char}
   {Unknown~character~'#1'~ignored}
 %    \end{macrocode}
 
@@ -5346,7 +5351,7 @@ The Current Maintainer of this work is muka-dunder.
                 % place: the pending values would be flushed after it and
                 % the figure would be reordered.  Reject it like a
                 % separator inside a value block.
-                \msg_error:nnn {mjtex} {parse/token-in-block} {Cq}
+                \msg_error:nnn {mahjongkit} {parse/token-in-block} {Cq}
                 \int_zero:N \l_@@_tok_state_int
                 \tl_clear:N \l_@@_tok_buf_tl
               }
@@ -5431,7 +5436,7 @@ The Current Maintainer of this work is muka-dunder.
           { \@@_shift_normal:n {##1} }
       }
       {
-        \msg_warning:nnx {mjtex} {token/bad-literal}
+        \msg_warning:nnx {mahjongkit} {token/bad-literal}
           { \l_@@_tok_full_tl }
         \int_zero:N \l_@@_tok_state_int
         \tl_clear:N \l_@@_tok_buf_tl
@@ -5442,21 +5447,21 @@ The Current Maintainer of this work is muka-dunder.
 %    \end{macrocode}
 
 %    \begin{macrocode}
-\msg_new:nnn {mjtex} {token/bad-literal} {Bad~literal: #1}
-\msg_new:nnn {mjtex} {parse/unclosed-annot} {Annotation~was~never~closed}
-\msg_new:nnn {mjtex} {parse/unclosed-bracket}
+\msg_new:nnn {mahjongkit} {token/bad-literal} {Bad~literal: #1}
+\msg_new:nnn {mahjongkit} {parse/unclosed-annot} {Annotation~was~never~closed}
+\msg_new:nnn {mahjongkit} {parse/unclosed-bracket}
 {Custom~stack~was~never~closed}
-\msg_new:nnn {mjtex} {parse/unclosed-gray}
+\msg_new:nnn {mahjongkit} {parse/unclosed-gray}
 {Gray~region~'<'~was~never~closed}
-\msg_new:nnn {mjtex} {parse/unclosed-skip}
+\msg_new:nnn {mahjongkit} {parse/unclosed-skip}
 {Skip-suppression~region~'('~was~never~closed}
-\msg_new:nnn {mjtex} {parse/stray-toggle}
+\msg_new:nnn {mahjongkit} {parse/stray-toggle}
 {Unmatched~closing~'#1'~ignored}
-\msg_new:nnn {mjtex} {parse/dangling-decor}
+\msg_new:nnn {mahjongkit} {parse/dangling-decor}
 {Annotation~or~style~before~'#1'~cannot~apply~to~a~tile;~ignored}
-\msg_new:nnn {mjtex} {parse/incomplete-cs}
+\msg_new:nnn {mahjongkit} {parse/incomplete-cs}
 {Control~sequence~is~missing~its~argument~at~end~of~input}
-\msg_new:nnn {mjtex} {parse/incomplete-cq}
+\msg_new:nnn {mahjongkit} {parse/incomplete-cq}
 {Incomplete~CQ~(missing~value~or~suit)}
 %    \end{macrocode}
 
@@ -5582,7 +5587,7 @@ The Current Maintainer of this work is muka-dunder.
                     % Nested |Cq| inside the CQ literal state: the outer
                     % quad has no tile.  Report it and let the second |Cq|
                     % start a fresh concealed quad.
-                    \msg_warning:nnn {mjtex} {parse/incomplete-cq} {}
+                    \msg_warning:nnn {mahjongkit} {parse/incomplete-cq} {}
                     \int_set:Nn \l_@@_cq_pending_int {1}
                     \int_zero:N \l_@@_tok_state_int
                     \tl_clear:N \l_@@_tok_buf_tl
@@ -5743,7 +5748,7 @@ The Current Maintainer of this work is muka-dunder.
         \bool_set_false:N \l_@@_veil_tile_bool
       }
       {
-        \msg_warning:nnn {mjtex} {parse/incomplete-cq} {}
+        \msg_warning:nnn {mahjongkit} {parse/incomplete-cq} {}
         \int_zero:N \l_@@_cq_pending_int
         \int_zero:N \l_@@_tok_state_int
         \@@_shift:n {#1}
@@ -5892,7 +5897,7 @@ The Current Maintainer of this work is muka-dunder.
           { \@@_shift_char:n {##1} }
       }
       {
-        \msg_warning:nnx {mjtex} {token/bad-literal}
+        \msg_warning:nnx {mahjongkit} {token/bad-literal}
           { \l_@@_tok_buf_tl }
         % Clear the buffer: callers such as \@@_tok_flush_before_cs: retry
         % this function while state 1 persists, and it must make progress.
@@ -5947,9 +5952,9 @@ The Current Maintainer of this work is muka-dunder.
           }
       }
     \int_compare:nNnT \l_@@_tok_state_int = {2}
-      { \msg_warning:nnn {mjtex} {parse/unclosed-annot} {} }
+      { \msg_warning:nnn {mahjongkit} {parse/unclosed-annot} {} }
     \int_compare:nNnT \l_@@_cq_pending_int > {0}
-      { \msg_warning:nnn {mjtex} {parse/incomplete-cq} {} }
+      { \msg_warning:nnn {mahjongkit} {parse/incomplete-cq} {} }
     % Unconditionally clear tokenizer state: a malformed tail (e.g. an
     % unterminated literal buffer) must never leak into the next parse
     % pass, where it would swallow every subsequent character.
@@ -5967,7 +5972,7 @@ The Current Maintainer of this work is muka-dunder.
 %
 % The functions in this section tie the parser together:
 % initialization, the main parse loop, tile-size setup, and the
-% public-facing commands (\cs{mjtex} commands).
+% public-facing commands (\cs{mahjongkit} commands).
 %
 % \subsubsection{Tile Set Resolution}
 %
@@ -5982,7 +5987,7 @@ The Current Maintainer of this work is muka-dunder.
 %   |\l_@@_current_aspect_ratio_tl|,
 %   and the page-map state accordingly.
 %   If the |bg-pdf| key is not defined in the tile set, falls back to
-%   \texttt{symbols/mjtex-bg.pdf}.
+%   \texttt{mahjongkit-bg.pdf}.
 %
 %   \begin{description}
 %   \item[Effects] Modifies\newline
@@ -6003,10 +6008,10 @@ The Current Maintainer of this work is muka-dunder.
         \tl_clear:N \l_@@_tileset_aspect_ratio_tl
         \tl_clear:N \l_@@_tileset_page_map_tl
         \bool_set_false:N \l_@@_use_custom_page_map_bool
-        \exp_args:NnV \keys_set:nn { mjtex / tile-set-def } \l_tmpa_tl
+        \exp_args:NnV \keys_set:nn { mahjongkit / tile-set-def } \l_tmpa_tl
         \tl_set_eq:NN \l_@@_current_tile_pdf_tl \l_@@_tileset_tile_pdf_tl
         \tl_if_empty:NTF \l_@@_tileset_bg_pdf_tl
-          { \tl_set:Nn \l_@@_current_bg_pdf_tl {symbols/mjtex-bg.pdf} }
+          { \tl_set:Nn \l_@@_current_bg_pdf_tl {mahjongkit-bg.pdf} }
           { \tl_set_eq:NN \l_@@_current_bg_pdf_tl \l_@@_tileset_bg_pdf_tl }
         \tl_set_eq:NN \l_@@_current_aspect_ratio_tl
         \l_@@_tileset_aspect_ratio_tl
@@ -6034,7 +6039,7 @@ The Current Maintainer of this work is muka-dunder.
                       \l_tmpa_tl \l_tmpc_tl
                   }
                   {
-                    \msg_error:nnxx {mjtex} {tileset/invalid-page-map}
+                    \msg_error:nnxx {mahjongkit} {tileset/invalid-page-map}
                       {##1} {##2}
                   }
               }
@@ -6042,7 +6047,7 @@ The Current Maintainer of this work is muka-dunder.
           }
       }
       {
-        \exp_args:NnnV \msg_error:nnn {mjtex} {tileset/unknown}
+        \exp_args:NnnV \msg_error:nnn {mahjongkit} {tileset/unknown}
           \l_@@_current_tile_set_tl
       }
   }
@@ -6132,7 +6137,7 @@ The Current Maintainer of this work is muka-dunder.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_tileset_invalid_aspect:
   {
-    \exp_args:NnnV \msg_error:nnn {mjtex}
+    \exp_args:NnnV \msg_error:nnn {mahjongkit}
       {tileset/invalid-aspect-ratio}
       \l_@@_tileset_aspect_ratio_tl
     \tl_clear:N \l_@@_tileset_aspect_ratio_tl
@@ -6142,7 +6147,7 @@ The Current Maintainer of this work is muka-dunder.
   {
     \tl_if_blank:nTF {#1}
       {
-        \msg_error:nnn {mjtex} {tileset/blank-name} {}
+        \msg_error:nnn {mahjongkit} {tileset/blank-name} {}
       }
       {
         \regex_match:nnTF { \A [a-zA-Z_][a-zA-Z0-9_]* \Z } {#1}
@@ -6152,7 +6157,7 @@ The Current Maintainer of this work is muka-dunder.
             \tl_clear:N \l_@@_tileset_aspect_ratio_tl
             \tl_clear:N \l_@@_tileset_page_map_tl
             \bool_set_true:N \l_@@_tileset_valid_bool
-            \keys_set:nn { mjtex / tile-set-def } {#2}
+            \keys_set:nn { mahjongkit / tile-set-def } {#2}
             \tl_if_empty:NF \l_@@_tileset_aspect_ratio_tl
               {
                 \seq_set_split:NnV \l_tmpa_seq {/}
@@ -6216,7 +6221,7 @@ The Current Maintainer of this work is muka-dunder.
               {
                 \tl_if_empty:NTF \l_@@_tileset_tile_pdf_tl
                   {
-                    \msg_error:nnn {mjtex} {tileset/missing-tile-pdf} {#1}
+                    \msg_error:nnn {mahjongkit} {tileset/missing-tile-pdf} {#1}
                   }
                   {
                     \tl_set:Nx \l_tmpa_tl
@@ -6238,7 +6243,7 @@ The Current Maintainer of this work is muka-dunder.
               { }
           }
           {
-            \msg_error:nnn {mjtex} {tileset/invalid-name} {#1}
+            \msg_error:nnn {mahjongkit} {tileset/invalid-name} {#1}
           }
       }
   }
@@ -6295,23 +6300,23 @@ The Current Maintainer of this work is muka-dunder.
     \@@_tok_flush_slash:
     \bool_if:NT \l_@@_custom_bool
       {
-        \msg_warning:nnn {mjtex} {parse/unclosed-bracket} {}
+        \msg_warning:nnn {mahjongkit} {parse/unclosed-bracket} {}
         \bool_set_false:N \l_@@_custom_bool
         \tl_clear:N \l_@@_custom_buf_tl
       }
     \int_compare:nNnT \l_@@_gray_depth_int > {0}
-      { \msg_warning:nnn {mjtex} {parse/unclosed-gray} {} }
+      { \msg_warning:nnn {mahjongkit} {parse/unclosed-gray} {} }
     \int_compare:nNnT \l_@@_skip_depth_int > {0}
-      { \msg_warning:nnn {mjtex} {parse/unclosed-skip} {} }
+      { \msg_warning:nnn {mahjongkit} {parse/unclosed-skip} {} }
     \@@_check_dangling:n {end~of~input}
     \int_compare:nNnT { \l_@@_cs_pending_int } > {0}
       {
-        \msg_warning:nnn {mjtex} {parse/incomplete-cs} {}
+        \msg_warning:nnn {mahjongkit} {parse/incomplete-cs} {}
         \int_zero:N \l_@@_cs_pending_int
         \tl_clear:N \l_@@_cs_name_tl
       }
     \bool_if:NT \l_@@_collecting_bool
-      { \msg_error:nnn {mjtex} {parse/no-suit} {} }
+      { \msg_error:nnn {mahjongkit} {parse/no-suit} {} }
     \l_@@_output_tl
   }
 %    \end{macrocode}
@@ -6385,43 +6390,57 @@ The Current Maintainer of this work is muka-dunder.
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}[no-user-doc]{mjtex}
+% \begin{macro}[no-user-doc]{mahjongkit}
 %   Main key--value family for |\mjsetup| and package options.
 %    \begin{macrocode}
 % Map a palette name to a shipped recoloured back PDF.  The PDFs contain
-% the same rounded body as symbols/mjtex-bg.pdf, so the black back stripe artwork
+% the same rounded body as mahjongkit-bg.pdf, so the black back stripe artwork
 % sits on top of the chosen colour.
 \cs_new_protected:Npn \@@_set_back_color:n #1
   {
     \str_case:nnF {#1}
       {
-        {none}    { \tl_clear:N \l_@@_back_bg_tl }
-        {default} { \tl_clear:N \l_@@_back_bg_tl }
-        {red}     { \tl_set:Nn \l_@@_back_bg_tl {symbols/back-red.pdf} }
-        {green}   { \tl_set:Nn \l_@@_back_bg_tl {symbols/back-green.pdf} }
-        {blue}    { \tl_set:Nn \l_@@_back_bg_tl {symbols/back-blue.pdf} }
-        {yellow}  { \tl_set:Nn \l_@@_back_bg_tl {symbols/back-yellow.pdf} }
-        {purple}  { \tl_set:Nn \l_@@_back_bg_tl {symbols/back-purple.pdf} }
-        {orange}  { \tl_set:Nn \l_@@_back_bg_tl {symbols/back-orange.pdf} }
-        {black}   { \tl_set:Nn \l_@@_back_bg_tl {symbols/back-black.pdf} }
-        {white}   { \tl_set:Nn \l_@@_back_bg_tl {symbols/back-white.pdf} }
+        {none}    { \tl_clear:N \l_@@_back_bg_tl
+                    \tl_clear:N \l_@@_back_bg_page_tl }
+        {default} { \tl_clear:N \l_@@_back_bg_tl
+                    \tl_clear:N \l_@@_back_bg_page_tl }
+        {red}     { \tl_set:Nn \l_@@_back_bg_tl {mahjongkit-back.pdf}
+                    \tl_set:Nn \l_@@_back_bg_page_tl {1} }
+        {green}   { \tl_set:Nn \l_@@_back_bg_tl {mahjongkit-back.pdf}
+                    \tl_set:Nn \l_@@_back_bg_page_tl {2} }
+        {blue}    { \tl_set:Nn \l_@@_back_bg_tl {mahjongkit-back.pdf}
+                    \tl_set:Nn \l_@@_back_bg_page_tl {3} }
+        {yellow}  { \tl_set:Nn \l_@@_back_bg_tl {mahjongkit-back.pdf}
+                    \tl_set:Nn \l_@@_back_bg_page_tl {4} }
+        {purple}  { \tl_set:Nn \l_@@_back_bg_tl {mahjongkit-back.pdf}
+                    \tl_set:Nn \l_@@_back_bg_page_tl {5} }
+        {orange}  { \tl_set:Nn \l_@@_back_bg_tl {mahjongkit-back.pdf}
+                    \tl_set:Nn \l_@@_back_bg_page_tl {6} }
+        {black}   { \tl_set:Nn \l_@@_back_bg_tl {mahjongkit-back.pdf}
+                    \tl_set:Nn \l_@@_back_bg_page_tl {7} }
+        {white}   { \tl_set:Nn \l_@@_back_bg_tl {mahjongkit-bg.pdf}
+                    \tl_set:Nn \l_@@_back_bg_page_tl {1} }
       }
       {
-        \msg_warning:nnn {mjtex} {back-color/unknown} {#1}
+        \msg_warning:nnn {mahjongkit} {back-color/unknown} {#1}
         \tl_clear:N \l_@@_back_bg_tl
+        \tl_clear:N \l_@@_back_bg_page_tl
       }
   }
-\msg_new:nnn {mjtex} {back-color/unknown}
+\msg_new:nnn {mahjongkit} {back-color/unknown}
   {
     Unknown~back~colour~'#1';~expected~none,~red,~green,~blue,~yellow,
     purple,~orange,~black~or~white
   }
-\keys_define:nn { mjtex }
+\keys_define:nn { mahjongkit }
   {
     back-color .code:n =
       { \@@_set_back_color:n {#1} },
-    back-bg .tl_set:N =
-      \l_@@_back_bg_tl,
+    back-bg .code:n =
+      {
+        \tl_set:Nn \l_@@_back_bg_tl {#1}
+        \tl_set:Nn \l_@@_back_bg_page_tl {1}
+      },
     inline-height  .code:n =
       \dim_set:Nn \l_@@_current_inline_height_dim {#1},
     display-height .code:n =
@@ -6444,18 +6463,18 @@ The Current Maintainer of this work is muka-dunder.
             \@@_resolve_tile_pdf:
           }
           {
-            \msg_error:nnn {mjtex} {tileset/unknown} {#1}
+            \msg_error:nnn {mahjongkit} {tileset/unknown} {#1}
           }
       },
     unknown .code:n =
-      { \msg_error:nnx {mjtex} {api/unknown-key} {#1} },
+      { \msg_error:nnx {mahjongkit} {api/unknown-key} {#1} },
   }
 %    \end{macrocode}
 % \end{macro}
 %
 % \begin{macro}{\mjsetup}
 %  \noindent\raggedright\texttt{\cs{mjsetup} \marg{key=value, \dots}}\par
-%   Configures \pkg{mjtex} settings via key--value pairs.
+%   Configures \pkg{mahjongkit} settings via key--value pairs.
 %   Available keys match the package options:
 %   \texttt{inline-height}, \texttt{display-height},
 %   \texttt{inter-tile-skip}, \texttt{stack-gap},
@@ -6472,7 +6491,7 @@ The Current Maintainer of this work is muka-dunder.
 %
 %    \begin{macrocode}
 \NewDocumentCommand{ \mjsetup }{ m }
-  { \keys_set:nn { mjtex } {#1} }
+  { \keys_set:nn { mahjongkit } {#1} }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -6483,14 +6502,13 @@ The Current Maintainer of this work is muka-dunder.
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\mjriver, \mahjongriver}
+% \begin{macro}{\mjriver}
 %  \noindent\raggedright\texttt{\cs{mjriver} \oarg{key=value, \dots} \marg{tiles}}\par
 %   Renders a standalone discard river: a comma-separated tile list, with
 %   \texttt{\textbar} forcing a row break, wrapped every \texttt{cols} tiles
 %   (default 6).  The argument is retokenised with \texttt{\textbar} as an
 %   ordinary character, so an active \texttt{\textbar} (as in \pkg{l3doc}
-%   short-verb text) still splits rows.  \cs{mahjongriver} is an alias using the
-%   \pkg{mahjong-tiles} command name.  Display keys are
+%   short-verb text) still splits rows.  Display keys are
 %   |tile-height|, |cols| and |row-gap|.
 %    \begin{macrocode}
 \dim_new:N  \l_@@_river_h_dim
@@ -6501,106 +6519,106 @@ The Current Maintainer of this work is muka-dunder.
 \seq_new:N  \l_@@_river_tokens_seq
 \tl_new:N   \l_@@_river_row_tl
 \int_new:N  \l_@@_river_rowcnt_int
-\keys_define:nn { mjtex / river }
+\keys_define:nn { mahjongkit / river }
   {
     tile-height .dim_set:N = \l_@@_river_h_dim,
     cols        .int_set:N = \l_@@_river_cols_int,
     row-gap     .dim_set:N = \l_@@_river_rowgap_dim,
     unknown .code:n =
-      { \msg_error:nnx {mjtex} {api/unknown-key} {#1} },
+      { \msg_error:nnx {mahjongkit} {api/unknown-key} {#1} },
   }
 % Quote-aware token-list splitting shared by rivers, tabletop fields, and
 % moves.  Annotations are delimited by `"' and may contain separators such
 % as |, comma, semicolon, or //; those characters must stay inside the cell.
-\tl_new:N \l__mjtex_split_cur_tl
-\bool_new:N \l__mjtex_split_quote_bool
-\bool_new:N \l__mjtex_split_slash_bool
-\cs_new_protected:Npn \__mjtex_split_append:n #1
+\tl_new:N \l__mahjongkit_split_cur_tl
+\bool_new:N \l__mahjongkit_split_quote_bool
+\bool_new:N \l__mahjongkit_split_slash_bool
+\cs_new_protected:Npn \__mahjongkit_split_append:n #1
   {
     \tl_if_single_token:nTF {#1}
-      { \tl_put_right:Nn \l__mjtex_split_cur_tl {#1} }
-      { \tl_put_right:Nn \l__mjtex_split_cur_tl {{#1}} }
+      { \tl_put_right:Nn \l__mahjongkit_split_cur_tl {#1} }
+      { \tl_put_right:Nn \l__mahjongkit_split_cur_tl {{#1}} }
   }
-\cs_new_protected:Npn \__mjtex_split_quoted:nNn #1#2#3
+\cs_new_protected:Npn \__mahjongkit_split_quoted:nNn #1#2#3
   {
     \seq_clear:N #2
-    \tl_clear:N \l__mjtex_split_cur_tl
-    \bool_set_false:N \l__mjtex_split_quote_bool
+    \tl_clear:N \l__mahjongkit_split_cur_tl
+    \bool_set_false:N \l__mahjongkit_split_quote_bool
     \tl_map_inline:nn {#3}
       {
         \str_if_eq:nnTF {##1} {"}
           {
-            \bool_if:NTF \l__mjtex_split_quote_bool
-              { \bool_set_false:N \l__mjtex_split_quote_bool }
-              { \bool_set_true:N \l__mjtex_split_quote_bool }
-            \tl_put_right:Nn \l__mjtex_split_cur_tl {##1}
+            \bool_if:NTF \l__mahjongkit_split_quote_bool
+              { \bool_set_false:N \l__mahjongkit_split_quote_bool }
+              { \bool_set_true:N \l__mahjongkit_split_quote_bool }
+            \tl_put_right:Nn \l__mahjongkit_split_cur_tl {##1}
           }
           {
-            \bool_if:NTF \l__mjtex_split_quote_bool
-              { \__mjtex_split_append:n {##1} }
+            \bool_if:NTF \l__mahjongkit_split_quote_bool
+              { \__mahjongkit_split_append:n {##1} }
               {
                 \str_if_eq:nnTF {##1} {#1}
                   {
-                    \seq_put_right:NV #2 \l__mjtex_split_cur_tl
-                    \tl_clear:N \l__mjtex_split_cur_tl
+                    \seq_put_right:NV #2 \l__mahjongkit_split_cur_tl
+                    \tl_clear:N \l__mahjongkit_split_cur_tl
                   }
-                  { \__mjtex_split_append:n {##1} }
+                  { \__mahjongkit_split_append:n {##1} }
               }
           }
       }
-    \seq_put_right:NV #2 \l__mjtex_split_cur_tl
+    \seq_put_right:NV #2 \l__mahjongkit_split_cur_tl
   }
-\cs_generate_variant:Nn \__mjtex_split_quoted:nNn { nNV }
-\cs_new_protected:Npn \__mjtex_split_quoted_dslash:Nn #1#2
+\cs_generate_variant:Nn \__mahjongkit_split_quoted:nNn { nNV }
+\cs_new_protected:Npn \__mahjongkit_split_quoted_dslash:Nn #1#2
   {
     \seq_clear:N #1
-    \tl_clear:N \l__mjtex_split_cur_tl
-    \bool_set_false:N \l__mjtex_split_quote_bool
-    \bool_set_false:N \l__mjtex_split_slash_bool
+    \tl_clear:N \l__mahjongkit_split_cur_tl
+    \bool_set_false:N \l__mahjongkit_split_quote_bool
+    \bool_set_false:N \l__mahjongkit_split_slash_bool
     \tl_map_inline:nn {#2}
       {
         \str_if_eq:nnTF {##1} {"}
           {
-            \bool_if:NT \l__mjtex_split_slash_bool
+            \bool_if:NT \l__mahjongkit_split_slash_bool
               {
-                \__mjtex_split_append:n {/}
-                \bool_set_false:N \l__mjtex_split_slash_bool
+                \__mahjongkit_split_append:n {/}
+                \bool_set_false:N \l__mahjongkit_split_slash_bool
               }
-            \bool_if:NTF \l__mjtex_split_quote_bool
-              { \bool_set_false:N \l__mjtex_split_quote_bool }
-              { \bool_set_true:N \l__mjtex_split_quote_bool }
-            \tl_put_right:Nn \l__mjtex_split_cur_tl {##1}
+            \bool_if:NTF \l__mahjongkit_split_quote_bool
+              { \bool_set_false:N \l__mahjongkit_split_quote_bool }
+              { \bool_set_true:N \l__mahjongkit_split_quote_bool }
+            \tl_put_right:Nn \l__mahjongkit_split_cur_tl {##1}
           }
           {
-            \bool_if:NTF \l__mjtex_split_quote_bool
-              { \__mjtex_split_append:n {##1} }
+            \bool_if:NTF \l__mahjongkit_split_quote_bool
+              { \__mahjongkit_split_append:n {##1} }
               {
                 \str_if_eq:nnTF {##1} {/}
                   {
-                    \bool_if:NTF \l__mjtex_split_slash_bool
+                    \bool_if:NTF \l__mahjongkit_split_slash_bool
                       {
-                        \seq_put_right:NV #1 \l__mjtex_split_cur_tl
-                        \tl_clear:N \l__mjtex_split_cur_tl
-                        \bool_set_false:N \l__mjtex_split_slash_bool
+                        \seq_put_right:NV #1 \l__mahjongkit_split_cur_tl
+                        \tl_clear:N \l__mahjongkit_split_cur_tl
+                        \bool_set_false:N \l__mahjongkit_split_slash_bool
                       }
-                      { \bool_set_true:N \l__mjtex_split_slash_bool }
+                      { \bool_set_true:N \l__mahjongkit_split_slash_bool }
                   }
                   {
-                    \bool_if:NT \l__mjtex_split_slash_bool
+                    \bool_if:NT \l__mahjongkit_split_slash_bool
                       {
-                        \__mjtex_split_append:n {/}
-                        \bool_set_false:N \l__mjtex_split_slash_bool
+                        \__mahjongkit_split_append:n {/}
+                        \bool_set_false:N \l__mahjongkit_split_slash_bool
                       }
-                    \__mjtex_split_append:n {##1}
+                    \__mahjongkit_split_append:n {##1}
                   }
               }
           }
       }
-    \bool_if:NT \l__mjtex_split_slash_bool
-      { \__mjtex_split_append:n {/} }
-    \seq_put_right:NV #1 \l__mjtex_split_cur_tl
+    \bool_if:NT \l__mahjongkit_split_slash_bool
+      { \__mahjongkit_split_append:n {/} }
+    \seq_put_right:NV #1 \l__mahjongkit_split_cur_tl
   }
-\cs_generate_variant:Nn \__mjtex_split_quoted_dslash:Nn { NV }
+\cs_generate_variant:Nn \__mahjongkit_split_quoted_dslash:Nn { NV }
 \cs_new_protected:Npn \@@_river_build:n #1
   {
     \seq_clear:N \l_@@_river_rows_seq
@@ -6612,10 +6630,10 @@ The Current Maintainer of this work is muka-dunder.
     % stable regardless of the surrounding catcode regime.
     \tl_set_rescan:Nnn \l_tmpa_tl
       { \char_set_catcode_other:n { 124 } } {#1}
-    \__mjtex_split_quoted:nNV {|} \l_@@_river_groups_seq \l_tmpa_tl
+    \__mahjongkit_split_quoted:nNV {|} \l_@@_river_groups_seq \l_tmpa_tl
     \seq_map_inline:Nn \l_@@_river_groups_seq
       {
-        \__mjtex_split_quoted:nNn {,} \l_@@_river_tokens_seq {##1}
+        \__mahjongkit_split_quoted:nNn {,} \l_@@_river_tokens_seq {##1}
         \int_zero:N \l_@@_river_rowcnt_int
         \tl_clear:N \l_@@_river_row_tl
         \seq_map_inline:Nn \l_@@_river_tokens_seq
@@ -6659,14 +6677,12 @@ The Current Maintainer of this work is muka-dunder.
     \dim_set:Nn \l_@@_river_h_dim { \l_@@_current_inline_height_dim }
     \int_set:Nn \l_@@_river_cols_int {6}
     \dim_zero:N \l_@@_river_rowgap_dim
-    \keys_set:nn { mjtex / river } {#1}
+    \keys_set:nn { mahjongkit / river } {#1}
     \int_compare:nNnT { \l_@@_river_cols_int } < {1}
       { \int_set:Nn \l_@@_river_cols_int {1} }
     \@@_river_build:n {#2}
     \group_end:
   }
-\NewDocumentCommand \mahjongriver { O{} m }
-  { \mjriver[#1]{#2} }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -6686,7 +6702,7 @@ The Current Maintainer of this work is muka-dunder.
         {stack-gap}       { \dim_use:N \l_@@_stack_gap_dim }
         {tile-set}        { \l_@@_current_tile_set_tl }
       }
-      { \msg_expandable_error:nnn {mjtex} {api/unknown-key} {#1} }
+      { \msg_expandable_error:nnn {mahjongkit} {api/unknown-key} {#1} }
   }
 %    \end{macrocode}
 % \end{macro}
@@ -6702,7 +6718,7 @@ The Current Maintainer of this work is muka-dunder.
 %   \texttt{back-color} are set through \cs{mjsetup} but are not readable
 %   with \cs{mjget}.
 %    \begin{macrocode}
-\msg_new:nnn {mjtex} {api/unknown-key}
+\msg_new:nnn {mahjongkit} {api/unknown-key}
   { Unknown~configuration~key~'#1' }
 \NewExpandableDocumentCommand{ \mjget }{ m }
   { \@@_value_get:n {#1} }
@@ -6745,7 +6761,7 @@ The Current Maintainer of this work is muka-dunder.
 %     \Arg{label} \Arg{key=value, \dots}
 %  \end{syntax}
 %   Validated key/value parsing shared by the \cs{mjset*} localisation
-%   setters in the \texttt{mjtexrecord} and \texttt{mjtopview} modules.
+%   setters in the \texttt{mahjongkitrecord} and \texttt{mjtopview} modules.
 %   Known keys are stored in \meta{prop} with \cs{prop_gput:Nnn}; unknown
 %   keys and bare keys without |=| emit |localisation/unknown-key| and are
 %   ignored.  \meta{label} names the setter in the warning (for example
@@ -6767,46 +6783,46 @@ The Current Maintainer of this work is muka-dunder.
   {
     \clist_if_in:NnTF #2 {#4}
       { \prop_gput:Nnn #1 {#4} {#5} }
-      { \msg_warning:nnnn {mjtex} {localisation/unknown-key} {#3} {#4} }
+      { \msg_warning:nnnn {mahjongkit} {localisation/unknown-key} {#3} {#4} }
   }
 \cs_new_protected:Npn \@@_localisation_missing:nn #1#2
   {
-    \msg_warning:nnnn {mjtex} {localisation/unknown-key} {#1} {#2}
+    \msg_warning:nnnn {mahjongkit} {localisation/unknown-key} {#1} {#2}
   }
-\msg_new:nnn {mjtex} {localisation/unknown-key}
+\msg_new:nnn {mahjongkit} {localisation/unknown-key}
   { Unknown~localisation~key~'#2'~for~#1;~ignored }
 %    \end{macrocode}
 % \end{function}
 
 %
-% \subsubsection*{Module Switch: \texttt{mjtex} \textrightarrow{} \texttt{mjtexrecord}}
+% \subsubsection*{Module Switch: \texttt{mahjongkit} \textrightarrow{} \texttt{mahjongkitrecord}}
 %
-% All functions below this point belong to the \texttt{mjtexrecord} module
-% (game-record subsystem).  Internal functions use the \texttt{@@=mjtexrecord}
-% prefix, meaning \cs{@@_xxx:} expands to \cs{__mjtexrecord_xxx:}.
-% References to the core \texttt{mjtex} module's internal functions must
-% use their full name (e.g.\ \cs{__mjtex_tiles:nn}).
+% All functions below this point belong to the \texttt{mahjongkitrecord} module
+% (game-record subsystem).  Internal functions use the \texttt{@@=mahjongkitrecord}
+% prefix, meaning \cs{@@_xxx:} expands to \cs{__mahjongkitrecord_xxx:}.
+% References to the core \texttt{mahjongkit} module's internal functions must
+% use their full name (e.g.\ \cs{__mahjongkit_tiles:nn}).
 %
 %<@@=>
-%<@@=mjtexrecord>
+%<@@=mahjongkitrecord>
 
 % \subsection{Module namespaces}
 %
 % The single documented source is divided into three docstrip module
-% regions.  The switches \texttt{\%<@@=mjtex>}, \texttt{\%<@@=mjtexrecord>}
+% regions.  The switches \texttt{\%<@@=mahjongkit>}, \texttt{\%<@@=mahjongkitrecord>}
 % and \texttt{\%<@@=mjtopview>} make each region's \cs{@@_...} definitions
-% expand to \cs{__mjtex_...}, \cs{__mjtexrecord_...} and
-% \cs{__mjtopview_...} respectively in \file{mjtex.sty}.
+% expand to \cs{__mahjongkit_...}, \cs{__mahjongkitrecord_...} and
+% \cs{__mjtopview_...} respectively in \file{mahjongkit.sty}.
 %
 % \begin{description}
-%   \item[Core \cs{__mjtex_*}] The core implementation and the shared
+%   \item[Core \cs{__mahjongkit_*}] The core implementation and the shared
 %     internal API.  Record and topview code may call core helpers such as
-%     \cs{__mjtex_tiles:nn}, \cs{__mjtex_aspect_ratio:},
-%     \cs{__mjtex_localised_name:Nn}, and
-%     \cs{__mjtex_localisation_put:NNnn}.
-%   \item[Record \cs{__mjtexrecord_*}] Record-only internals; global record
-%     state uses \cs{g__mjtexrecord_...} and key families use
-%     \texttt{mjtexrecord/\dots}.
+%     \cs{__mahjongkit_tiles:nn}, \cs{__mahjongkit_aspect_ratio:},
+%     \cs{__mahjongkit_localised_name:Nn}, and
+%     \cs{__mahjongkit_localisation_put:NNnn}.
+%   \item[Record \cs{__mahjongkitrecord_*}] Record-only internals; global record
+%     state uses \cs{g__mahjongkitrecord_...} and key families use
+%     \texttt{mahjongkitrecord/\dots}.
 %   \item[Topview \cs{__mjtopview_*}] Topview-only internals; global topview
 %     state uses \cs{g__mjtopview_...} and key families use
 %     \texttt{mjtopview/\dots}.
@@ -6818,10 +6834,10 @@ The Current Maintainer of this work is muka-dunder.
 % documented file, so a future physical split can move a region without
 % renaming its internals.  \file{tests/check-namespaces.py}, run by
 % \texttt{make test}, enforces that module regions do not define explicitly
-% cross-prefixed internals and that the generated \file{mjtex.sty} contains
+% cross-prefixed internals and that the generated \file{mahjongkit.sty} contains
 % all three prefixes.
 
-% \subsection{mjtexrecord Module}
+% \subsection{mahjongkitrecord Module}
 %
 % Game-record subsystem: score-table symbols, localisation,
 % action-mark rendering, move parsing, and table assembly.
@@ -6839,7 +6855,7 @@ The Current Maintainer of this work is muka-dunder.
 \cs_new:Npn \@@_triangle:    { \ensuremath{\triangle} }
 \cs_new:Npn \@@_filltriangle:{ \ensuremath{\blacktriangle} }
 \cs_new_protected:Npn \@@_starl:
-  { \includegraphics[width=1em]{symbols/star.pdf} }
+  { \includegraphics[width=1em, page=1]{mahjongkit-symbols.pdf} }
 \cs_new:Npn \@@_xmark:       { \ensuremath{\times} }
 \cs_new:Npn \@@_downarrow:   { \ensuremath{\downarrow} }
 %    \end{macrocode}
@@ -6862,9 +6878,9 @@ The Current Maintainer of this work is muka-dunder.
         {7}{\textcircled{\footnotesize 7}} {8}{\textcircled{\footnotesize 8}}
         {9}{\textcircled{\footnotesize 9}}
       }
-      { \msg_error:nnn {mjtex} {api/invalid-circnum} {#1} }
+      { \msg_error:nnn {mahjongkit} {api/invalid-circnum} {#1} }
   }
-\msg_new:nnn {mjtex} {api/invalid-circnum}
+\msg_new:nnn {mahjongkit} {api/invalid-circnum}
   { Invalid~argument~'#1'~for~mjcircnum~(expected~1--9) }
 %    \end{macrocode}
 % \end{macro}
@@ -6886,22 +6902,22 @@ The Current Maintainer of this work is muka-dunder.
   {
     \str_case:nnF {#1}
       {
-        {100}   { \includegraphics[page=5]{symbols/sticks.pdf} }
-        {500}   { \includegraphics[page=4]{symbols/sticks.pdf} }
-        {1k}    { \includegraphics[page=3]{symbols/sticks.pdf} }
-        {1000}  { \includegraphics[page=3]{symbols/sticks.pdf} }
-        {5k}    { \includegraphics[page=2]{symbols/sticks.pdf} }
-        {5000}  { \includegraphics[page=2]{symbols/sticks.pdf} }
-        {10k}   { \includegraphics[page=1]{symbols/sticks.pdf} }
-        {10000} { \includegraphics[page=1]{symbols/sticks.pdf} }
-        {heaven} { \includegraphics[page=6]{symbols/sticks.pdf} }
-        {earth}  { \includegraphics[page=7]{symbols/sticks.pdf} }
-        {human}  { \includegraphics[page=8]{symbols/sticks.pdf} }
-        {goose}  { \includegraphics[page=9]{symbols/sticks.pdf} }
+        {100}   { \includegraphics[page=5]{mahjongkit-sticks.pdf} }
+        {500}   { \includegraphics[page=4]{mahjongkit-sticks.pdf} }
+        {1k}    { \includegraphics[page=3]{mahjongkit-sticks.pdf} }
+        {1000}  { \includegraphics[page=3]{mahjongkit-sticks.pdf} }
+        {5k}    { \includegraphics[page=2]{mahjongkit-sticks.pdf} }
+        {5000}  { \includegraphics[page=2]{mahjongkit-sticks.pdf} }
+        {10k}   { \includegraphics[page=1]{mahjongkit-sticks.pdf} }
+        {10000} { \includegraphics[page=1]{mahjongkit-sticks.pdf} }
+        {heaven} { \includegraphics[page=6]{mahjongkit-sticks.pdf} }
+        {earth}  { \includegraphics[page=7]{mahjongkit-sticks.pdf} }
+        {human}  { \includegraphics[page=8]{mahjongkit-sticks.pdf} }
+        {goose}  { \includegraphics[page=9]{mahjongkit-sticks.pdf} }
       }
-      { \msg_warning:nnn {mjtex} {invalid-stick} {#1} }
+      { \msg_warning:nnn {mahjongkit} {invalid-stick} {#1} }
   }
-\msg_new:nnn {mjtex} {invalid-stick}
+\msg_new:nnn {mahjongkit} {invalid-stick}
   {
   Unknown~stick~denomination:~'#1'~(expected~100,~500,
   ~1k/1000,~5k/5000,~10k/10000,~heaven,~earth,~human,
@@ -6960,15 +6976,15 @@ The Current Maintainer of this work is muka-dunder.
     \str_case:nnF {#1}
       {
         {E} { \includegraphics[height=\l_tmpa_dim,
-        page=1]{symbols/wind-markers.pdf} }
+        page=1]{mahjongkit-wind-markers.pdf} }
         {S} { \includegraphics[height=\l_tmpa_dim,
-        page=2]{symbols/wind-markers.pdf} }
+        page=2]{mahjongkit-wind-markers.pdf} }
         {W} { \includegraphics[height=\l_tmpa_dim,
-        page=3]{symbols/wind-markers.pdf} }
+        page=3]{mahjongkit-wind-markers.pdf} }
         {N} { \includegraphics[height=\l_tmpa_dim,
-        page=4]{symbols/wind-markers.pdf} }
+        page=4]{mahjongkit-wind-markers.pdf} }
       }
-      { \msg_warning:nnn {mjtex} {invalid-wind} {#1} }
+      { \msg_warning:nnn {mahjongkit} {invalid-wind} {#1} }
   }
 \NewDocumentCommand \mjwind { m }
   {
@@ -6976,7 +6992,7 @@ The Current Maintainer of this work is muka-dunder.
     \tl_trim_spaces:N \l_tmpa_tl
     \exp_args:NV \@@_wind_render:n \l_tmpa_tl
   }
-\msg_new:nnn {mjtex} {invalid-wind}
+\msg_new:nnn {mahjongkit} {invalid-wind}
   { Unknown~wind~direction:~'#1'~(expected~E,~S,~W,~or~N) }
 %    \end{macrocode}
 % \end{macro}
@@ -7024,7 +7040,7 @@ The Current Maintainer of this work is muka-dunder.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_get_name:n #1
   {
-    \__mjtex_localised_name:Nn \g_@@_names_prop {#1}
+    \__mahjongkit_localised_name:Nn \g_@@_names_prop {#1}
   }
 %    \end{macrocode}
 
@@ -7064,7 +7080,7 @@ The Current Maintainer of this work is muka-dunder.
   {
     % Put, not set: omitted keys must keep their current/default value.
     % Validate keys so a typo warns instead of silently creating a dead entry.
-    \__mjtex_localisation_put:NNnn \g_@@_names_prop
+    \__mahjongkit_localisation_put:NNnn \g_@@_names_prop
       \c_@@_record_name_keys_clist {record~names} {#1}
   }
 %    \end{macrocode}
@@ -7101,7 +7117,7 @@ The Current Maintainer of this work is muka-dunder.
   {
     % Put, not set: a second call must not lose marks from the first.
     % Validate keys so a typo warns instead of silently creating a dead entry.
-    \__mjtex_localisation_put:NNnn \g_@@_symbols_prop
+    \__mahjongkit_localisation_put:NNnn \g_@@_symbols_prop
       \c_@@_record_mark_keys_clist {record~marks} {#1}
   }
 %    \end{macrocode}
@@ -7154,12 +7170,12 @@ The Current Maintainer of this work is muka-dunder.
                 { \@@_starl:\@@_starl: } }
         {ri}  { \@@_get_name:n {riichi} }
       }
-      { \msg_warning:nnn {mjtex} {record/unknown-mark} {#1} }
+      { \msg_warning:nnn {mahjongkit} {record/unknown-mark} {#1} }
   }
 \cs_generate_variant:Nn \@@_make_mark:n { V }
-\msg_new:nnn {mjtex} {record/unknown-mark}
+\msg_new:nnn {mahjongkit} {record/unknown-mark}
   { Unknown~record~mark~code~'#1' }
-\msg_new:nnn {mjtex} {moves/adjusted-maxcols}
+\msg_new:nnn {mahjongkit} {moves/adjusted-maxcols}
   { moves:~maxcols~#1~is~too~small;~using~#2~columns }
 %    \end{macrocode}
 
@@ -7301,32 +7317,32 @@ The Current Maintainer of this work is muka-dunder.
 % Key definitions for \cs{mjmoves}
 
 %    \begin{macrocode}
-\keys_define:nn { mjtexrecord / moves / display }
+\keys_define:nn { mahjongkitrecord / moves / display }
   {
     tile-height   .dim_set:N = \l_@@_record_tile_height_dim,
     maxcols       .int_set:N = \l_@@_maxcols_int,
     turn-markers .clist_set:N = \l_@@_turn_markers_clist,
     unknown .code:n =
-      { \msg_error:nnx {mjtex} {api/unknown-key} {#1} },
+      { \msg_error:nnx {mahjongkit} {api/unknown-key} {#1} },
   }
-\keys_define:nn { mjtexrecord / moves / data }
+\keys_define:nn { mahjongkitrecord / moves / data }
   {
     init      .code:n    = \tl_set:Nn \l_@@_init_hand_tl
                              { \mjtiles[ \l_@@_record_tile_height_dim
                              ]{#1} },
     draw      .code:n = {
-                           \__mjtex_split_quoted:nNn {,}
+                           \__mahjongkit_split_quoted:nNn {,}
                              \l_@@_draw_seq {#1}
                          },
     discard   .code:n = {
-                           \__mjtex_split_quoted:nNn {,}
+                           \__mahjongkit_split_quoted:nNn {,}
                              \l_@@_discard_seq {#1}
                          },
     final     .code:n    = \tl_set:Nn \l_@@_final_hand_tl
                              { \mjtiles[ \l_@@_record_tile_height_dim
                              ]{#1} },
     unknown .code:n =
-      { \msg_error:nnx {mjtex} {api/unknown-key} {#1} },
+      { \msg_error:nnx {mahjongkit} {api/unknown-key} {#1} },
   }
 %    \end{macrocode}
 
@@ -7448,12 +7464,12 @@ The Current Maintainer of this work is muka-dunder.
     \tl_clear:N \l_@@_final_hand_tl
     \seq_clear:N \l_@@_draw_seq
     \seq_clear:N \l_@@_discard_seq
-    \keys_set:nn { mjtexrecord / moves / display } {#1}
+    \keys_set:nn { mahjongkitrecord / moves / display } {#1}
     % Use the active tile set's aspect ratio, exactly as \mjtiles does.
-    \tl_if_empty:NTF \l__mjtex_current_aspect_ratio_tl
+    \tl_if_empty:NTF \l__mahjongkit_current_aspect_ratio_tl
       {
         \dim_set:Nn \l_@@_record_tile_width_dim
-          { \l_@@_record_tile_height_dim * \__mjtex_aspect_ratio: }
+          { \l_@@_record_tile_height_dim * \__mahjongkit_aspect_ratio: }
       }
       {
         \dim_set:Nn \l_@@_record_tile_width_dim
@@ -7461,11 +7477,11 @@ The Current Maintainer of this work is muka-dunder.
             \fp_to_dim:n
               {
                 \dim_to_fp:n { \l_@@_record_tile_height_dim }
-                * \l__mjtex_current_aspect_ratio_tl
+                * \l__mahjongkit_current_aspect_ratio_tl
               }
           }
       }
-    \keys_set:nn { mjtexrecord / moves / data } {#2}
+    \keys_set:nn { mahjongkitrecord / moves / data } {#2}
     % Keep the tabular well formed if the data is wider than maxcols
     % (this used to surface as a low-level 'Extra alignment tab' error).
     \int_set:Nn \l_tmpa_int {1}
@@ -7475,7 +7491,7 @@ The Current Maintainer of this work is muka-dunder.
       { \int_set:Nn \l_tmpa_int { \seq_count:N \l_@@_discard_seq } }
     \int_compare:nNnT \l_@@_maxcols_int < \l_tmpa_int
       {
-        \msg_warning:nnxx {mjtex} {moves/adjusted-maxcols}
+        \msg_warning:nnxx {mahjongkit} {moves/adjusted-maxcols}
           { \int_use:N \l_@@_maxcols_int } { \int_use:N \l_tmpa_int }
         \int_set_eq:NN \l_@@_maxcols_int \l_tmpa_int
       }
@@ -7493,7 +7509,7 @@ The Current Maintainer of this work is muka-dunder.
 % Top-view table diagram.  This module composes the core tile renderer
 % into a full four-player table: concealed hands, melds, discard rivers,
 % and a central information panel.  It deliberately reuses the core
-% \cs{__mjtex_tiles:nn} pipeline, so any registered tile set works.
+% \cs{__mahjongkit_tiles:nn} pipeline, so any registered tile set works.
 
 % \subsubsection{mjtopview State}
 %
@@ -7639,25 +7655,25 @@ The Current Maintainer of this work is muka-dunder.
 % letter (|E|), a numbered honour (|1z|) or the full word, and nothing for
 % anything else; the setters warn and fall back when the value is unknown.
 %    \begin{macrocode}
-\msg_new:nnn {mjtex} {topview/bad-view}
+\msg_new:nnn {mahjongkit} {topview/bad-view}
   { Unknown~'view'~value~'#1';~assuming~'east'. }
-\msg_new:nnn {mjtex} {topview/bad-round-wind}
+\msg_new:nnn {mahjongkit} {topview/bad-round-wind}
   { Unknown~'round-wind'~value~'#1';~assuming~'E'. }
-\msg_new:nnn {mjtex} {topview/bad-dealer}
+\msg_new:nnn {mahjongkit} {topview/bad-dealer}
   { Unknown~'dealer'~value~'#1';~no~dealer~marker~is~drawn. }
-\msg_new:nnn {mjtex} {topview/bad-players}
+\msg_new:nnn {mahjongkit} {topview/bad-players}
   { 'players'~must~be~3~or~4~(#1~given);~assuming~4. }
-\msg_new:nnn {mjtex} {topview/too-many-indicators}
+\msg_new:nnn {mahjongkit} {topview/too-many-indicators}
   { More~than~five~dora~indicators~(#1~given);~extra~ones~ignored. }
-\msg_new:nnn {mjtex} {topview/width-scale}
+\msg_new:nnn {mahjongkit} {topview/width-scale}
   { Both~'width'~and~'scale'~were~given;~'scale'~takes~precedence. }
-\msg_new:nnn {mjtex} {topview/seat-label-conflict}
+\msg_new:nnn {mahjongkit} {topview/seat-label-conflict}
   { The~seat~is~'#1'~but~its~seat-label~'#2'~names~a~different~wind;~
     the~label~is~cosmetic~and~the~seat~stays~'#1'~(set~'view'~to~move~it). }
-\msg_new:nnn {mjtex} {topview/sanma-empty-seat}
+\msg_new:nnn {mahjongkit} {topview/sanma-empty-seat}
   { players=3:~a~seat~resolved~to~the~empty~North~position;~
     its~data~is~ignored. }
-\msg_new:nnn {mjtex} {topview/sanma-dealer-empty}
+\msg_new:nnn {mahjongkit} {topview/sanma-dealer-empty}
   { players=3:~the~dealer~resolved~to~the~empty~North~position. }
 
 \cs_new:Npn \@@_wind_key:n #1
@@ -7677,7 +7693,7 @@ The Current Maintainer of this work is muka-dunder.
     \tl_set:Nx \l_tmpa_tl { \@@_wind_key:n {#1} }
     \tl_if_empty:NTF \l_tmpa_tl
       {
-        \msg_warning:nnn {mjtex} {topview/bad-view} {#1}
+        \msg_warning:nnn {mahjongkit} {topview/bad-view} {#1}
         \tl_set:Nn \l_@@_view_tl {east}
       }
       { \tl_set_eq:NN \l_@@_view_tl \l_tmpa_tl }
@@ -7688,7 +7704,7 @@ The Current Maintainer of this work is muka-dunder.
     \tl_set:Nx \l_tmpa_tl { \@@_wind_key:n {#1} }
     \tl_if_empty:NTF \l_tmpa_tl
       {
-        \msg_warning:nnn {mjtex} {topview/bad-round-wind} {#1}
+        \msg_warning:nnn {mahjongkit} {topview/bad-round-wind} {#1}
         \tl_set:Nn \l_@@_round_wind_tl {E}
       }
       { \tl_set:Nx \l_@@_round_wind_tl
@@ -7710,7 +7726,7 @@ The Current Maintainer of this work is muka-dunder.
         \tl_set:Nx \l_tmpa_tl { \@@_wind_key:n {#1} }
         \tl_if_empty:NTF \l_tmpa_tl
           {
-            \msg_warning:nnn {mjtex} {topview/bad-dealer} {#1}
+            \msg_warning:nnn {mahjongkit} {topview/bad-dealer} {#1}
             \tl_clear:N \l_@@_dealer_tl
           }
           { \tl_set_eq:NN \l_@@_dealer_tl \l_tmpa_tl }
@@ -7743,16 +7759,16 @@ The Current Maintainer of this work is muka-dunder.
     riichi     .bool_set:N  = \l_@@_cur_riichi_bool,
     hand-count .int_set:N   = \l_@@_cur_count_int,
     unknown .code:n =
-      { \msg_error:nnx {mjtex} {api/unknown-key} {#1} },
+      { \msg_error:nnx {mahjongkit} {api/unknown-key} {#1} },
   }
 \keys_define:nn { mjtopview / table }
   {
     view        .code:n      = { \@@_set_view:n {#1} },
     tile-height .dim_set:N   = \l_@@_tile_h_dim,
-    tile-set    .code:n      = { \keys_set:nn { mjtex } { tile-set = #1 } },
+    tile-set    .code:n      = { \keys_set:nn { mahjongkit } { tile-set = #1 } },
     tile-bg     .bool_set:N  = \l_@@_tilebg_bool,
-    back-color  .code:n      = { \keys_set:nn { mjtex } { back-color = #1 } },
-    back-bg     .code:n      = { \keys_set:nn { mjtex } { back-bg = #1 } },
+    back-color  .code:n      = { \keys_set:nn { mahjongkit } { back-color = #1 } },
+    back-bg     .code:n      = { \keys_set:nn { mahjongkit } { back-bg = #1 } },
     table-color .tl_set:N    = \l_@@_table_color_tl,
     panel-fill  .tl_set:N    = \l_@@_wind_color_tl,
     panel-text  .tl_set:N    = \l_@@_text_color_tl,
@@ -7781,7 +7797,7 @@ The Current Maintainer of this work is muka-dunder.
     opposite .tl_set:N = \l_@@_rel_opposite_tl,
     prev     .tl_set:N = \l_@@_rel_prev_tl,
     unknown .code:n =
-      { \msg_error:nnx {mjtex} {api/unknown-key} {#1} },
+      { \msg_error:nnx {mahjongkit} {api/unknown-key} {#1} },
   }
 %    \end{macrocode}
 
@@ -7846,7 +7862,7 @@ The Current Maintainer of this work is muka-dunder.
     \bool_if:NTF \l_@@_three_bool
       {
         \tl_if_eq:NnTF \l_tmpa_tl {north}
-          { \msg_warning:nn {mjtex} {topview/sanma-empty-seat} }
+          { \msg_warning:nn {mahjongkit} {topview/sanma-empty-seat} }
           { \exp_args:NV \@@_set_player:nn \l_tmpa_tl {#2} }
       }
       { \exp_args:NV \@@_set_player:nn \l_tmpa_tl {#2} }
@@ -7879,14 +7895,14 @@ The Current Maintainer of this work is muka-dunder.
       {
         \tl_if_eq:NnF \l_tmpa_tl {#1}
           {
-            \msg_warning:nnxx {mjtex} {topview/seat-label-conflict}
+            \msg_warning:nnxx {mahjongkit} {topview/seat-label-conflict}
               {#1} { \l_@@_cur_seat_wind_tl }
           }
       }
     % Allow one combined hand field: <concealed>//<melds>, where "//" is
-    % mjtex's hand--meld separator and the melds are ";"-separated groups.
+    % mahjongkit's hand--meld separator and the melds are ";"-separated groups.
     % Split only outside annotation quotes so "a//b"1m stays one tile.
-    \__mjtex_split_quoted_dslash:NV \l_tmpa_seq \l_@@_cur_hand_tl
+    \__mahjongkit_split_quoted_dslash:NV \l_tmpa_seq \l_@@_cur_hand_tl
     \int_compare:nNnT { \seq_count:N \l_tmpa_seq } > {1}
       {
         \tl_set:Nx \l_@@_cur_hand_tl  { \seq_item:Nn \l_tmpa_seq {1} }
@@ -7920,14 +7936,14 @@ The Current Maintainer of this work is muka-dunder.
 \cs_new_protected:Npn \@@_tiles_at:nn #1#2
   {
     \tl_set:Nn \l_tmpb_tl {#2}
-    \exp_args:NnV \__mjtex_tiles:nn {#1} \l_tmpb_tl
+    \exp_args:NnV \__mahjongkit_tiles:nn {#1} \l_tmpb_tl
   }
 \cs_generate_variant:Nn \@@_tiles_at:nn { nV }
 
 \cs_new_protected:Npn \@@_backs_at:nn #1#2
   {
     \tl_set:Nx \l_tmpa_tl { \prg_replicate:nn {#2} {X} }
-    \exp_args:NnV \__mjtex_tiles:nn {#1} \l_tmpa_tl
+    \exp_args:NnV \__mahjongkit_tiles:nn {#1} \l_tmpa_tl
   }
 \cs_generate_variant:Nn \@@_backs_at:nn { nV }
 
@@ -8000,11 +8016,11 @@ The Current Maintainer of this work is muka-dunder.
     \tl_if_empty:NF \l_tmpa_tl
       {
         % Split on ";" and "," outside annotation quotes.
-        \__mjtex_split_quoted:nNV {;} \l_@@_groups_seq \l_tmpa_tl
+        \__mahjongkit_split_quoted:nNV {;} \l_@@_groups_seq \l_tmpa_tl
         \seq_clear:N \l_@@_flat_seq
         \seq_map_inline:Nn \l_@@_groups_seq
           {
-            \__mjtex_split_quoted:nNn {,} \l_@@_tokens_seq {##1}
+            \__mahjongkit_split_quoted:nNn {,} \l_@@_tokens_seq {##1}
             \seq_map_inline:Nn \l_@@_tokens_seq
               { \seq_put_right:Nn \l_@@_flat_seq {####1} }
           }
@@ -8088,10 +8104,10 @@ The Current Maintainer of this work is muka-dunder.
     \exp_args:NnnV \tl_set_rescan:Nnn \l_tmpb_tl
       { \char_set_catcode_other:n { 124 } } \l_tmpa_tl
     \seq_clear:N \l_@@_rows_seq
-    \__mjtex_split_quoted:nNV {|} \l_@@_groups_seq \l_tmpb_tl
+    \__mahjongkit_split_quoted:nNV {|} \l_@@_groups_seq \l_tmpb_tl
     \seq_map_inline:Nn \l_@@_groups_seq
       {
-        \__mjtex_split_quoted:nNn {,} \l_@@_tokens_seq {##1}
+        \__mahjongkit_split_quoted:nNn {,} \l_@@_tokens_seq {##1}
         \int_zero:N \l_@@_rowcnt_int
         \tl_clear:N \l_@@_row_tl
         \seq_map_inline:Nn \l_@@_tokens_seq
@@ -8313,7 +8329,7 @@ The Current Maintainer of this work is muka-dunder.
       \selectfont
       \tl_if_blank:VTF \l_@@_round_name_tl
         {
-          \__mjtex_localised_name:Nx \g_@@_tablenames_prop
+          \__mahjongkit_localised_name:Nx \g_@@_tablenames_prop
             { \@@_wind_key:V \l_@@_round_wind_tl }
           \nobreakspace \int_use:N \l_@@_round_int
         }
@@ -8325,16 +8341,16 @@ The Current Maintainer of this work is muka-dunder.
           {
             % Always show both lines (including 0), so the panel layout
             % is stable.
-            \par \__mjtex_localised_name:Nn \g_@@_tablenames_prop {cont}
+            \par \__mahjongkit_localised_name:Nn \g_@@_tablenames_prop {cont}
               \nobreakspace\int_use:N \l_@@_honba_int
-            \par \__mjtex_localised_name:Nn \g_@@_tablenames_prop {bet}
+            \par \__mahjongkit_localised_name:Nn \g_@@_tablenames_prop {bet}
               \nobreakspace\int_use:N \l_@@_kyoutaku_int
           }
       }
     \bool_if:NT \l_@@_count_tiles_bool
       {
         \@@_compute_remaining:
-        \par \__mjtex_localised_name:Nn \g_@@_tablenames_prop {rest}
+        \par \__mahjongkit_localised_name:Nn \g_@@_tablenames_prop {rest}
           \nobreakspace
         \int_compare:nNnTF { \l_@@_total_tiles_int } > { 0 }
           { \int_eval:n { \l_@@_total_tiles_int - \l_@@_count_int } }
@@ -8414,7 +8430,7 @@ The Current Maintainer of this work is muka-dunder.
 \cs_new_protected:Npn \@@_prepare_indicators:nn #1#2
   {
     % #1 input token list, #2 output seq variable
-    \__mjtex_split_quoted:nNn {,} #2 {#1}
+    \__mahjongkit_split_quoted:nNn {,} #2 {#1}
     \seq_clear:N \l_@@_flat_seq
     \seq_map_inline:Nn #2
       {
@@ -8433,7 +8449,7 @@ The Current Maintainer of this work is muka-dunder.
       {
         \tl_set:Nx \l_tmpa_tl
           { \int_eval:n { \seq_count:N \l_@@_groups_seq } }
-        \exp_args:NnnV \msg_warning:nnn {mjtex}
+        \exp_args:NnnV \msg_warning:nnn {mahjongkit}
           {topview/too-many-indicators} \l_tmpa_tl
       }
   }
@@ -8813,10 +8829,10 @@ The Current Maintainer of this work is muka-dunder.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_set_size:
   {
-    \tl_if_empty:NTF \l__mjtex_current_aspect_ratio_tl
+    \tl_if_empty:NTF \l__mahjongkit_current_aspect_ratio_tl
       {
         \dim_set:Nn \l_@@_tile_w_dim
-          { \l_@@_tile_h_dim * \__mjtex_aspect_ratio: }
+          { \l_@@_tile_h_dim * \__mahjongkit_aspect_ratio: }
       }
       {
         \dim_set:Nn \l_@@_tile_w_dim
@@ -8824,7 +8840,7 @@ The Current Maintainer of this work is muka-dunder.
             \fp_to_dim:n
               {
                 \dim_to_fp:n { \l_@@_tile_h_dim }
-                * \l__mjtex_current_aspect_ratio_tl
+                * \l__mahjongkit_current_aspect_ratio_tl
               }
           }
       }
@@ -9163,7 +9179,7 @@ The Current Maintainer of this work is muka-dunder.
     \bool_set_false:N \l_@@_dealer_skip_bool
     \bool_if:NT \l_@@_three_bool
       { \tl_if_eq:NnT \l_@@_dealer_seat_tl {north}
-          { \msg_warning:nn {mjtex} {topview/sanma-dealer-empty}
+          { \msg_warning:nn {mahjongkit} {topview/sanma-dealer-empty}
             \bool_set_true:N \l_@@_dealer_skip_bool } }
     \bool_if:NTF \l_@@_dealer_skip_bool
       { \box_use:N \l_@@_body_box }
@@ -9552,7 +9568,7 @@ The Current Maintainer of this work is muka-dunder.
       {
         \int_compare:nNnF { \l_@@_players_int } = {4}
           {
-            \msg_warning:nnx {mjtex} {topview/bad-players}
+            \msg_warning:nnx {mahjongkit} {topview/bad-players}
               { \int_use:N \l_@@_players_int }
             \int_set:Nn \l_@@_players_int {4}
           }
@@ -9576,11 +9592,11 @@ The Current Maintainer of this work is muka-dunder.
     \tl_if_empty:NF \l_@@_width_tl
       {
         \tl_if_empty:NF \l_@@_scale_tl
-          { \msg_warning:nn {mjtex} {topview/width-scale} }
+          { \msg_warning:nn {mahjongkit} {topview/width-scale} }
       }
     \bool_if:NTF \l_@@_tilebg_bool
-      { \keys_set:nn { mjtex } { tile-bg = true } }
-      { \keys_set:nn { mjtex } { tile-bg = false } }
+      { \keys_set:nn { mahjongkit } { tile-bg = true } }
+      { \keys_set:nn { mahjongkit } { tile-bg = false } }
   }
 %    \end{macrocode}
 
@@ -9614,7 +9630,7 @@ The Current Maintainer of this work is muka-dunder.
   {
     % Put, not set: omitted keys keep their English defaults.
     % Validate keys so a typo warns instead of silently creating a dead entry.
-    \__mjtex_localisation_put:NNnn \g_@@_tablenames_prop
+    \__mahjongkit_localisation_put:NNnn \g_@@_tablenames_prop
       \c_@@_table_name_keys_clist {table~names} {#1}
   }
 %    \end{macrocode}

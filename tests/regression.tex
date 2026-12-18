@@ -5,7 +5,7 @@
 % whitespace-tolerant auxiliary commands.  The Makefile checks the REG-*
 % log markers and the absence of warnings.
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \newbox\mjregA
 \newbox\mjregB
 \def\mjregcheck#1#2#3{%
@@ -62,9 +62,9 @@
 \fi
 
 % Fraction and decimal aspect-ratio forms must agree.
-\mjdeftileset{arfrac}{tile-pdf=mjtex-tiles-jp.pdf,
+\mjdeftileset{arfrac}{tile-pdf=mahjongkit-tiles-jp.pdf,
   aspect-ratio=17.4pt/24.9pt}
-\mjdeftileset{ardec}{tile-pdf=mjtex-tiles-jp.pdf,
+\mjdeftileset{ardec}{tile-pdf=mahjongkit-tiles-jp.pdf,
   aspect-ratio=0.6987951807228916}
 \mjsetup{tile-set=arfrac}\setbox\mjregA=\hbox{\mjtiles{1m/2m}}
 \mjsetup{tile-set=ardec}\setbox\mjregB=\hbox{\mjtiles{1m/2m}}
@@ -72,24 +72,24 @@
 
 % Redeclaring the active tile set refreshes the active state (the ratio
 % drives spacing, not the image's intrinsic box).
-\mjdeftileset{live}{tile-pdf=mjtex-tiles-jp.pdf, aspect-ratio=0.5}
+\mjdeftileset{live}{tile-pdf=mahjongkit-tiles-jp.pdf, aspect-ratio=0.5}
 \mjsetup{tile-set=live}\setbox\mjregA=\hbox{\mjtiles{1m/2m}}
-\mjdeftileset{live}{tile-pdf=mjtex-tiles-jp.pdf, aspect-ratio=1}
+\mjdeftileset{live}{tile-pdf=mahjongkit-tiles-jp.pdf, aspect-ratio=1}
 \setbox\mjregB=\hbox{\mjtiles{1m/2m}}
 \mjregdiff{TILESET-RELOAD}{\wd\mjregA}{\wd\mjregB}
 
 % Custom page maps accept public aliases without listing every spelling.
-\mjdeftileset{pm}{tile-pdf=mjtex-tiles-jp.pdf,
+\mjdeftileset{pm}{tile-pdf=mahjongkit-tiles-jp.pdf,
   page-map={1m=1, 1z=28, r1z=71, r5z=75, Spr=35, X=43}}
 \mjsetup{tile-set=pm}\mjtiles{1m,E,rE,rWh,1f,X}
 % Alias-only page map keys must resolve through normalisation too.
-\mjdeftileset{pmalias}{tile-pdf=mjtex-tiles-jp.pdf,
+\mjdeftileset{pmalias}{tile-pdf=mahjongkit-tiles-jp.pdf,
   page-map={rE=71, rWh=75, 1f=35, X=43}}
 \mjsetup{tile-set=pmalias}\mjtiles{rE,rWh,1f,X}
 % Millimetre lengths produce the same decimal ratio.
-\mjdeftileset{armixed}{tile-pdf=mjtex-tiles-jp.pdf,
+\mjdeftileset{armixed}{tile-pdf=mahjongkit-tiles-jp.pdf,
   aspect-ratio=23.2mm/33.2mm}
-\mjdeftileset{ardec2}{tile-pdf=mjtex-tiles-jp.pdf,
+\mjdeftileset{ardec2}{tile-pdf=mahjongkit-tiles-jp.pdf,
   aspect-ratio=0.6987951807228916}
 \mjsetup{tile-set=armixed}\setbox\mjregA=\hbox{\mjtiles{1m/2m}}
 \mjsetup{tile-set=ardec2}\setbox\mjregB=\hbox{\mjtiles{1m/2m}}

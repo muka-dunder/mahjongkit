@@ -1,9 +1,10 @@
 #!/bin/bash
-# Validate the l3build CTAN archive (mjtex-ctan.zip): required files,
-# forbidden build/test files, and a clean compile from the extracted tree.
+# Validate the l3build CTAN archive (mahjongkit-ctan.zip): flat package tree,
+# unique prefixed assets, no duplicates, and a clean compile from the extracted
+# tree.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-ZIP="$ROOT/mjtex-ctan.zip"
+ZIP="$ROOT/mahjongkit-ctan.zip"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -11,60 +12,62 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 [ -f "$ZIP" ] || fail "$ZIP not found (run make l3build-ctan)"
 unzip -q "$ZIP" -d "$TMP/zip" || fail "could not unzip $ZIP"
-BASE="$TMP/zip/mjtex"
-[ -d "$BASE" ] || fail "missing top-level mjtex/ directory in CTAN archive"
+BASE="$TMP/zip/mahjongkit"
+[ -d "$BASE" ] || fail "missing top-level mahjongkit/ directory in CTAN archive"
 
-# Required package, source, documentation, and runtime files.
+# The CTAN archive must be flat: only top-level files inside mahjongkit/.
+nested="$(unzip -Z1 "$ZIP" | grep -E '^mahjongkit/.+/' || true)"
+[ -z "$nested" ] || fail "CTAN archive is not flat: $(printf '%s' "$nested" | tr '\n' ' ')"
+
+# Required package, source, documentation, and runtime files at the archive root.
 for f in \
-  mjtex.dtx mjtex.ins mjtexdoc.sty mjtex.pdf \
+  mahjongkit.dtx mahjongkit.ins mahjongkitdoc.sty mahjongkit.pdf \
+  mahjongkit.sty \
   README README.md THIRD-PARTY.md LICENSE \
-  tex/latex/mjtex/mjtex.sty \
-  tex/latex/mjtex/mjtex-tiles-jp.pdf \
-  tex/latex/mjtex/mjtex-tiles-cn.pdf \
-  tex/latex/mjtex/symbols/mjtex-bg.pdf \
-  tex/latex/mjtex/symbols/star.pdf \
-  tex/latex/mjtex/symbols/sticks.pdf \
-  tex/latex/mjtex/symbols/wind-markers.pdf \
-  tex/latex/mjtex/symbols/take.pdf \
-  tex/latex/mjtex/symbols/take-face.pdf \
-  tex/latex/mjtex/symbols/back-red.pdf \
-  tex/latex/mjtex/symbols/back-green.pdf \
-  tex/latex/mjtex/symbols/back-blue.pdf \
-  tex/latex/mjtex/symbols/back-yellow.pdf \
-  tex/latex/mjtex/symbols/back-purple.pdf \
-  tex/latex/mjtex/symbols/back-orange.pdf \
-  tex/latex/mjtex/symbols/back-black.pdf \
-  tex/latex/mjtex/symbols/back-white.pdf \
-  imgs/banner.png \
-  imgs/gallery-symbols.png \
-  doc/latex/mjtex/imgs/banner.png \
-  doc/latex/mjtex/imgs/gallery-symbols.png
+  mahjongkit-tiles-jp.pdf mahjongkit-tiles-cn.pdf \
+  mahjongkit-bg.pdf mahjongkit-symbols.pdf mahjongkit-sticks.pdf \
+  mahjongkit-wind-markers.pdf \
+  mahjongkit-veil.pdf mahjongkit-veil-face.pdf mahjongkit-back.pdf \
+  mahjongkit-banner.png \
+  mahjongkit-gallery-tiles.png \
+  mahjongkit-gallery-notation.png \
+  mahjongkit-gallery-tabletop.png \
+  mahjongkit-gallery-record.png \
+  mahjongkit-gallery-symbols.png
 do
-  test -f "$BASE/$f" || fail "CTAN archive missing mjtex/$f"
+  test -f "$BASE/$f" || fail "CTAN archive missing mahjongkit/$f"
 done
 
 # Reject tests, tools, VCS/workflow metadata, build workspace, generated
 # auxiliaries, and nested archives.
 entries="$(unzip -Z1 "$ZIP")"
 bad="$(printf '%s\n' "$entries" | grep -E \
-  '(^|/)(tests|tools|\.git|\.forgejo|\.opencode|\.jj|build)(/|$)|\.(aux|log|idx|ilg|ind|out|toc|cmds|lpz|xdv|dvi)$|\.zip$' || true)"
+  '(^|/)(tests|tools|\.git|\.forgejo|\.opencode|\.jj|build|symbols|imgs)(/|$)|\.(aux|log|idx|ilg|ind|out|toc|cmds|lpz|xdv|dvi)$|\.zip$' || true)"
 [ -z "$bad" ] || fail "CTAN archive contains forbidden entries: $(printf '%s' "$bad" | tr '\n' ' ')"
 if printf '%s\n' "$entries" | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
   fail "CTAN archive contains unsafe absolute or parent paths"
 fi
+dups="$(printf '%s\n' "$entries" | grep -v '/$' | sed 's|^mahjongkit/||' | sort | uniq -d || true)"
+[ -z "$dups" ] || fail "CTAN archive contains duplicate entries: $(printf '%s' "$dups" | tr '\n' ' ')"
 
-# Resolve runtime files from the extracted CTAN tree, then compile a
-# representative document under all supported engines.
-if ! mktexlsr "$BASE" >/dev/null 2>&1; then
-  fail "mktexlsr failed on extracted CTAN tree"
+# No conflicting legacy alias or old package/image names.
+if grep -q '\\mahjongriver' "$BASE/mahjongkit.sty"; then
+  fail "generated mahjongkit.sty still defines \\mahjongriver"
 fi
+for old in take.pdf take-face.pdf star.pdf symbols.pdf sticks.pdf wind-markers.pdf back-red.pdf back-white.pdf; do
+  test ! -e "$BASE/$old" || fail "CTAN archive contains unprefixed asset $old"
+done
+
+# Resolve runtime files from the extracted flat CTAN tree, then compile a
+# representative document under all supported engines.
 mkdir -p "$TMP/doc"
 for f in \
-  mjtex.sty mjtex-tiles-jp.pdf mjtex-tiles-cn.pdf \
-  mjtex-bg.pdf star.pdf sticks.pdf wind-markers.pdf \
-  take.pdf take-face.pdf back-red.pdf symbols/back-red.pdf
+  mahjongkit.sty mahjongkit-tiles-jp.pdf mahjongkit-tiles-cn.pdf \
+  mahjongkit-bg.pdf mahjongkit-symbols.pdf mahjongkit-sticks.pdf \
+  mahjongkit-wind-markers.pdf mahjongkit-veil.pdf mahjongkit-veil-face.pdf \
+  mahjongkit-back.pdf
 do
-  found="$( cd "$TMP/doc" && TEXMFHOME="$BASE" TEXINPUTS="$TMP/doc:" \
+  found="$( cd "$TMP/doc" && TEXINPUTS="$BASE:" \
     kpsewhich "$f" )"
   case "$found" in
     "$BASE"/*) ;;
@@ -72,9 +75,9 @@ do
   esac
 done
 
-cat > "$TMP/doc/smoke.tex" <<'EOF'
+cat > "$TMP/doc/smoke.tex" <<'SMOKE'
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
 \mjtiles{123m<456p>}\quad\mjstick{1k}\quad\mjwind{E}\quad\mjcircnum{1}\quad\mjminus\par
@@ -83,7 +86,7 @@ cat > "$TMP/doc/smoke.tex" <<'EOF'
 \mjtabletop[view=east, tile-bg=true, self={hand=123m, cover=true},
   next={river={1m,2m}}, opposite={river={3m}}, prev={river={4m}}]
 \end{document}
-EOF
+SMOKE
 
 for engine in xelatex pdflatex lualatex latex; do
   dir="$TMP/doc-$engine"
@@ -91,17 +94,17 @@ for engine in xelatex pdflatex lualatex latex; do
   cp "$TMP/doc/smoke.tex" "$dir/smoke.tex"
   out=pdf
   [ "$engine" = latex ] && out=dvi
-  ( cd "$dir" && TEXMFHOME="$BASE" TEXINPUTS="$dir:" \
+  ( cd "$dir" && TEXINPUTS="$BASE:" \
       timeout 60 "$engine" -interaction=nonstopmode -halt-on-error \
         smoke.tex >smoke.out 2>&1 )
   rc=$?
   if [ "$rc" -eq 0 ] && [ -s "$dir/smoke.$out" ] &&
-     ! grep -q 'Package mjtex Error' "$dir/smoke.log" &&
+     ! grep -q 'Package mahjongkit Error' "$dir/smoke.log" &&
      ! grep -q 'not found' "$dir/smoke.log"; then
     printf 'ok    ctan-compile %-9s\n' "$engine"
   else
     printf 'FAIL  ctan-compile %-9s exit %s\n' "$engine" "$rc" >&2
-    grep -E '^!|Package mjtex Error|not found' "$dir/smoke.log" | head -5 >&2
+    grep -E '^!|Package mahjongkit Error|not found' "$dir/smoke.log" | head -5 >&2
     exit 1
   fi
 done

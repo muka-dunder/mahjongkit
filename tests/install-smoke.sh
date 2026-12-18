@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-ZIP="$ROOT/mjtex.tds.zip"
+ZIP="$ROOT/mahjongkit.tds.zip"
 [ -f "$ZIP" ] || { echo "FAIL: $ZIP not found (run make tds)"; exit 1; }
 
 mkdir -p "$TMP/texmf" "$TMP/doc"
@@ -21,33 +21,38 @@ fi
 # Every required file must resolve inside the temporary TDS tree (never
 # from a system installation or the repository checkout).
 for f in \
-  tex/latex/mjtex/mjtex.sty \
-  tex/latex/mjtex/mjtex-tiles-jp.pdf \
-  tex/latex/mjtex/mjtex-tiles-cn.pdf \
-  tex/latex/mjtex/symbols/mjtex-bg.pdf \
-  tex/latex/mjtex/symbols/star.pdf \
-  tex/latex/mjtex/symbols/sticks.pdf \
-  tex/latex/mjtex/symbols/wind-markers.pdf \
-  tex/latex/mjtex/symbols/take.pdf \
-  tex/latex/mjtex/symbols/take-face.pdf \
-  tex/latex/mjtex/symbols/back-red.pdf \
-  doc/latex/mjtex/mjtex.pdf \
-  doc/latex/mjtex/README \
-  doc/latex/mjtex/README.md \
-  doc/latex/mjtex/THIRD-PARTY.md \
-  doc/latex/mjtex/LICENSE \
-  doc/latex/mjtex/imgs/banner.png \
-  source/latex/mjtex/mjtex.dtx \
-  source/latex/mjtex/mjtex.ins \
-  source/latex/mjtex/mjtexdoc.sty
+  tex/latex/mahjongkit/mahjongkit.sty \
+  tex/latex/mahjongkit/mahjongkit-tiles-jp.pdf \
+  tex/latex/mahjongkit/mahjongkit-tiles-cn.pdf \
+  tex/latex/mahjongkit/mahjongkit-bg.pdf \
+  tex/latex/mahjongkit/mahjongkit-symbols.pdf \
+  tex/latex/mahjongkit/mahjongkit-sticks.pdf \
+  tex/latex/mahjongkit/mahjongkit-wind-markers.pdf \
+  tex/latex/mahjongkit/mahjongkit-veil.pdf \
+  tex/latex/mahjongkit/mahjongkit-veil-face.pdf \
+  tex/latex/mahjongkit/mahjongkit-back.pdf \
+  doc/latex/mahjongkit/mahjongkit.pdf \
+  doc/latex/mahjongkit/README \
+  doc/latex/mahjongkit/README.md \
+  doc/latex/mahjongkit/THIRD-PARTY.md \
+  doc/latex/mahjongkit/LICENSE \
+  doc/latex/mahjongkit/mahjongkit-banner.png \
+  source/latex/mahjongkit/mahjongkit.dtx \
+  source/latex/mahjongkit/mahjongkit.ins \
+  source/latex/mahjongkit/mahjongkitdoc.sty
 do
   test -f "$TMP/texmf/$f" || { echo "FAIL: TDS archive missing $f"; exit 1; }
 done
 
+# Runtime tree must be flat: all package PDFs live directly in tex/latex/mahjongkit.
+nested_assets="$(find "$TMP/texmf/tex/latex/mahjongkit" -mindepth 1 -type d -print || true)"
+[ -z "$nested_assets" ] || { echo "FAIL: TDS tex tree has nested asset directories"; exit 1; }
+
 for f in \
-  mjtex.sty mjtex-tiles-jp.pdf mjtex-tiles-cn.pdf \
-  mjtex-bg.pdf star.pdf sticks.pdf wind-markers.pdf \
-  take.pdf take-face.pdf back-red.pdf symbols/back-red.pdf
+  mahjongkit.sty mahjongkit-tiles-jp.pdf mahjongkit-tiles-cn.pdf \
+  mahjongkit-bg.pdf mahjongkit-symbols.pdf mahjongkit-sticks.pdf \
+  mahjongkit-wind-markers.pdf mahjongkit-veil.pdf mahjongkit-veil-face.pdf \
+  mahjongkit-back.pdf
 do
   found="$( cd "$TMP/doc" && TEXMFHOME="$TMP/texmf" TEXINPUTS="$TMP/doc:" \
     kpsewhich "$f" )"
@@ -57,19 +62,19 @@ do
   esac
 done
 
-cat > "$TMP/smoke.tex" <<'EOF'
+cat > "$TMP/smoke.tex" <<'SMOKE'
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
 \mjtiles{123m<456p>}\quad\mjstick{1k}\quad\mjwind{E}\quad\mjcircnum{1}\quad\mjminus\par
 \mjhand{123m456p789s11z; -234s}\par
-\mjdeftileset{smoke}{tile-pdf=mjtex-tiles-jp.pdf}%
+\mjdeftileset{smoke}{tile-pdf=mahjongkit-tiles-jp.pdf}%
 \mjsetup{tile-set=smoke, back-color=red}\mjtiles{X}\mjsetup{tile-set=jp}\par
 \mjtabletop[view=east, tile-bg=true, self={hand=123m, cover=true},
   next={river={1m,2m}}, opposite={river={3m}}, prev={river={4m}}]
 \end{document}
-EOF
+SMOKE
 
 fail=0
 for engine in xelatex pdflatex lualatex latex; do
@@ -83,12 +88,12 @@ for engine in xelatex pdflatex lualatex latex; do
         smoke.tex >smoke.out 2>&1 )
   rc=$?
   if [ "$rc" -eq 0 ] && [ -s "$dir/smoke.$out" ] &&
-     ! grep -q 'Package mjtex Error' "$dir/smoke.log" &&
+     ! grep -q 'Package mahjongkit Error' "$dir/smoke.log" &&
      ! grep -q 'not found' "$dir/smoke.log"; then
     printf 'ok    install-compile %-9s\n' "$engine"
   else
     printf 'FAIL  install-compile %-9s exit %s\n' "$engine" "$rc"
-    grep -E '^!|Package mjtex Error|not found' "$dir/smoke.log" | head -5
+    grep -E '^!|Package mahjongkit Error|not found' "$dir/smoke.log" | head -5
     fail=1
   fi
 done

@@ -13,20 +13,20 @@
 % The token streams are written to tests/cq-edge-actual.txt and compared
 % with cq-edge-expected.txt byte for byte by the Makefile.
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
 \ExplSyntaxOn
 % The value-block rejection is intentional and tested as a warning here so
 % the run can continue to the later cases.
-\msg_redirect_name:nnn {mjtex} {parse/token-in-block} {warning}
-\iow_new:N \g__mjtex_cqedge_iow
-\iow_open:Nn \g__mjtex_cqedge_iow {cq-edge-actual.txt}
+\msg_redirect_name:nnn {mahjongkit} {parse/token-in-block} {warning}
+\iow_new:N \g__mahjongkit_cqedge_iow
+\iow_open:Nn \g__mahjongkit_cqedge_iow {cq-edge-actual.txt}
 \cs_new_protected:Npn \probecq:nn #1#2
   {
-    \__mjtex_tiles:nn {3ex} {#2}
-    \iow_now:Nx \g__mjtex_cqedge_iow
-      { CQ-#1=\tl_to_str:V \l__mjtex_output_tl }
+    \__mahjongkit_tiles:nn {3ex} {#2}
+    \iow_now:Nx \g__mahjongkit_cqedge_iow
+      { CQ-#1=\tl_to_str:V \l__mahjongkit_output_tl }
   }
 \probecq:nn {E}      {CqE5m}
 \probecq:nn {S}      {CqS5m}
@@ -40,6 +40,6 @@
 % collected in the block: 12Cq5p must render as 1p,2p,5p.  This pins the
 % current "reject the Cq only" semantics rather than dropping 5p.
 \probecq:nn {INBLOCK-5P}{12Cq5p}
-\iow_close:N \g__mjtex_cqedge_iow
+\iow_close:N \g__mahjongkit_cqedge_iow
 \ExplSyntaxOff
 \end{document}

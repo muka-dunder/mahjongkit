@@ -13,9 +13,9 @@
 % The expected suit error caused by the recovered 'p' suffix is redirected to
 % a warning so the document compiles cleanly; the Makefile greps ORD-* lines.
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \ExplSyntaxOn
-\msg_redirect_name:nnn {mjtex} {parse/suit-no-value} {warning}
+\msg_redirect_name:nnn {mahjongkit} {parse/suit-no-value} {warning}
 
 \tl_new:N \l__probe_seq_tl
 
@@ -25,15 +25,15 @@
 
 % Wrap the two operations whose relative order makes the output: emission of
 % a parsed token and execution of a control sequence.  Their call order is
-% the order in which material lands in \l__mjtex_output_tl.
-\cs_set_eq:NN \__probe_emit:nn \__mjtex_emit:nn
-\cs_set_protected:Npn \__mjtex_emit:nn #1#2
+% the order in which material lands in \l__mahjongkit_output_tl.
+\cs_set_eq:NN \__probe_emit:nn \__mahjongkit_emit:nn
+\cs_set_protected:Npn \__mahjongkit_emit:nn #1#2
   {
     \probelog:n { emit-\detokenize{#2} }
     \__probe_emit:nn {#1} {#2}
   }
-\cs_set_eq:NN \__probe_shift_cs:N \__mjtex_shift_cs:N
-\cs_set_protected:Npn \__mjtex_shift_cs:N #1
+\cs_set_eq:NN \__probe_shift_cs:N \__mahjongkit_shift_cs:N
+\cs_set_protected:Npn \__mahjongkit_shift_cs:N #1
   {
     \probelog:n { cs-\cs_to_str:N #1 }
     \__probe_shift_cs:N #1

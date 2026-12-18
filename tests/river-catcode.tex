@@ -5,7 +5,7 @@
 % token did not match the split delimiter: the river collapsed into one row
 % and/or the parser reported "Unknown character '|'".
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
 \ExplSyntaxOn
@@ -17,8 +17,8 @@
 % is read inside the box group so the local row sequence is still alive.
 \vbox_set:Nn \l_tmpa_box
   {
-    \__mjtex_river_build:n {1m,2m|3m,4m}
-    \iow_term:x { RIVERCAT-ROWS=\seq_count:N \l__mjtex_river_rows_seq }
+    \__mahjongkit_river_build:n {1m,2m|3m,4m}
+    \iow_term:x { RIVERCAT-ROWS=\seq_count:N \l__mahjongkit_river_rows_seq }
   }
 \ExplSyntaxOff
 % Visible output as well, so the document itself exercises the public path.

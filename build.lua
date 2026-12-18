@@ -1,19 +1,19 @@
--- l3build configuration for mjtex (hybrid build).
+-- l3build configuration for mahjongkit (hybrid build).
 --
 -- l3build handles DocStrip unpacking, documentation typesetting and CTAN/TDS
 -- packaging.  The Makefile remains the source of truth for the custom
 -- shell/PDF/pixel tests (`make test`, `make check-visual`, `make tabletop-cjk`).
 
-module = "mjtex"
-ctanzip = "mjtex-ctan"
+module = "mahjongkit"
+ctanzip = "mahjongkit-ctan"
 
--- Keep the version in sync with the single source of truth (mjtex.dtx).
-local dtx = assert(io.open("mjtex.dtx", "r"), "cannot open mjtex.dtx")
+-- Keep the version in sync with the single source of truth (mahjongkit.dtx).
+local dtx = assert(io.open("mahjongkit.dtx", "r"), "cannot open mahjongkit.dtx")
 local dtxbody = dtx:read("*a")
 dtx:close()
 pkgversion = assert(
-  dtxbody:match("\\ProvidesExplPackage%s*{mjtex}%s*{[^}]*}%s*{([^}]+)}"),
-  "cannot parse package version from mjtex.dtx"
+  dtxbody:match("\\ProvidesExplPackage%s*{mahjongkit}%s*{[^}]*}%s*{([^}]+)}"),
+  "cannot parse package version from mahjongkit.dtx"
 )
 
 -- One module, one package: keep the source tree flat.
@@ -22,15 +22,15 @@ sourcefiledir = "."
 docfiledir = "."
 supportdir = "."
 
--- Documentation: mjtex.dtx is a four-pass XeLaTeX manual with an index.
-typesetfiles = {"mjtex.dtx"}
+-- Documentation: mahjongkit.dtx is a four-pass XeLaTeX manual with an index.
+typesetfiles = {"mahjongkit.dtx"}
 typesetexe = "xelatex"
 typesetopts = "-interaction=nonstopmode -halt-on-error"
 typesetruns = 4
 indexstyle = "gind.ist"
 glossarystyle = "gglo.ist"
 
--- Second index: user-facing keys and commands (mjtex-keys.idx -> .ind).
+-- Second index: user-facing keys and commands (mahjongkit-keys.idx -> .ind).
 -- l3build runs makeindex once per typeset pass for the main index; wrap it so
 -- the key index is regenerated at the same point.
 local base_makeindex = makeindex
@@ -48,64 +48,68 @@ function makeindex(name, dir, inext, outext, logext, style)
   return errorlevel
 end
 
--- Assets needed while typesetting in l3build's sandbox.  l3build copies
--- these flat into build/doc; the symbols tree is restored separately by
--- docinit_hook() because the manual refers to symbols/*.pdf.
-typesetsuppfiles = {
-  "mjtex-tiles-jp.pdf",
-  "mjtex-tiles-cn.pdf",
+-- Runtime PDFs.  All asset names are prefixed with the package name and live
+-- flat in the TeX tree so they are unique in a TeX installation.
+local runtime_pdfs = {
+  "mahjongkit-tiles-jp.pdf",
+  "mahjongkit-tiles-cn.pdf",
+  "mahjongkit-bg.pdf",
+  "mahjongkit-symbols.pdf",
+  "mahjongkit-sticks.pdf",
+  "mahjongkit-wind-markers.pdf",
+  "mahjongkit-veil.pdf",
+  "mahjongkit-veil-face.pdf",
+  "mahjongkit-back.pdf",
 }
 
--- Keep the symbols/ directory name in the typesetting sandbox so a clean
--- checkout does not need mjtex installed in TEXMFHOME for manual figures.
-function docinit_hook()
-  local errorlevel = mkdir(typesetdir .. "/symbols")
-  if errorlevel ~= 0 then return errorlevel end
-  return cp("*.pdf", "symbols", typesetdir .. "/symbols")
+-- Assets needed while typesetting in l3build's sandbox.  l3build copies
+-- these flat into build/doc; the manual refers to the flat filenames.
+typesetsuppfiles = runtime_pdfs
+
+-- Source files copied into the unpacked tree.  The binary assets are
+-- included so installfiles can place them in the TDS tex tree and so the
+-- flat CTAN archive contains them directly at its root.
+sourcefiles = {
+  "mahjongkit.dtx",
+  "mahjongkit.ins",
+  "mahjongkitdoc.sty",
+}
+for _, f in ipairs(runtime_pdfs) do
+  sourcefiles[#sourcefiles + 1] = f
 end
 
--- Source files copied into the unpacked tree.  The binary tile assets are
--- included so that installfiles can place them in the TDS tex tree; the
--- current Makefile does the same via explicit cp commands.
-sourcefiles = {
-  "mjtex.dtx",
-  "mjtex.ins",
-  "mjtexdoc.sty",
-  "mjtex-tiles-jp.pdf",
-  "mjtex-tiles-cn.pdf",
-}
+unpackfiles = {"mahjongkit.ins"}
 
-unpackfiles = {"mjtex.ins"}
-
--- Runtime files: package and tile/symbol PDFs.
+-- Runtime files: package and tile/symbol PDFs, all flat in tex/latex/mahjongkit.
 installfiles = {
-  "mjtex.sty",
-  "mjtex-tiles-jp.pdf",
-  "mjtex-tiles-cn.pdf",
+  "mahjongkit.sty",
 }
+for _, f in ipairs(runtime_pdfs) do
+  installfiles[#installfiles + 1] = f
+end
 
--- Documentation files copied into doc/latex/mjtex.
+-- Documentation files copied into doc/latex/mahjongkit.  The README image
+-- links are flat, so the same image files sit beside README.md there and in
+-- the CTAN root.
 docfiles = {
   "README",
   "README.md",
   "THIRD-PARTY.md",
   "LICENSE",
+  "mahjongkit-banner.png",
+  "mahjongkit-gallery-tiles.png",
+  "mahjongkit-gallery-notation.png",
+  "mahjongkit-gallery-tabletop.png",
+  "mahjongkit-gallery-record.png",
+  "mahjongkit-gallery-symbols.png",
 }
 
--- Files copied to the CTAN root.  The image tree is included so the
--- relative links in README.md resolve inside the CTAN archive.
+-- Files copied to the CTAN root.  The archive is a flat package tree.
 textfiles = {
   "README",
   "README.md",
   "THIRD-PARTY.md",
   "LICENSE",
-  "imgs",
-}
-
--- Preformed asset trees that must keep their directory names.
-tdsdirs = {
-  ["symbols"] = "tex/latex/mjtex/symbols",
-  ["imgs"] = "doc/latex/mjtex/imgs",
 }
 
 -- Keep test/visual output out of a CTAN archive.
@@ -124,13 +128,13 @@ excludefiles = {
 
 -- Only generated artefacts: never match the tracked tile/symbol PDFs.
 cleanfiles = {
-  "mjtex.sty",
-  "mjtex.pdf",
-  "mjtex-implementation.pdf",
-  "mjtex.cmds",
-  "mjtex-ctan.zip",
-  "mjtex.zip",
-  "mjtex.tds.zip",
+  "mahjongkit.sty",
+  "mahjongkit.pdf",
+  "mahjongkit-implementation.pdf",
+  "mahjongkit.cmds",
+  "mahjongkit-ctan.zip",
+  "mahjongkit.zip",
+  "mahjongkit.tds.zip",
   "tests/*.aux",
   "tests/*.log",
   "tests/*.pdf",
@@ -158,21 +162,12 @@ target_list["test-legacy"] = {
   end,
 }
 
--- l3build's CTAN source copy includes sourcefiles/docfiles/textfiles and
--- tdsdirs but not generated installfiles.  Add the generated package and
--- tile sheets under the TDS runtime path so the CTAN archive is
--- self-consistent and can be installed as-is.
+-- l3build's CTAN source copy omits generated installfiles.  The runtime PDFs
+-- are already copied flat from sourcefiles; add only the generated .sty.
 local __base_copyctan = copyctan
 function copyctan()
   local errorlevel = __base_copyctan()
   if errorlevel ~= nil and errorlevel ~= 0 then return errorlevel end
   local pkgdir = ctandir .. "/" .. ctanpkg
-  local texdir = pkgdir .. "/tex/latex/mjtex"
-  mkdir(texdir)
-  cp("mjtex.sty", unpackdir, texdir)
-  cp("mjtex-tiles-jp.pdf", unpackdir, texdir)
-  cp("mjtex-tiles-cn.pdf", unpackdir, texdir)
-  os.remove(pkgdir .. "/mjtex-tiles-jp.pdf")
-  os.remove(pkgdir .. "/mjtex-tiles-cn.pdf")
-  return 0
+  return cp("mahjongkit.sty", unpackdir, pkgdir)
 end

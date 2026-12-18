@@ -1,26 +1,26 @@
 # Third-party assets and licences
 
-The `mjtex` source code and documentation are distributed under the LaTeX
+The `mahjongkit` source code and documentation are distributed under the LaTeX
 Project Public License (LPPL) 1.3 or later.  `LICENSE` at the root of the
 repository contains the full LPPL 1.3c text.  Development scripts under
 `tests/` and `tools/` are also provided under LPPL 1.3 or later, except for
 any third-party assets they reference or contain.  `tools/` is maintainer
 development tooling kept in the private development repository and is not
 included in the public source repository or release archives; `tests/` is
-included in the source bundle `mjtex.zip`, while `mjtex.tds.zip` is the
+included in the source bundle `mahjongkit.zip`, while `mahjongkit.tds.zip` is the
 installable TDS tree.
 
 The bundled tile artwork is derived from third-party fonts whose licence terms
 are described below.  They permit use, copying, modification, and
 redistribution, including commercial use; the fonts are provided "as is"
-without warranty.  The tile sheets `mjtex-tiles-jp.pdf` and
-`mjtex-tiles-cn.pdf` — including the red pages derived from them — are
+without warranty.  The tile sheets `mahjongkit-tiles-jp.pdf` and
+`mahjongkit-tiles-cn.pdf` — including the red pages derived from them — are
 distributed under their respective upstream font licence terms described
 below and are not part of the LPPL-licensed work.
 
 ## Japanese tile sheet
 
-`mjtex-tiles-jp.pdf` — including the red pages derived from it — is adapted
+`mahjongkit-tiles-jp.pdf` — including the red pages derived from it — is adapted
 from **GL-MahjongTile** by Gutenberg Labo:
 
 - https://github.com/Gutenberg-Labo/DingbatFonts
@@ -52,7 +52,7 @@ THESE FONTS ARE PROVIDED "AS IS" WITHOUT WARRANTY.
 
 ## Chinese tile sheet
 
-`mjtex-tiles-cn.pdf` — including the red pages derived from it — is adapted
+`mahjongkit-tiles-cn.pdf` — including the red pages derived from it — is adapted
 from the **I.Mahjong** font family by 內木一郎 (SyaoranHinata):
 
 - https://github.com/SyaoranHinata/I.Mahjong
@@ -63,11 +63,11 @@ reproduced below.
 
 ## Other bundled artwork
 
-`symbols/mjtex-bg.pdf`, `symbols/sticks.pdf`, `symbols/wind-markers.pdf`,
-`symbols/star.pdf`, `symbols/take.pdf`, `symbols/take-face.pdf`, and
-`symbols/back-*.pdf` are original package artwork or generated from the
+`mahjongkit-bg.pdf`, `mahjongkit-sticks.pdf`, `mahjongkit-wind-markers.pdf`,
+`mahjongkit-symbols.pdf`, `mahjongkit-veil.pdf`, `mahjongkit-veil-face.pdf`, and
+`mahjongkit-back.pdf` are original package artwork or generated from the
 bundled background artwork, and are distributed under LPPL 1.3 or later.
-The documentation images under `imgs/*.png` are original documentation
+The documentation images under `mahjongkit-*.png` are original documentation
 artwork under LPPL 1.3 or later and are distributed with the package.  For
 this artwork, the distributed PDFs and PNGs are the preferred form for
 modification and serve as the Source Files for LPPL purposes.

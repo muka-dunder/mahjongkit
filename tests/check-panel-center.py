@@ -129,7 +129,7 @@ def main():
         print(result.stdout[-4000:])
         raise SystemExit("panel-center: fixture did not compile")
 
-    with tempfile.TemporaryDirectory(prefix="mjtex-panel-center-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="mahjongkit-panel-center-") as tmp:
         prefix = Path(tmp) / "page"
         render = subprocess.run(
             ["pdftoppm", "-png", "-r", "600", str(PDF), str(prefix)],

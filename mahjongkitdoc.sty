@@ -1,5 +1,5 @@
-%% mjtexdoc.sty
-%% Copyright (C) 2025-2026 muka-dunder
+%% mahjongkitdoc.sty
+%% Copyright (C) 2025-2026 Muka Ngae
 %
 % This work may be distributed and/or modified under the conditions of the
 % LaTeX Project Public License, either version 1.3 of this license or (at
@@ -8,16 +8,16 @@
 % of all distributions of LaTeX version 2008 or later.
 %
 % This work has the LPPL maintenance status `maintained'.
-% The Current Maintainer of this work is muka-dunder.
+% The Current Maintainer of this work is Muka Ngae.
 %
-% This file is part of the mjtex documentation build; see mjtex.dtx,
-% mjtex.ins, and THIRD-PARTY.md for the full work and attribution.
+% This file is part of the mahjongkit documentation build; see mahjongkit.dtx,
+% mahjongkit.ins, and THIRD-PARTY.md for the full work and attribution.
 \RequirePackage{expl3}
-\RequirePackage{booktabs,mjtex,xparse}
+\RequirePackage{booktabs,mahjongkit,xparse}
 \RequirePackage[skins,breakable]{tcolorbox}\RequirePackage{tabularx}
-\ProvidesExplPackage{mjtexdoc}{2026-12-18}{1.0.0}{mjtex documentation style}
+\ProvidesExplPackage{mahjongkitdoc}{2026-12-18}{1.0.0}{mahjongkit documentation style}
 
-%<@@=mjtexdoc>
+%<@@=mahjongkitdoc>
 
 \newcounter{eg}
 \counterwithin{eg}{subsection}
@@ -62,9 +62,9 @@
 \NewDocumentCommand { \sep } { m } { \textcolor{mjsep}{\texttt{#1}} }
 \NewDocumentCommand { \dq } { } { \char"22\relax }
 
-\str_const:Nn \c__mjtexdoc_alpha_str
+\str_const:Nn \c__mahjongkitdoc_alpha_str
   {ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz}
-\str_const:Nn \c__mjtexdoc_alphanum_str
+\str_const:Nn \c__mahjongkitdoc_alphanum_str
   {abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_}
 
 % --- MPSZ syntax highlighter (string-based iteration, handles all syntax) ---
@@ -77,31 +77,31 @@
 %   4 = CS-NAME    accumulate a backslash-prefixed command name
 %       (3 is reserved/unused; CQ literals need no separate state now)
 
-\tl_new:N \l__mjtexdoc_hl_out_tl
-\tl_new:N \l__mjtexdoc_hl_buf_tl
-\tl_new:N \l__mjtexdoc_hl_prev_tl
-\int_new:N \l__mjtexdoc_hl_state_int
+\tl_new:N \l__mahjongkitdoc_hl_out_tl
+\tl_new:N \l__mahjongkitdoc_hl_buf_tl
+\tl_new:N \l__mahjongkitdoc_hl_prev_tl
+\int_new:N \l__mahjongkitdoc_hl_state_int
 
-\cs_new:Npn \__mjtexdoc_hl_flush: {
-  \int_compare:nNnTF \l__mjtexdoc_hl_state_int = {4}
-    { \__mjtexdoc_hl_cs_flush: }
+\cs_new:Npn \__mahjongkitdoc_hl_flush: {
+  \int_compare:nNnTF \l__mahjongkitdoc_hl_state_int = {4}
+    { \__mahjongkitdoc_hl_cs_flush: }
     {
-      \int_compare:nNnT \l__mjtexdoc_hl_state_int = {1}
-        { \__mjtexdoc_hl_finish_token: }
+      \int_compare:nNnT \l__mahjongkitdoc_hl_state_int = {1}
+        { \__mahjongkitdoc_hl_finish_token: }
     }
 }
 
 % Flush pending CS name (state 4) with \csym{} formatting
-\cs_new:Npn \__mjtexdoc_hl_cs_flush: {
-  \tl_put_right:Nx \l__mjtexdoc_hl_out_tl
-    { \exp_not:N \csym { \exp_not:V \l__mjtexdoc_hl_buf_tl } }
-  \tl_clear:N \l__mjtexdoc_hl_buf_tl
-  \int_zero:N \l__mjtexdoc_hl_state_int
+\cs_new:Npn \__mahjongkitdoc_hl_cs_flush: {
+  \tl_put_right:Nx \l__mahjongkitdoc_hl_out_tl
+    { \exp_not:N \csym { \exp_not:V \l__mahjongkitdoc_hl_buf_tl } }
+  \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
+  \int_zero:N \l__mahjongkitdoc_hl_state_int
 }
 
 
 % Is the buffer one of the record action marks?
-\cs_new:Npn \__mjtexdoc_hl_if_action:nTF #1#2#3 {
+\cs_new:Npn \__mahjongkitdoc_hl_if_action:nTF #1#2#3 {
   \str_case:nnF {#1}
     {
       {C}{#2} {P}{#2} {K}{#2} {R}{#2} {T}{#2} {x}{#2} {V}{#2}
@@ -112,127 +112,127 @@
 
 % Emit a completed name with the colour of its token class.  The engine's
 % own lookup tables are reused so that every tile name is classified
-% exactly as \pkg{mjtex} itself would classify it.
-\cs_new_protected:Npn \__mjtexdoc_hl_emit_token:n #1 {
-  \prop_get:NnNTF \c__mjtex_lit_prop {#1} \l_tmpa_tl
+% exactly as \pkg{mahjongkit} itself would classify it.
+\cs_new_protected:Npn \__mahjongkitdoc_hl_emit_token:n #1 {
+  \prop_get:NnNTF \c__mahjongkit_lit_prop {#1} \l_tmpa_tl
     {
       \str_if_eq:VnTF \l_tmpa_tl {9}
-        { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \csym{#1} } }
+        { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \csym{#1} } }
         {
           \str_if_eq:VnTF \l_tmpa_tl {0}
-            { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \aka{#1} } }
+            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \aka{#1} } }
             {
               \str_if_eq:eeTF { \str_head:n {#1} } {r}
-                { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \aka{#1} } }
-                { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \hon{#1} } }
+                { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \aka{#1} } }
+                { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \hon{#1} } }
             }
         }
     }
     {
-      \__mjtexdoc_hl_if_action:nTF {#1}
-        { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \act{#1} } }
-        { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl {#1} }
+      \__mahjongkitdoc_hl_if_action:nTF {#1}
+        { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{#1} } }
+        { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
     }
 }
-\cs_generate_variant:Nn \__mjtexdoc_hl_emit_token:n { V }
+\cs_generate_variant:Nn \__mahjongkitdoc_hl_emit_token:n { V }
 
-\cs_new_protected:Npn \__mjtexdoc_hl_finish_token: {
-  \__mjtexdoc_hl_emit_token:V \l__mjtexdoc_hl_buf_tl
-  \int_zero:N \l__mjtexdoc_hl_state_int
-  \tl_clear:N \l__mjtexdoc_hl_buf_tl
+\cs_new_protected:Npn \__mahjongkitdoc_hl_finish_token: {
+  \__mahjongkitdoc_hl_emit_token:V \l__mahjongkitdoc_hl_buf_tl
+  \int_zero:N \l__mahjongkitdoc_hl_state_int
+  \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
 }
 
 % The buffer stopped being a prefix of any name: peel the last character
 % (which broke the match), emit the remaining name, and reprocess the
 % breaking character in normal state.  This is what makes adjacent names
 % such as |rW|+|rN| and |S|+|5m| highlight correctly.
-\cs_new_protected:Npn \__mjtexdoc_hl_backtrack:n #1 {
-  \tl_set:Nx \l__mjtexdoc_hl_prev_tl
+\cs_new_protected:Npn \__mahjongkitdoc_hl_backtrack:n #1 {
+  \tl_set:Nx \l__mahjongkitdoc_hl_prev_tl
     {
-      \tl_range:Nnn \l__mjtexdoc_hl_buf_tl {1}
-        { \tl_count:N \l__mjtexdoc_hl_buf_tl - 1 }
+      \tl_range:Nnn \l__mahjongkitdoc_hl_buf_tl {1}
+        { \tl_count:N \l__mahjongkitdoc_hl_buf_tl - 1 }
     }
-  \__mjtexdoc_hl_emit_token:V \l__mjtexdoc_hl_prev_tl
-  \int_zero:N \l__mjtexdoc_hl_state_int
-  \tl_clear:N \l__mjtexdoc_hl_buf_tl
-  \__mjtexdoc_hl_char_normal:n {#1}
+  \__mahjongkitdoc_hl_emit_token:V \l__mahjongkitdoc_hl_prev_tl
+  \int_zero:N \l__mahjongkitdoc_hl_state_int
+  \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
+  \__mahjongkitdoc_hl_char_normal:n {#1}
 }
 
-\cs_new:Npn \__mjtexdoc_hl_char:n #1 {
-  \int_case:nn \l__mjtexdoc_hl_state_int
+\cs_new:Npn \__mahjongkitdoc_hl_char:n #1 {
+  \int_case:nn \l__mahjongkitdoc_hl_state_int
     {
-      {0} { \__mjtexdoc_hl_char_normal:n {#1} }
-      {1} { \__mjtexdoc_hl_char_literal:n {#1} }
-      {2} { \__mjtexdoc_hl_char_annot:n {#1} }
-      {4} { \__mjtexdoc_hl_char_cs:n {#1} }
+      {0} { \__mahjongkitdoc_hl_char_normal:n {#1} }
+      {1} { \__mahjongkitdoc_hl_char_literal:n {#1} }
+      {2} { \__mahjongkitdoc_hl_char_annot:n {#1} }
+      {4} { \__mahjongkitdoc_hl_char_cs:n {#1} }
     }
 }
 
 % State 0: NORMAL --- classify a single character
 % "0" is the red-five shorthand, so it is coloured like the other red tiles.
-\cs_new:Npn \__mjtexdoc_hl_char_normal:n #1 {
+\cs_new:Npn \__mahjongkitdoc_hl_char_normal:n #1 {
   \str_if_eq:eeTF { \tl_to_str:n {#1} } { \c_backslash_str }
     {
-      \int_set:Nn \l__mjtexdoc_hl_state_int {4}
-      \tl_set:Nn \l__mjtexdoc_hl_buf_tl {#1}
+      \int_set:Nn \l__mahjongkitdoc_hl_state_int {4}
+      \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1}
     }
     {
   \str_case:nnF {#1}
     {
-      {,} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \sep{,} } }
-      {:} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \sep{:} } }
-      {;} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \sep{;} } }
-      {/} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \sep{/} } }
-      {-} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \csym{-} } }
-      {=} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \csym{=} } }
-      {[} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \csym{[} } }
-      {]} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \csym{]} } }
-      {<} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \sep{<} } }
-      {>} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \sep{>} } }
-      {(} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \sep{(} } }
-      {)} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \sep{)} } }
-      {*} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \csym{*} } }
-      {"} { \int_set:Nn \l__mjtexdoc_hl_state_int {2}
-            \tl_clear:N \l__mjtexdoc_hl_buf_tl }
-      {_} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \act{\_} } }
-      {V} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \act{V} } }
-      {t} { \int_set:Nn \l__mjtexdoc_hl_state_int {1}
-            \tl_set:Nn \l__mjtexdoc_hl_buf_tl {#1} }
-      {x} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \act{x} } }
-      {@} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \sep{@} } }
-      {\c_backslash_str} { \int_set:Nn \l__mjtexdoc_hl_state_int {4}
-            \tl_set:Nn \l__mjtexdoc_hl_buf_tl {#1} }
-      {\c_begin_group_str} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \texttt{\{} } }
-      {\c_end_group_str} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \texttt{\}} } }
-      {\c_space_str} { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { ~ } }
+      {,} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{,} } }
+      {:} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{:} } }
+      {;} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{;} } }
+      {/} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{/} } }
+      {-} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \csym{-} } }
+      {=} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \csym{=} } }
+      {[} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \csym{[} } }
+      {]} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \csym{]} } }
+      {<} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{<} } }
+      {>} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{>} } }
+      {(} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{(} } }
+      {)} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{)} } }
+      {*} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \csym{*} } }
+      {"} { \int_set:Nn \l__mahjongkitdoc_hl_state_int {2}
+            \tl_clear:N \l__mahjongkitdoc_hl_buf_tl }
+      {_} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{\_} } }
+      {V} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{V} } }
+      {t} { \int_set:Nn \l__mahjongkitdoc_hl_state_int {1}
+            \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
+      {x} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{x} } }
+      {@} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{@} } }
+      {\c_backslash_str} { \int_set:Nn \l__mahjongkitdoc_hl_state_int {4}
+            \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
+      {\c_begin_group_str} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \texttt{\{} } }
+      {\c_end_group_str} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \texttt{\}} } }
+      {\c_space_str} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { ~ } }
     }
     {
-      \exp_args:NV \str_if_in:nnTF \c__mjtex_digit_str {#1}
+      \exp_args:NV \str_if_in:nnTF \c__mahjongkit_digit_str {#1}
         {
           \str_if_eq:nnTF {#1} {0}
-            { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \aka{0} } }
-            { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \val{#1} } }
+            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \aka{0} } }
+            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \val{#1} } }
         }
-        { \exp_args:NV \str_if_in:nnTF \c__mjtex_suit_str {#1}
-            { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \suit{#1} } }
-            { \exp_args:NV \str_if_in:nnTF \c__mjtex_upper_str {#1}
+        { \exp_args:NV \str_if_in:nnTF \c__mahjongkit_suit_str {#1}
+            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \suit{#1} } }
+            { \exp_args:NV \str_if_in:nnTF \c__mahjongkit_upper_str {#1}
                 {
                   \str_if_in:nnTF {EGRNX} {#1}
-                    { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl { \hon{#1} } }
-                    { \int_set:Nn \l__mjtexdoc_hl_state_int {1}
-                      \tl_set:Nn \l__mjtexdoc_hl_buf_tl {#1} }
+                    { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \hon{#1} } }
+                    { \int_set:Nn \l__mahjongkitdoc_hl_state_int {1}
+                      \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
                 }
                 { \str_if_eq:nnTF {#1} {r}
-                    { \int_set:Nn \l__mjtexdoc_hl_state_int {1}
-                      \tl_set:Nn \l__mjtexdoc_hl_buf_tl {#1} }
+                    { \int_set:Nn \l__mahjongkitdoc_hl_state_int {1}
+                      \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
                     {
                       \str_if_in:nnTF {abdefghijklmnopqtuvwxyz} {#1}
-                        { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl {#1} }
+                        { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
                           {\tl_set:Nx \l_tmpa_tl {\tl_to_str:n {#1}}
                           \str_if_eq:eeTF {\tl_head:N \l_tmpa_tl} {\c_backslash_str}
-                            {\tl_put_right:Nx \l__mjtexdoc_hl_out_tl
+                            {\tl_put_right:Nx \l__mahjongkitdoc_hl_out_tl
                                {\exp_not:N \csym {\l_tmpa_tl}} }
-                            {\tl_put_right:Nn \l__mjtexdoc_hl_out_tl {#1}} }
+                            {\tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1}} }
                     }
                 }
             }
@@ -242,88 +242,88 @@
 }
 
 % State 1: LITERAL --- accumulate multi-char literal/action names
-\cs_new_protected:Npn \__mjtexdoc_hl_char_literal:n #1 {
-  \exp_args:NV \str_if_in:nnTF \c__mjtexdoc_alphanum_str {#1}
+\cs_new_protected:Npn \__mahjongkitdoc_hl_char_literal:n #1 {
+  \exp_args:NV \str_if_in:nnTF \c__mahjongkitdoc_alphanum_str {#1}
     {
-      \tl_put_right:Nn \l__mjtexdoc_hl_buf_tl {#1}
-      \prop_get:NVNTF \c__mjtex_lit_prop \l__mjtexdoc_hl_buf_tl \l_tmpa_tl
+      \tl_put_right:Nn \l__mahjongkitdoc_hl_buf_tl {#1}
+      \prop_get:NVNTF \c__mahjongkit_lit_prop \l__mahjongkitdoc_hl_buf_tl \l_tmpa_tl
         {
           % Complete tile name.  |Cq| cannot grow further; every other
           % exact match is emitted unless it is still a proper prefix
           % (|rW| -> |rWh|).
           \str_if_eq:VnTF \l_tmpa_tl {9}
-            { \__mjtexdoc_hl_finish_token: }
+            { \__mahjongkitdoc_hl_finish_token: }
             {
-              \prop_if_in:NVTF \g__mjtex_lit_prefix_prop \l__mjtexdoc_hl_buf_tl
+              \prop_if_in:NVTF \g__mahjongkit_lit_prefix_prop \l__mahjongkitdoc_hl_buf_tl
                 { }
-                { \__mjtexdoc_hl_finish_token: }
+                { \__mahjongkitdoc_hl_finish_token: }
             }
         }
         {
-          \prop_if_in:NVTF \g__mjtex_lit_prefix_prop \l__mjtexdoc_hl_buf_tl
+          \prop_if_in:NVTF \g__mahjongkit_lit_prefix_prop \l__mahjongkitdoc_hl_buf_tl
             { } % still a valid prefix
             {
-              \exp_args:NV \__mjtexdoc_hl_if_action:nTF \l__mjtexdoc_hl_buf_tl
-                { \__mjtexdoc_hl_finish_token: }
-                { \__mjtexdoc_hl_backtrack:n {#1} }
+              \exp_args:NV \__mahjongkitdoc_hl_if_action:nTF \l__mahjongkitdoc_hl_buf_tl
+                { \__mahjongkitdoc_hl_finish_token: }
+                { \__mahjongkitdoc_hl_backtrack:n {#1} }
             }
         }
     }
     {
-      \__mjtexdoc_hl_finish_token:
-      \__mjtexdoc_hl_char_normal:n {#1}
+      \__mahjongkitdoc_hl_finish_token:
+      \__mahjongkitdoc_hl_char_normal:n {#1}
     }
 }
 
 % State 2: ANNOTATION --- absorb until closing "
-\cs_new:Npn \__mjtexdoc_hl_char_annot:n #1 {
+\cs_new:Npn \__mahjongkitdoc_hl_char_annot:n #1 {
   \str_if_eq:nnTF {#1} {"}
     {
-      \tl_put_right:Nx \l__mjtexdoc_hl_out_tl { \ann{"\l__mjtexdoc_hl_buf_tl"} }
-      \int_zero:N \l__mjtexdoc_hl_state_int
+      \tl_put_right:Nx \l__mahjongkitdoc_hl_out_tl { \ann{"\l__mahjongkitdoc_hl_buf_tl"} }
+      \int_zero:N \l__mahjongkitdoc_hl_state_int
     }
-    { \tl_put_right:Nn \l__mjtexdoc_hl_buf_tl {#1} }
+    { \tl_put_right:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
 }
 
 % State 4: CS-NAME --- accumulate backslash-prefixed command name
-\cs_new:Npn \__mjtexdoc_hl_char_cs:n #1 {
-  \exp_args:NV \str_if_in:nnTF \c__mjtexdoc_alpha_str {#1}
-    { \tl_put_right:Nn \l__mjtexdoc_hl_buf_tl {#1} }
+\cs_new:Npn \__mahjongkitdoc_hl_char_cs:n #1 {
+  \exp_args:NV \str_if_in:nnTF \c__mahjongkitdoc_alpha_str {#1}
+    { \tl_put_right:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
     {
       % \hspace* / \hspace are one control word for highlighting; keep the
       % star attached to the name instead of dropping it.
       \str_if_eq:nnTF {#1} {*}
-        { \tl_put_right:Nn \l__mjtexdoc_hl_buf_tl {*} }
+        { \tl_put_right:Nn \l__mahjongkitdoc_hl_buf_tl {*} }
         {
-          \__mjtexdoc_hl_cs_flush:
+          \__mahjongkitdoc_hl_cs_flush:
           % The string form of a control word carries a trailing space;
           % do not print it as source.
           \tl_if_blank:nTF {#1} { }
-            { \tl_put_right:Nn \l__mjtexdoc_hl_out_tl {#1} }
+            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
         }
     }
 }
 
 % Main entry: highlight an MPSZ string
-\cs_new_protected:Npn \__mjtexdoc_mpsz_highlight:n #1 {
-  \tl_clear:N \l__mjtexdoc_hl_out_tl
-  \int_zero:N \l__mjtexdoc_hl_state_int
-  \tl_clear:N \l__mjtexdoc_hl_buf_tl
-  \str_map_inline:nn {#1} { \__mjtexdoc_hl_token:n {##1} }
-  \__mjtexdoc_hl_flush:
-  \l__mjtexdoc_hl_out_tl
+\cs_new_protected:Npn \__mahjongkitdoc_mpsz_highlight:n #1 {
+  \tl_clear:N \l__mahjongkitdoc_hl_out_tl
+  \int_zero:N \l__mahjongkitdoc_hl_state_int
+  \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
+  \str_map_inline:nn {#1} { \__mahjongkitdoc_hl_token:n {##1} }
+  \__mahjongkitdoc_hl_flush:
+  \l__mahjongkitdoc_hl_out_tl
 }
 
-\cs_new_protected:Npn \__mjtexdoc_hl_token:n #1 {
+\cs_new_protected:Npn \__mahjongkitdoc_hl_token:n #1 {
   \str_if_eq:nnTF {\tl_to_str:n {#1}} {\dq }
-    { \__mjtexdoc_hl_char:n {"} }
-    { \__mjtexdoc_hl_char:n {#1} }
+    { \__mahjongkitdoc_hl_char:n {"} }
+    { \__mahjongkitdoc_hl_char:n {#1} }
 }
 
 
 \NewDocumentCommand { \mjmpsz } { m }
 {
-  \texttt{ \__mjtexdoc_mpsz_highlight:n {#1} }
+  \texttt{ \__mahjongkitdoc_mpsz_highlight:n {#1} }
 }
 \NewDocumentCommand { \bnfmeta } { m } { \textnormal{#1} }
 

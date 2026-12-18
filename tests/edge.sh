@@ -16,7 +16,7 @@ check() { # name body want_rc want_have want_not
   local name="$1" body="$2" want_rc="$3" want_have="$4" want_not="$5"
   cat > "$TMP/t.tex" <<EOF
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \begin{document}
 \mjtiles{$body}
 \end{document}
@@ -41,8 +41,8 @@ EOF
   fi
 }
 
-W='Package mjtex Warning'
-E='Package mjtex Error'
+W='Package mahjongkit Warning'
+E='Package mahjongkit Error'
 NOSUIT='without a closing suit'
 NOSUITV='without a preceding value'
 BAD='Bad literal'
@@ -90,7 +90,7 @@ check 'mid literal Spquad5m' 'Sp\quad5m'            1 "$E" "$BAD"
 # must never be silently dropped, which would merge two blocks).
 check 'sep in block'    '345;m'                    1 "$E" ''
 check 'colon in block'  '1:2m'                     1 "$E" ''
-check 'literal in block' '12Em'                    1 'finish the value block' ''
+check 'literal in block' '12Em'                    1 'finish the value' ''
 check 'quad in block'   '1\quad2m'                 1 "$E" ''
 check 'hspace in block' '1\hspace{1em}2m'          1 "$E" ''
 check 'mjesc in block'  '1\mjesc{+}2m'             1 "$E" ''

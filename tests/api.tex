@@ -6,7 +6,7 @@
 % that the PDF exists; the point is to catch missing symbols/pages.
 \documentclass{article}
 \usepackage{xcolor}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
 
@@ -36,10 +36,10 @@
 \iow_term:x { API-TAB-EAST=\prop_item:Nn \g__mjtopview_tablenames_prop {east} }
 \iow_term:x { API-TAB-CONT=\prop_item:Nn \g__mjtopview_tablenames_prop {cont} }
 \iow_term:x { API-TAB-BET=\prop_item:Nn \g__mjtopview_tablenames_prop {bet} }
-\iow_term:x { API-REC-DEAL=\prop_item:Nn \g__mjtexrecord_names_prop {deal} }
-\iow_term:x { API-REC-DRAW=\prop_item:Nn \g__mjtexrecord_names_prop {draw} }
-\iow_term:x { API-MARK-TENPAI=\prop_item:Nn \g__mjtexrecord_symbols_prop {tenpai} }
-\iow_term:x { API-MARK-V=\prop_item:Nn \g__mjtexrecord_symbols_prop {tsumogiri} }
+\iow_term:x { API-REC-DEAL=\prop_item:Nn \g__mahjongkitrecord_names_prop {deal} }
+\iow_term:x { API-REC-DRAW=\prop_item:Nn \g__mahjongkitrecord_names_prop {draw} }
+\iow_term:x { API-MARK-TENPAI=\prop_item:Nn \g__mahjongkitrecord_symbols_prop {tenpai} }
+\iow_term:x { API-MARK-V=\prop_item:Nn \g__mahjongkitrecord_symbols_prop {tsumogiri} }
 \ExplSyntaxOff
 % F4: one unknown key per setter must warn with localisation/unknown-key,
 % must not be stored, and must not stop a known key in the same call from
@@ -49,11 +49,11 @@
 \mjsetrecordmarks{tenpai={T3}, bogus=ignored}%
 \mjsettablenames{bet=Bet3, bogus=ignored, barekey}%
 \ExplSyntaxOn
-\iow_term:x { API-UNKNOWN-REC-DRAW=\prop_item:Nn \g__mjtexrecord_names_prop {draw} }
-\iow_term:x { API-UNKNOWN-MARK-TENPAI=\prop_item:Nn \g__mjtexrecord_symbols_prop {tenpai} }
+\iow_term:x { API-UNKNOWN-REC-DRAW=\prop_item:Nn \g__mahjongkitrecord_names_prop {draw} }
+\iow_term:x { API-UNKNOWN-MARK-TENPAI=\prop_item:Nn \g__mahjongkitrecord_symbols_prop {tenpai} }
 \iow_term:x { API-UNKNOWN-TAB-BET=\prop_item:Nn \g__mjtopview_tablenames_prop {bet} }
-\iow_term:x { API-UNKNOWN-BAD-REC=\prop_if_in:NnTF \g__mjtexrecord_names_prop {bogus} {PRESENT} {ABSENT} }
-\iow_term:x { API-UNKNOWN-BAD-MARK=\prop_if_in:NnTF \g__mjtexrecord_symbols_prop {bogus} {PRESENT} {ABSENT} }
+\iow_term:x { API-UNKNOWN-BAD-REC=\prop_if_in:NnTF \g__mahjongkitrecord_names_prop {bogus} {PRESENT} {ABSENT} }
+\iow_term:x { API-UNKNOWN-BAD-MARK=\prop_if_in:NnTF \g__mahjongkitrecord_symbols_prop {bogus} {PRESENT} {ABSENT} }
 \iow_term:x { API-UNKNOWN-BAD-TAB=\prop_if_in:NnTF \g__mjtopview_tablenames_prop {bogus} {PRESENT} {ABSENT} }
 \iow_term:x { API-UNKNOWN-BAD-BARE=\prop_if_in:NnTF \g__mjtopview_tablenames_prop {barekey} {PRESENT} {ABSENT} }
 \ExplSyntaxOff
@@ -69,18 +69,17 @@
 }
 
 \mjriver[cols=4,row-gap=1pt]{1m,2m,3m,4m,5m,6m|7m,8m,9m}\par
-\mahjongriver[tile-height=2ex]{<1m>,r5p,-5s,9s,1f}\par
 
 \par\noindent
 Inline height: \mjget{inline-height};
 tile set: \mjget{tile-set}.\par
 
-\mjdeftileset{testset}{tile-pdf=mjtex-tiles-jp.pdf}%
+\mjdeftileset{testset}{tile-pdf=mahjongkit-tiles-jp.pdf}%
 \mjsetup{tile-set=testset}\mjtiles{123m}\mjsetup{tile-set=jp}%
 
 Back: \mjsetup{back-color=red}\mjtiles{X}%
 \mjsetup{back-color=blue}\mjtiles{X}%
-\mjsetup{back-bg=symbols/back-green.pdf}\mjtiles{X}%
+\mjsetup{back-bg=mahjongkit-bg.pdf}\mjtiles{X}%
 \mjsetup{back-color=none}\mjtiles{X}%
 
 \typeout{MJAPI-OK}

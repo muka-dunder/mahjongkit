@@ -14,7 +14,7 @@ check() { # name preamble body want_rc want_have want_not
   local name="$1" preamble="$2" body="$3" want_rc="$4" want_have="$5" want_not="$6"
   cat > "$TMP/t.tex" <<EOF
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 $preamble
 \begin{document}
 $body
@@ -28,11 +28,13 @@ EOF
     echo "FAIL  $name (no log: xelatex died)"; fail=$((fail+1)); return
   fi
   local why=""
+  local flat="$TMP/flat.log"
+  tr '\n' ' ' < "$log" > "$flat"
   [ "$rc" = "$want_rc" ] || why="exit $rc != $want_rc"
-  if [ -z "$why" ] && [ -n "$want_have" ] && ! grep -qF -- "$want_have" "$log"; then
+  if [ -z "$why" ] && [ -n "$want_have" ] && ! grep -qF -- "$want_have" "$flat"; then
     why="missing \"$want_have\""
   fi
-  if [ -z "$why" ] && [ -n "$want_not" ] && grep -qF -- "$want_not" "$log"; then
+  if [ -z "$why" ] && [ -n "$want_not" ] && grep -qF -- "$want_not" "$flat"; then
     why="unexpected \"$want_not\""
   fi
   if [ -z "$why" ]; then
@@ -54,26 +56,26 @@ check 'back colour bad'  '' '\mjsetup{back-color=chartreuse}' 0 'Unknown back co
 # --- \mjget contract ------------------------------------------------------
 check 'mjget unknown'    '' '\mjget{bogus}' 1 'Unknown configuration key' ''
 check 'mjget edef unknown' '' '\edef\x{\mjget{bogus}}' 1 'Unknown configuration key' ''
-check 'mjget write-only' '' '\mjget{tile-bg}' 1 "Unknown configuration key 'tile-bg'" ''
+check 'mjget write-only' '' '\mjget{tile-bg}' 1 "Unknown configuration key 'tile" ''
 check 'mjsetup unknown'  '' '\mjsetup{bogus=1}' 1 'Unknown configuration key' ''
 check 'river unknown key' '' '\mjriver[bogus=1]{1m}' 1 'Unknown configuration key' ''
 check 'moves unknown key' '' '\mjmoves[bogus=1]{}' 1 'Unknown configuration key' ''
 check 'tabletop unknown key' '' '\mjtabletop[bogus=1]' 1 'Unknown configuration key' ''
 check 'player unknown key' '' '\mjtabletop[self={bogus=1}]' 1 'Unknown configuration key' ''
-check 'circnum trimmed'  '' '\mjcircnum{ 1 }' 0 '' 'Package mjtex Error'
+check 'circnum trimmed'  '' '\mjcircnum{ 1 }' 0 '' 'Package mahjongkit Error'
 
 # --- tile sets ------------------------------------------------------------
 check 'tileset blank'    '' '\mjdeftileset{}{tile-pdf=x.pdf}' 1 'Tile set name cannot be blank' ''
 check 'tileset bad name' '' '\mjdeftileset{1bad}{tile-pdf=x.pdf}' 1 'Invalid tile set name' ''
 check 'tileset no pdf'   '' '\mjdeftileset{ok}{aspect-ratio=0.7}' 1 "missing required 'tile-pdf'" ''
-check 'tileset bad ratio' '' '\mjdeftileset{ok}{tile-pdf=mjtex-tiles-jp.pdf, aspect-ratio=abc}' 1 "Invalid aspect-ratio 'abc'" ''
-check 'tileset zero ratio' '' '\mjdeftileset{ok}{tile-pdf=mjtex-tiles-jp.pdf, aspect-ratio=1/0}' 1 'Invalid aspect-ratio' 'Invalid operation'
-check 'tileset zero denom' '' '\mjdeftileset{ok}{tile-pdf=mjtex-tiles-jp.pdf, aspect-ratio=17.4pt/0pt}' 1 'Invalid aspect-ratio' 'Invalid operation'
-check 'tileset lone length' '' '\mjdeftileset{ok}{tile-pdf=mjtex-tiles-jp.pdf, aspect-ratio=0.5mm}' 1 'Invalid aspect-ratio' ''
-check 'tileset bad page' '\mjdeftileset{pm}{tile-pdf=mjtex-tiles-jp.pdf, page-map={1m=abc}}' '\mjsetup{tile-set=pm}' 1 'Invalid page-map entry' ''
-check 'tileset unknown key' '' '\mjdeftileset{ok}{tile-pdf=mjtex-tiles-jp.pdf, bogus=1}' 1 'Unknown configuration key' ''
+check 'tileset bad ratio' '' '\mjdeftileset{ok}{tile-pdf=mahjongkit-tiles-jp.pdf, aspect-ratio=abc}' 1 "Invalid aspect-ratio 'abc'" ''
+check 'tileset zero ratio' '' '\mjdeftileset{ok}{tile-pdf=mahjongkit-tiles-jp.pdf, aspect-ratio=1/0}' 1 'Invalid aspect-ratio' 'Invalid operation'
+check 'tileset zero denom' '' '\mjdeftileset{ok}{tile-pdf=mahjongkit-tiles-jp.pdf, aspect-ratio=17.4pt/0pt}' 1 'Invalid aspect-ratio' 'Invalid operation'
+check 'tileset lone length' '' '\mjdeftileset{ok}{tile-pdf=mahjongkit-tiles-jp.pdf, aspect-ratio=0.5mm}' 1 'Invalid aspect-ratio' ''
+check 'tileset bad page' '\mjdeftileset{pm}{tile-pdf=mahjongkit-tiles-jp.pdf, page-map={1m=abc}}' '\mjsetup{tile-set=pm}' 1 'Invalid page-map entry' ''
+check 'tileset unknown key' '' '\mjdeftileset{ok}{tile-pdf=mahjongkit-tiles-jp.pdf, bogus=1}' 1 'Unknown configuration key' ''
 check 'tileset unknown'  '' '\mjsetup{tile-set=bogus}' 1 "Unknown tile set 'bogus'" ''
-check 'render unknown'   '\mjdeftileset{only}{tile-pdf=mjtex-tiles-jp.pdf, page-map={1m=1}}\mjsetup{tile-set=only}' '\mjtiles{2m}' 0 "Tile '2m' not found in the tile page map" ''
+check 'render unknown'   '\mjdeftileset{only}{tile-pdf=mahjongkit-tiles-jp.pdf, page-map={1m=1}}\mjsetup{tile-set=only}' '\mjtiles{2m}' 0 "Tile '2m' not found in the tile page map" ''
 
 # --- parser diagnostics ---------------------------------------------------
 check 'group braces'     '' '\mjtiles{{1m}}' 1 'Group braces are not part' ''

@@ -9,7 +9,7 @@ pass=0
 
 cat > "$TMP/engine.tex" <<'EOF'
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
 \mjtiles{123m<456p>}\par
@@ -31,24 +31,24 @@ for engine in pdflatex xelatex lualatex latex; do
   out=pdf
   [ "$engine" = latex ] && out=dvi
   if [ "$rc" -eq 0 ] && [ -s "$TMP/engine.$out" ] &&
-     ! grep -q 'Package mjtex Error' "$TMP/engine.log" &&
+     ! grep -q 'Package mahjongkit Error' "$TMP/engine.log" &&
      ! grep -q 'Cannot determine size of graphic' "$TMP/engine.log"; then
     pass=$((pass+1)); printf 'ok    engine %-9s\n' "$engine"
   else
     fail=$((fail+1)); printf 'FAIL  engine %-9s exit %s\n' "$engine" "$rc"
-    grep -E '^!|Package mjtex Error|Cannot determine size' "$TMP/engine.log" | head -5
+    grep -E '^!|Package mahjongkit Error|Cannot determine size' "$TMP/engine.log" | head -5
   fi
 done
 
 # DVI with graphicx/xcolor preloaded: the documented workaround passes the
-# dvipdfmx driver options before loading those packages, then loads mjtex.
+# dvipdfmx driver options before loading those packages, then loads mahjongkit.
 cat > "$TMP/preload.tex" <<'EOF'
 \documentclass{article}
 \PassOptionsToPackage{dvipdfmx}{graphicx}
 \PassOptionsToPackage{dvipdfmx}{xcolor}
 \usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
 \mjtiles{123m<456p>}\par
@@ -64,7 +64,7 @@ if [ "$rc" -eq 0 ] && [ -s "$TMP/preload.dvi" ] &&
   pass=$((pass+1)); printf 'ok    engine %-9s\n' 'latex+preload'
 else
   fail=$((fail+1)); printf 'FAIL  engine %-9s exit %s\n' 'latex+preload' "$rc"
-  grep -E '^!|Package mjtex Error|Cannot determine size' "$TMP/preload.log" | head -5
+  grep -E '^!|Package mahjongkit Error|Cannot determine size' "$TMP/preload.log" | head -5
 fi
 
 echo

@@ -7,7 +7,7 @@
 # and compares the page numbers actually included from the tile PDF.
 #
 # Expected page numbers assume the bundled 77-page Japanese tile sheet
-# (mjtex-tiles-jp.pdf), which is the package default.  The CN sheet is
+# (mahjongkit-tiles-jp.pdf), which is the package default.  The CN sheet is
 # covered exhaustively by tests/pagemap.py.
 #
 # Run from the package directory (make test does that).
@@ -21,7 +21,7 @@ pass=0
 compile() { # body -> exit code
   cat > "$TMP/t.tex" <<EOF
 \documentclass{article}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
 $1
@@ -77,7 +77,7 @@ check_pages 'veil 0m'      '\mjtiles{<0m>}'               48
 check_veil() { # name body
   local name="$1" body="$2" rc
   compile "$body"; rc=$?
-  if [ "$rc" -eq 0 ] && grep -q 'take-face\.pdf' "$TMP/t.log"; then
+  if [ "$rc" -eq 0 ] && grep -q 'mahjongkit-veil-face\.pdf' "$TMP/t.log"; then
     pass=$((pass+1)); printf 'ok    %-22s veil overlay\n' "$name"
   else
     fail=$((fail+1)); printf 'FAIL  %-22s veil overlay (exit %s)\n' "$name" "$rc"
@@ -92,7 +92,7 @@ check_veil 'veil literal'  '\mjtiles{<E>}'
 check_veil_count() { # name body expected take-face uses
   local name="$1" body="$2" want="$3" rc got
   compile "$body"; rc=$?
-  got="$(grep -c '<use symbols/take-face.pdf>' "$TMP/t.log" 2>/dev/null)"
+  got="$(grep -c '<use mahjongkit-veil-face.pdf>' "$TMP/t.log" 2>/dev/null)"
   if [ "$rc" -eq 0 ] && [ "$got" = "$want" ]; then
     pass=$((pass+1)); printf 'ok    %-22s veil overlay x%s\n' "$name" "$got"
   else
@@ -118,8 +118,9 @@ check_pages '5f..8f'        '\mjtiles{5f6f7f8f}'           39,40,41,42
 check_pages 'collapsed 12f' '\mjtiles{12f}'                35,36
 check_pages 'Cq1f'          '\mjtiles{Cq1f}'               43,35,35,43
 
-# Back recolouring: the back (X) uses symbols/back-<colour>.pdf behind the
-# black stripe page; faces must keep the normal white background.
+# Back recolouring: the back (X) uses the colour page of mahjongkit-back.pdf
+# behind the black stripe page; white reuses mahjongkit-bg.pdf.  Faces must
+# keep the normal white background.
 check_back() { # name body must-include
   local name="$1" body="$2" want="$3" rc
   compile "$body"; rc=$?
@@ -140,9 +141,12 @@ check_no_file() { # name body must-not-include
       "$name" "$bad" "$rc"
   fi
 }
-check_back 'back red'       '\mjsetup{back-color=red}\mjtiles{X}' back-red.pdf
-check_back 'back custom'    '\mjsetup{back-bg=symbols/back-blue.pdf}\mjtiles{X}' back-blue.pdf
-check_no_file 'faces white' '\mjsetup{back-color=red}\mjtiles{1m}' back-red.pdf
+check_back 'back red'       '\mjsetup{back-color=red}\mjtiles{X}' 'mahjongkit-back.pdf, page 1'
+check_back 'back green'     '\mjsetup{back-color=green}\mjtiles{X}' 'mahjongkit-back.pdf, page 2'
+check_back 'back black'     '\mjsetup{back-color=black}\mjtiles{X}' 'mahjongkit-back.pdf, page 7'
+check_back 'back white'     '\mjsetup{back-color=white}\mjtiles{X}' 'mahjongkit-bg.pdf, page 1'
+check_back 'back custom'    '\mjsetup{back-bg=mahjongkit-bg.pdf}\mjtiles{X}' 'mahjongkit-bg.pdf, page 1'
+check_no_file 'faces white' '\mjsetup{back-color=red}\mjtiles{1m}' 'mahjongkit-back.pdf'
 
 # A full row of entries must fit exactly in maxcols columns (off-by-one
 # guard for the trailing alignment tab).

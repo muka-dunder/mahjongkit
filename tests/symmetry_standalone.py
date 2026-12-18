@@ -30,7 +30,7 @@ PREAMBLE = r"""\documentclass[border=0pt]{standalone}
 \setCJKfamilyfont{ja}{Noto Serif CJK JP}
 \newcommand{\zh}{\CJKfamily{zh}}
 \newcommand{\ja}{\CJKfamily{ja}}
-\usepackage{mjtex}
+\usepackage{mahjongkit}
 \begin{document}
 """
 

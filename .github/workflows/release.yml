@@ -1,0 +1,67 @@
+# Build and package mahjongkit when a version tag (v*) is pushed.
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: texlive/texlive:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build and test dependencies
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            zip unzip make python3 poppler-utils imagemagick \
+            python3-pil python3-numpy fonts-noto-cjk
+
+      - name: Build, test and package
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME:-${GITHUB_REF#refs/tags/}}"
+          make release TAG="$tag"
+
+      - name: Preserve Makefile release artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp mahjongkit.pdf mahjongkit.zip mahjongkit.tds.zip release-assets/
+
+      - name: Verify l3build packaging
+        run: |
+          set -euo pipefail
+          if ! command -v l3build >/dev/null 2>&1; then
+            tlmgr install l3build
+          fi
+          make check-ctan
+          cp mahjongkit-ctan.zip release-assets/
+          sha256sum release-assets/mahjongkit.pdf release-assets/mahjongkit.zip \
+            release-assets/mahjongkit.tds.zip release-assets/mahjongkit-ctan.zip \
+            > release-assets/SHA256SUMS
+
+      - name: Upload release bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: mahjongkit-release
+          if-no-files-found: error
+          path: |
+            release-assets/mahjongkit.pdf
+            release-assets/mahjongkit.zip
+            release-assets/mahjongkit.tds.zip
+            release-assets/mahjongkit-ctan.zip
+            release-assets/SHA256SUMS

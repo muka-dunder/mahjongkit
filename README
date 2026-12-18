@@ -1,4 +1,4 @@
-mjtex -- Mahjong Tile Typesetting in LaTeX
+mahjongkit -- Mahjong Tile Typesetting in LaTeX
 ============================================
 
 A LaTeX3 (expl3) package for typesetting Japanese and Chinese mahjong tiles
@@ -11,16 +11,16 @@ Version 1.0.0 (first public release, 2026-12-18).
 Files
 -------------------------------------------------------------------------------
 
-  mjtex.dtx / mjtex.ins / mjtexdoc.sty   Source, installation, doc style
-  mjtex.sty                              Generated package
-  mjtex-tiles-jp.pdf / mjtex-tiles-cn.pdf  JP / CN tile sheets (77 pages each)
-  symbols/*.pdf                          Background, sticks, winds, star, veils, back-*
-  mjtex.pdf / imgs/*.png                 Manual ("make pdf"); README/gallery images
+  mahjongkit.dtx / mahjongkit.ins / mahjongkitdoc.sty   Source, installation, doc style
+  mahjongkit.sty                              Generated package
+  mahjongkit-tiles-jp.pdf / mahjongkit-tiles-cn.pdf  JP / CN tile sheets (77 pages each)
+  mahjongkit-*.pdf                       Background, symbols, sticks, winds, veils, back
+  mahjongkit.pdf / mahjongkit-*.png      Manual ("make pdf"); README/gallery images
   README / README.md / THIRD-PARTY.md    Docs, Markdown overview, attribution
   LICENSE / Makefile / build.lua / tests/  Licence; build/test/release; fixtures
 
-  Each sheet has normal artwork and red variants.  mjtex.zip is the source
-  bundle; mjtex.tds.zip is the installable TDS tree.
+  Each sheet has normal artwork and red variants.  mahjongkit.zip is the source
+  bundle; mahjongkit.tds.zip is the installable TDS tree.
 
 -------------------------------------------------------------------------------
 Requirements
@@ -30,9 +30,9 @@ Requirements
   expl3, xparse, array, amssymb, graphicx, graphbox, stackengine, xcolor.
   Engines: pdfLaTeX, XeLaTeX, LuaLaTeX, or "latex" in DVI mode.
 
-  DVI note: in pdfTeX DVI mode, mjtex passes dvipdfmx to graphicx and xcolor
+  DVI note: in pdfTeX DVI mode, mahjongkit passes dvipdfmx to graphicx and xcolor
   automatically only when loaded before those packages.  For other DVI engines,
-  or if graphicx/xcolor is loaded before mjtex, put these before either package
+  or if graphicx/xcolor is loaded before mahjongkit, put these before either package
   (loading graphicx/xcolor before them fails):
       \PassOptionsToPackage{dvipdfmx}{graphicx}
       \PassOptionsToPackage{dvipdfmx}{xcolor}
@@ -44,27 +44,27 @@ Installation
   Three ways to install:
 
   1. CI artifact or published release package (prebuilt): tag CI produces the
-     workflow artifact mjtex-release (mjtex.pdf, mjtex.zip, mjtex.tds.zip,
-     mjtex-ctan.zip); a publisher may mirror these as release assets.  Install:
-         unzip mjtex.tds.zip -d "$(kpsewhich -var-value TEXMFHOME)"
+     workflow artifact mahjongkit-release (mahjongkit.pdf, mahjongkit.zip, mahjongkit.tds.zip,
+     mahjongkit-ctan.zip); a publisher may mirror these as release assets.  Install:
+         unzip mahjongkit.tds.zip -d "$(kpsewhich -var-value TEXMFHOME)"
          mktexlsr
-     mjtex.tds.zip is the installable TDS tree; mjtex.zip is the source bundle.
-  2. From a checkout (make tds): "make tds" builds mjtex.tds.zip (and typesets
-     mjtex.pdf); unpack as above and run "mktexlsr" if needed.  Needs zip and
+     mahjongkit.tds.zip is the installable TDS tree; mahjongkit.zip is the source bundle.
+  2. From a checkout (make tds): "make tds" builds mahjongkit.tds.zip (and typesets
+     mahjongkit.pdf); unpack as above and run "mktexlsr" if needed.  Needs zip and
      the manual prerequisites under Documentation.
-  3. Manual install: run "latex mjtex.ins" for mjtex.sty, then place:
-         tex/latex/mjtex/:    mjtex.sty, mjtex-tiles-jp.pdf, mjtex-tiles-cn.pdf,
-                              symbols/*.pdf (mjtex-bg.pdf required for tile-bg=true)
-         doc/latex/mjtex/:    mjtex.pdf, README, README.md, THIRD-PARTY.md,
-                              LICENSE, imgs/*.png
-         source/latex/mjtex/: mjtex.dtx, mjtex.ins, mjtexdoc.sty
+  3. Manual install: run "latex mahjongkit.ins" for mahjongkit.sty, then place:
+         tex/latex/mahjongkit/:    mahjongkit.sty, mahjongkit-tiles-*.pdf,
+                              mahjongkit-*.pdf (mahjongkit-bg.pdf required for tile-bg=true)
+         doc/latex/mahjongkit/:    mahjongkit.pdf, README, README.md, THIRD-PARTY.md,
+                              LICENSE, mahjongkit-*.png
+         source/latex/mahjongkit/: mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
 
 -------------------------------------------------------------------------------
 Quick Start
 -------------------------------------------------------------------------------
 
   \documentclass{article}
-  \usepackage[inter-tile-skip=1pt]{mjtex}
+  \usepackage[inter-tile-skip=1pt]{mahjongkit}
   \begin{document}
   \mjtiles{123m456p789s\quad<123p>}                 % inline and veiled
   \mjhand{123m456p789s11z; -234s}                   % called chi (2s)
@@ -91,7 +91,7 @@ Commands
   \mjmoves[opts]{data}       Game-record table (up to six rows)
   \mjrecordmark{code}        One record mark or special entry
   \mjsetrecordnames{k=v,...} / \mjsetrecordmarks{k=v,...}  Record labels / marks
-  \mjriver[opts]{tiles}      Standalone river; \mahjongriver is an alias
+  \mjriver[opts]{tiles}      Standalone discard river
   \mjtabletop[opts]          Four- or three-player top-view table
   \mjsettablenames{k=v,...}  Localise centre-panel strings
   \mjstick{value}            Stick: 100, 500, 1k/1000, 5k/5000, 10k/10000,
@@ -99,12 +99,12 @@ Commands
   \mjsticks{values}          Grouped sticks; \mjwind{E/S/W/N}; \mjcircnum{1-9};
                              \mjminus (score-minus triangle)
 
-  See mjtex.pdf for the full command and key reference.
+  See mahjongkit.pdf for the full command and key reference.
 
   Config keys (also options): inline-height (3ex), display-height (5ex),
   inter-tile-skip (0pt), stack-gap (0pt), tile-bg (false; \mjtabletop true),
-  tile-set (jp), take-pdf (symbols/take.pdf), take-face-pdf
-  (symbols/take-face.pdf), back-color (none; red, green, blue, yellow, purple,
+  tile-set (jp), take-pdf (mahjongkit-veil.pdf), take-face-pdf
+  (mahjongkit-veil-face.pdf), back-color (none; red, green, blue, yellow, purple,
   orange, black, white; default = none), back-bg (none).
 
 -------------------------------------------------------------------------------
@@ -138,25 +138,25 @@ Notation notes
     extras are ignored, and the count is validated even with center-text.
   - Parser: 22 core parser/rendering/API diagnostics (11 errors, 11 warnings),
     including parse/incomplete-cs and tileset/invalid-page-map; other
-    subsystems also emit Package mjtex messages.
+    subsystems also emit Package mahjongkit messages.
 
 -------------------------------------------------------------------------------
 Documentation
 -------------------------------------------------------------------------------
 
-  mjtex.pdf is distributed with release and TDS packages; from a source
+  mahjongkit.pdf is distributed with release and TDS packages; from a source
   checkout rebuild it with "make pdf".  The target needs XeLaTeX, latex
-  ("latex mjtex.ins"), makeindex, l3doc, tcolorbox, booktabs, tabularx,
-  trimclip, url; runs xelatex, xelatex, makeindex for mjtex-keys.ind, xelatex,
+  ("latex mahjongkit.ins"), makeindex, l3doc, tcolorbox, booktabs, tabularx,
+  trimclip, url; runs xelatex, xelatex, makeindex for mahjongkit-keys.ind, xelatex,
   xelatex; and adds a "Key index" chapter to the contents.
-  make pdf-full builds mjtex-implementation.pdf.
+  make pdf-full builds mahjongkit-implementation.pdf.
 
 -------------------------------------------------------------------------------
 Tests
 -------------------------------------------------------------------------------
 
   Unless noted, fixtures use XeLaTeX; targets depending on sty share the latex
-  prerequisite ("latex mjtex.ins").
+  prerequisite ("latex mahjongkit.ins").
 
   make test          tokenizer, page/page-map, API, errors, regression, options,
                      moves, river, panel, splitting, Rest/count, non-CJK tabletop;
@@ -166,7 +166,7 @@ Tests
   make tabletop-cjk  XeLaTeX, xeCJK, Noto CJK, listings, geometry.
   make check-visual  symmetry, golden-visual, panel-center; needs poppler,
                      ImageMagick, Pillow, NumPy, xeCJK, Noto CJK, geometry.
-  make check-install depends on make tds; unpacks mjtex.tds.zip in temporary
+  make check-install depends on make tds; unpacks mahjongkit.tds.zip in temporary
                      TEXMFHOME, runs mktexlsr, verifies the TDS layout and
                      smoke-compiles with XeLaTeX, pdfLaTeX, LuaLaTeX, and latex
                      in DVI mode (needs unzip, kpsewhich, and all four engines).
@@ -176,8 +176,8 @@ Tests
   version 1.0.0.  Push/PR CI runs make all, pdf-full, test, test-engines,
   tabletop-cjk, check-visual, tds, check-install, dist, check-ctan.
   Tag CI runs "make release TAG=...", then
-  "make check-ctan", and uploads workflow artifact mjtex-release (mjtex.pdf,
-  mjtex.zip, mjtex.tds.zip, mjtex-ctan.zip); it does not auto-create Forgejo
+  "make check-ctan", and uploads workflow artifact mahjongkit-release (mahjongkit.pdf,
+  mahjongkit.zip, mahjongkit.tds.zip, mahjongkit-ctan.zip); it does not auto-create Forgejo
   Release assets (a publisher may attach them as release assets).  Details:
   README.md and Makefile.  Optional l3build: l3build-ctan, check-ctan,
   l3build-unpack, l3build-doc, release-l3build.
@@ -195,18 +195,18 @@ Contributing and feedback
 Licence
 -------------------------------------------------------------------------------
 
-  Copyright (C) 2025-2026 muka-dunder.  Full LPPL 1.3c text: LICENSE.  This work
+  Copyright (C) 2025-2026 Muka Ngae.  Full LPPL 1.3c text: LICENSE.  This work
   may be distributed and/or modified under the LPPL, version 1.3 or (at your
   option) any later version (https://www.latex-project.org/lppl.txt).
-  Maintenance status "maintained"; Current Maintainer: muka-dunder.
+  Maintenance status "maintained"; Current Maintainer: Muka Ngae.
 
-  Japanese tile sheet mjtex-tiles-jp.pdf: adapted from GL-MahjongTile
+  Japanese tile sheet mahjongkit-tiles-jp.pdf: adapted from GL-MahjongTile
   (https://github.com/Gutenberg-Labo/DingbatFonts) by Gutenberg Labo, under its
   upstream terms (unlimited use, copy, distribution, modification, commercial or
   non-commercial; equivalent to the M+ font licence; upstream LICENSE.txt
-  reproduced in THIRD-PARTY.md).  Chinese tile sheet mjtex-tiles-cn.pdf: adapted from the
+  reproduced in THIRD-PARTY.md).  Chinese tile sheet mahjongkit-tiles-cn.pdf: adapted from the
   I.Mahjong family (https://github.com/SyaoranHinata/I.Mahjong) by 內木一郎
   (SyaoranHinata), based on GL-MahjongTile, under the M+ font licence.  Both tile
   sheets are not part of the LPPL-licensed work.  See THIRD-PARTY.md for
   attribution, links, and the M+ licence text.  Original symbol, take-veil,
-  recoloured-back, and imgs/*.png artwork is LPPL 1.3 or later.
+  recoloured-back, and mahjongkit-*.png artwork is LPPL 1.3 or later.

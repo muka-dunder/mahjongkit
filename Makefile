@@ -1,38 +1,35 @@
-# mjtex -- Mahjong Tile Typesetting in LaTeX
+# mahjongkit -- Mahjong Tile Typesetting in LaTeX
 # Targets: sty, pdf, pdf-full, all, tds, dist, release, check-version, test, check-visual, panel-center, clean
 #
-# Generated files (mjtex.sty, mjtex.cmds, mjtex.pdf) are NOT tracked in git.
+# Generated files (mahjongkit.sty, mahjongkit.cmds, mahjongkit.pdf) are NOT tracked in git.
 # They are rebuilt here and shipped only inside the release bundles.
 
 SHELL = /bin/sh
 
-STY     = mjtex.sty
-PDF     = mjtex.pdf
-PDFFULL = mjtex-implementation.pdf
-CMDS    = mjtex.cmds
-DTX     = mjtex.dtx
-INS     = mjtex.ins
-TDS     = mjtex.tds.zip
-DIST    = mjtex.zip
-DOCDIR  = doc/latex/mjtex
-TEXDIR  = tex/latex/mjtex
-SRCDIR  = source/latex/mjtex
+STY     = mahjongkit.sty
+PDF     = mahjongkit.pdf
+PDFFULL = mahjongkit-implementation.pdf
+CMDS    = mahjongkit.cmds
+DTX     = mahjongkit.dtx
+INS     = mahjongkit.ins
+TDS     = mahjongkit.tds.zip
+DIST    = mahjongkit.zip
+DOCDIR  = doc/latex/mahjongkit
+TEXDIR  = tex/latex/mahjongkit
+SRCDIR  = source/latex/mahjongkit
 
-TILE_JP = mjtex-tiles-jp.pdf
-TILE_CN = mjtex-tiles-cn.pdf
-BG      = symbols/mjtex-bg.pdf
-SYMBOLS = $(BG) symbols/star.pdf symbols/sticks.pdf symbols/wind-markers.pdf \
-          symbols/take.pdf symbols/take-face.pdf \
-          symbols/back-red.pdf symbols/back-green.pdf symbols/back-blue.pdf \
-          symbols/back-yellow.pdf symbols/back-purple.pdf \
-          symbols/back-orange.pdf symbols/back-black.pdf symbols/back-white.pdf
-IMGS = imgs/banner.png imgs/gallery-tiles.png imgs/gallery-notation.png \
-       imgs/gallery-tabletop.png imgs/gallery-record.png \
-       imgs/gallery-symbols.png
+TILE_JP = mahjongkit-tiles-jp.pdf
+TILE_CN = mahjongkit-tiles-cn.pdf
+BG      = mahjongkit-bg.pdf
+SYMBOLS = $(BG) mahjongkit-symbols.pdf mahjongkit-sticks.pdf mahjongkit-wind-markers.pdf \
+          mahjongkit-veil.pdf mahjongkit-veil-face.pdf mahjongkit-back.pdf
+IMGS = mahjongkit-banner.png mahjongkit-gallery-tiles.png mahjongkit-gallery-notation.png \
+       mahjongkit-gallery-tabletop.png mahjongkit-gallery-record.png \
+       mahjongkit-gallery-symbols.png
 
 # Package version and date, parsed from \ProvidesExplPackage in the .dtx
-VERSION = $(shell sed -n 's/.*ProvidesExplPackage{mjtex}{[^}]*}{\([^}]*\)}.*/\1/p' $(DTX))
-DATE    = $(shell sed -n 's/.*ProvidesExplPackage{mjtex}{\([^}]*\)}{[^}]*}.*/\1/p' $(DTX))
+VERSION = $(shell sed -n 's/.*ProvidesExplPackage{mahjongkit}{[^}]*}{\([^}]*\)}.*/\1/p' $(DTX))
+DATE    = $(shell sed -n 's/.*ProvidesExplPackage{mahjongkit}{\([^}]*\)}{[^}]*}.*/\1/p' $(DTX))
 
 # Tag passed to `make release` (CI sets it from the git tag)
 TAG ?=
@@ -53,26 +50,26 @@ pdf: $(PDF)
 
 # The manual embeds the tile, background and symbol PDFs in its examples, so
 # it must be rebuilt when any of them (or the doc style) changes -- otherwise
-# the shipped mjtex.pdf goes stale relative to the artwork.
-$(PDF): $(DTX) $(STY) mjtexdoc.sty $(TILE_JP) $(TILE_CN) $(SYMBOLS)
+# the shipped mahjongkit.pdf goes stale relative to the artwork.
+$(PDF): $(DTX) $(STY) mahjongkitdoc.sty $(TILE_JP) $(TILE_CN) $(SYMBOLS)
 	xelatex -interaction=nonstopmode -halt-on-error $(DTX)
 	xelatex -interaction=nonstopmode -halt-on-error $(DTX)
-	makeindex -o mjtex-keys.ind mjtex-keys.idx
+	makeindex -o mahjongkit-keys.ind mahjongkit-keys.idx
 	xelatex -interaction=nonstopmode -halt-on-error $(DTX)
 	xelatex -interaction=nonstopmode -halt-on-error $(DTX)
 
 # Annotated implementation for maintainers (not shipped as the manual).
 pdf-full: $(PDFFULL)
 
-$(PDFFULL): $(DTX) $(STY) mjtexdoc.sty $(TILE_JP) $(TILE_CN) $(SYMBOLS)
-	xelatex -interaction=nonstopmode -halt-on-error -jobname=mjtex-implementation \
+$(PDFFULL): $(DTX) $(STY) mahjongkitdoc.sty $(TILE_JP) $(TILE_CN) $(SYMBOLS)
+	xelatex -interaction=nonstopmode -halt-on-error -jobname=mahjongkit-implementation \
 	  "\def\mjImplementation{}\input{$(DTX)}"
-	xelatex -interaction=nonstopmode -halt-on-error -jobname=mjtex-implementation \
+	xelatex -interaction=nonstopmode -halt-on-error -jobname=mahjongkit-implementation \
 	  "\def\mjImplementation{}\input{$(DTX)}"
-	makeindex -o mjtex-implementation-keys.ind mjtex-implementation-keys.idx
-	xelatex -interaction=nonstopmode -halt-on-error -jobname=mjtex-implementation \
+	makeindex -o mahjongkit-implementation-keys.ind mahjongkit-implementation-keys.idx
+	xelatex -interaction=nonstopmode -halt-on-error -jobname=mahjongkit-implementation \
 	  "\def\mjImplementation{}\input{$(DTX)}"
-	xelatex -interaction=nonstopmode -halt-on-error -jobname=mjtex-implementation \
+	xelatex -interaction=nonstopmode -halt-on-error -jobname=mahjongkit-implementation \
 	  "\def\mjImplementation{}\input{$(DTX)}"
 
 test: sty
@@ -96,7 +93,7 @@ test: sty
 	@diff -u tests/cq-edge-expected.txt tests/cq-edge-actual.txt
 	@! grep -q 'Unknown character' tests/cq-edge.log
 	@! grep -q 'Illegal parameter' tests/cq-edge.log
-	@! grep -q 'Package mjtex Error' tests/cq-edge.log
+	@! grep -q 'Package mahjongkit Error' tests/cq-edge.log
 	@echo "CQ edge test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/count.tex
@@ -121,7 +118,7 @@ test: sty
 	@! grep -q 'render/unknown-tile' tests/aka.log
 	@! grep -q 'Bad literal' tests/aka.log
 	@! grep -q 'Unknown character' tests/aka.log
-	@! grep -q 'Package mjtex Error' tests/aka.log
+	@! grep -q 'Package mahjongkit Error' tests/aka.log
 	@test -e tests/aka.pdf
 	@! pdftotext tests/aka.pdf - | grep -qE '(^|[^a-z])(r[1-9][mpsz]|r[ESWNRG]|rWh|gr[1-9][mpsz])'
 	@echo "red tile coverage test: PASS"
@@ -130,35 +127,35 @@ test: sty
 	@python3 tests/pagemap.py
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/tsumo.tex
-	@! grep -q 'Package mjtex Error' tests/tsumo.log
+	@! grep -q 'Package mahjongkit Error' tests/tsumo.log
 	@test -e tests/tsumo.pdf
 	@echo "tsumo example test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/scale.tex
-	@! grep -q 'Package mjtex Error' tests/scale.log
+	@! grep -q 'Package mahjongkit Error' tests/scale.log
 	@test -e tests/scale.pdf
 	@echo "scale example test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/sanma.tex
-	@! grep -q 'Package mjtex Error' tests/sanma.log
-	@! grep -q 'Package mjtex Warning' tests/sanma.log
+	@! grep -q 'Package mahjongkit Error' tests/sanma.log
+	@! grep -q 'Package mahjongkit Warning' tests/sanma.log
 	@test -e tests/sanma.pdf
 	@echo "sanma example test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/sanma-empty.tex
-	@grep -qF 'a seat resolved to the empty North position' tests/sanma-empty.log
-	@! grep -q 'Package mjtex Error' tests/sanma-empty.log
+	@grep -qF 'a seat resolved to the empty North' tests/sanma-empty.log
+	@! grep -q 'Package mahjongkit Error' tests/sanma-empty.log
 	@test -e tests/sanma-empty.pdf
 	@! pdftotext tests/sanma-empty.pdf - | grep -qF 'GhostSeat'
 	@echo "sanma empty-seat test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/riichi.tex
-	@! grep -q 'Package mjtex Error' tests/riichi.log
+	@! grep -q 'Package mahjongkit Error' tests/riichi.log
 	@test -e tests/riichi.pdf
 	@echo "riichi example test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/guobiao.tex
-	@! grep -q 'Package mjtex Error' tests/guobiao.log
+	@! grep -q 'Package mahjongkit Error' tests/guobiao.log
 	@test -e tests/guobiao.pdf
 	@echo "MCR example test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -166,7 +163,7 @@ test: sty
 	@grep -q 'MJTOPVIEW-KEYS-OK' tests/topview-keys.log
 	@! grep -q 'is unknown and is being' tests/topview-keys.log
 	@! grep -q 'does not have a key' tests/topview-keys.log
-	@! grep -q 'Package mjtex Error' tests/topview-keys.log
+	@! grep -q 'Package mahjongkit Error' tests/topview-keys.log
 	@test -e tests/topview-keys.pdf
 	@echo "tabletop key test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -182,13 +179,13 @@ test: sty
 	@test "$$(grep -c 'PANEL-STACK-WITHIN-BAND' tests/panel-layout.log)" = "7"
 	@! grep -q 'PANEL-STACK-OVER-BAND' tests/panel-layout.log
 	@grep -qF 'PANEL-TEXT-SHRUNK' tests/panel-layout.log
-	@! grep -q 'Package mjtex Error' tests/panel-layout.log
+	@! grep -q 'Package mahjongkit Error' tests/panel-layout.log
 	@test -e tests/panel-layout.pdf
 	@echo "panel layout test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/outer-band.tex
 	@grep -qF 'OUTER-BAND-OK' tests/outer-band.log
-	@! grep -q 'Package mjtex Error' tests/outer-band.log
+	@! grep -q 'Package mahjongkit Error' tests/outer-band.log
 	@test -e tests/outer-band.pdf
 	@echo "outer band test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -197,14 +194,14 @@ test: sty
 	@grep -qF 'RIVER-TWO=2' tests/river-rows.log
 	@grep -qF 'RIVER-EIGHTEEN=3' tests/river-rows.log
 	@grep -qF 'RIVER-TWENTYFOUR=3' tests/river-rows.log
-	@! grep -q 'Package mjtex Error' tests/river-rows.log
+	@! grep -q 'Package mahjongkit Error' tests/river-rows.log
 	@test -e tests/river-rows.pdf
 	@echo "river row test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/river-catcode.tex
 	@grep -qF 'RIVERCAT-ROWS=2' tests/river-catcode.log
 	@! grep -q "Unknown character '|'" tests/river-catcode.log
-	@! grep -q 'Package mjtex Error' tests/river-catcode.log
+	@! grep -q 'Package mahjongkit Error' tests/river-catcode.log
 	@test -e tests/river-catcode.pdf
 	@echo "river catcode test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -227,8 +224,8 @@ test: sty
 	@grep -qF "Unknown localisation key 'bogus' for record names" tests/api.log
 	@grep -qF "Unknown localisation key 'bogus' for record marks" tests/api.log
 	@grep -qF "Unknown localisation key 'bogus' for table names" tests/api.log
-	@grep -qF "Unknown localisation key 'barekey' for table names" tests/api.log
-	@! grep -q 'Package mjtex Error' tests/api.log
+	@grep -qF "Unknown localisation key 'barekey'" tests/api.log
+	@! grep -q 'Package mahjongkit Error' tests/api.log
 	@test -e tests/api.pdf
 	@echo "public API test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -237,7 +234,7 @@ test: sty
 	@grep -qF 'MOVES-22-AUTO-OK' tests/moves-22.log
 	@grep -qF 'moves: maxcols 15 is too small; using 22 columns' tests/moves-22.log
 	@! grep -q 'Extra alignment tab' tests/moves-22.log
-	@! grep -q 'Package mjtex Error' tests/moves-22.log
+	@! grep -q 'Package mahjongkit Error' tests/moves-22.log
 	@test -e tests/moves-22.pdf
 	@echo "22-entry moves test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -245,7 +242,7 @@ test: sty
 	@grep -qF 'MOVES-FOUR-OK' tests/moves-four.log
 	@! grep -q 'moves: maxcols' tests/moves-four.log
 	@! grep -q 'Extra alignment tab' tests/moves-four.log
-	@! grep -q 'Package mjtex Error' tests/moves-four.log
+	@! grep -q 'Package mahjongkit Error' tests/moves-four.log
 	@test -e tests/moves-four.pdf
 	@echo "four-player moves test: PASS"
 	@bash tests/errors.sh
@@ -255,7 +252,7 @@ test: sty
 	@! grep -q 'REG-.*=FAIL' tests/regression.log
 	@! grep -q 'not found in the tile page map' tests/regression.log
 	@! grep -Eq 'invalid-stick|invalid-wind|record/unknown-mark' tests/regression.log
-	@! grep -q 'Package mjtex Error' tests/regression.log
+	@! grep -q 'Package mahjongkit Error' tests/regression.log
 	@test -e tests/regression.pdf
 	@echo "regression test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -266,22 +263,22 @@ test: sty
 	@grep -qF 'OPT-GAP=OK' tests/options.log
 	@grep -qF 'OPT-SET=OK' tests/options.log
 	@grep -qF 'OPT-OK' tests/options.log
-	@grep -q 'mjtex-tiles-cn.pdf' tests/options.log
-	@grep -q 'mjtex-bg.pdf' tests/options.log
-	@grep -q 'back-red.pdf' tests/options.log
-	@! grep -q 'Package mjtex Error' tests/options.log
+	@grep -q 'mahjongkit-tiles-cn.pdf' tests/options.log
+	@grep -q 'mahjongkit-bg.pdf' tests/options.log
+	@grep -q 'mahjongkit-back.pdf, page 1' tests/options.log
+	@! grep -q 'Package mahjongkit Error' tests/options.log
 	@test -e tests/options.pdf
 	@echo "package options test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/tabletop-river-catcode.tex
 	@grep -qF 'TABLETOP-RIVER-ROWS=2' tests/tabletop-river-catcode.log
 	@! grep -q "Unknown character '|'" tests/tabletop-river-catcode.log
-	@! grep -q 'Package mjtex Error' tests/tabletop-river-catcode.log
+	@! grep -q 'Package mahjongkit Error' tests/tabletop-river-catcode.log
 	@test -e tests/tabletop-river-catcode.pdf
 	@echo "tabletop river catcode test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/record-marks.tex
-	@! grep -q 'Package mjtex Error' tests/record-marks.log
+	@! grep -q 'Package mahjongkit Error' tests/record-marks.log
 	@pdftotext tests/record-marks.pdf - | grep -q 'ZZZ'
 	@pdftotext tests/record-marks.pdf - | grep -q 'QQQ'
 	@test -e tests/record-marks.pdf
@@ -291,12 +288,12 @@ test: sty
 	@grep -qF 'SPLITTING-OK' tests/splitting.log
 	@! grep -q 'Annotation was never closed' tests/splitting.log
 	@! grep -q "Unknown character" tests/splitting.log
-	@! grep -q 'Package mjtex Error' tests/splitting.log
+	@! grep -q 'Package mahjongkit Error' tests/splitting.log
 	@test -e tests/splitting.pdf
 	@echo "annotation separator splitting test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/rest.tex
-	@! grep -q 'Package mjtex Error' tests/rest.log
+	@! grep -q 'Package mahjongkit Error' tests/rest.log
 	@test "$$(pdftotext tests/rest.pdf - | grep -o 'Rest' | wc -l)" = "2"
 	@test "$$(pdftotext tests/rest.pdf - | grep -o '128' | wc -l)" = "2"
 	@test -e tests/rest.pdf
@@ -319,11 +316,11 @@ tabletop-cjk: sty
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/topview.tex
 	@! grep -q 'render/unknown-tile' tests/topview.log
-	@! grep -q 'Package mjtex Error' tests/topview.log
+	@! grep -q 'Package mahjongkit Error' tests/topview.log
 	@test -e tests/topview.pdf
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/showcase.tex
-	@! grep -q 'Package mjtex Error' tests/showcase.log
+	@! grep -q 'Package mahjongkit Error' tests/showcase.log
 	@test -e tests/showcase.pdf
 	@echo "CJK tabletop examples: PASS"
 
@@ -351,37 +348,33 @@ tds: $(TDS)
 
 $(TDS): $(STY) $(PDF) $(DTX) $(INS) README README.md THIRD-PARTY.md LICENSE $(TILE_JP) $(TILE_CN) $(SYMBOLS) $(IMGS)
 	rm -f $(TDS)
-	rm -rf mjtex.tds
-	mkdir -p mjtex.tds/$(TEXDIR)/symbols mjtex.tds/$(DOCDIR)/imgs mjtex.tds/$(SRCDIR)
-	cp $(STY) mjtex.tds/$(TEXDIR)/
-	cp $(TILE_JP) $(TILE_CN) mjtex.tds/$(TEXDIR)/
-	cp $(SYMBOLS) mjtex.tds/$(TEXDIR)/symbols/
-	cp $(PDF) README README.md THIRD-PARTY.md LICENSE mjtex.tds/$(DOCDIR)/
-	cp $(IMGS) mjtex.tds/$(DOCDIR)/imgs/
-	cp $(DTX) $(INS) mjtexdoc.sty mjtex.tds/$(SRCDIR)/
-	cd mjtex.tds && zip -q -r ../$(TDS) .
-	rm -rf mjtex.tds
+	rm -rf mahjongkit.tds
+	mkdir -p mahjongkit.tds/$(TEXDIR) mahjongkit.tds/$(DOCDIR) mahjongkit.tds/$(SRCDIR)
+	cp $(STY) $(TILE_JP) $(TILE_CN) $(SYMBOLS) mahjongkit.tds/$(TEXDIR)/
+	cp $(PDF) README README.md THIRD-PARTY.md LICENSE $(IMGS) mahjongkit.tds/$(DOCDIR)/
+	cp $(DTX) $(INS) mahjongkitdoc.sty mahjongkit.tds/$(SRCDIR)/
+	cd mahjongkit.tds && zip -q -r ../$(TDS) .
+	rm -rf mahjongkit.tds
 
 dist: $(DIST)
 
 $(DIST): $(DTX) $(INS) $(PDF) $(TILE_JP) $(TILE_CN) $(SYMBOLS) README README.md THIRD-PARTY.md LICENSE $(IMGS) $(TDS) Makefile build.lua
 	rm -f $(DIST)
-	rm -rf mjtex
-	mkdir -p mjtex/symbols mjtex/imgs mjtex/tests/golden
-	cp $(DTX) $(INS) $(PDF) $(TILE_JP) $(TILE_CN) README README.md THIRD-PARTY.md LICENSE mjtexdoc.sty mjtex/
-	cp Makefile build.lua mjtex/
-	cp $(SYMBOLS) mjtex/symbols/
-	cp $(IMGS) mjtex/imgs/
-	cp tests/*.tex tests/*.sh tests/*.py tests/golden-expected.txt tests/cq-edge-expected.txt mjtex/tests/
-	cp tests/golden/visual.png mjtex/tests/golden/
-	cp $(TDS) mjtex/
-	zip -q -r $(DIST) mjtex
-	rm -rf mjtex
+	rm -rf mahjongkit
+	mkdir -p mahjongkit/tests/golden
+	cp $(DTX) $(INS) $(PDF) $(TILE_JP) $(TILE_CN) README README.md THIRD-PARTY.md LICENSE mahjongkitdoc.sty mahjongkit/
+	cp Makefile build.lua mahjongkit/
+	cp $(SYMBOLS) $(IMGS) mahjongkit/
+	cp tests/*.tex tests/*.sh tests/*.py tests/golden-expected.txt tests/cq-edge-expected.txt mahjongkit/tests/
+	cp tests/golden/visual.png mahjongkit/tests/golden/
+	cp $(TDS) mahjongkit/
+	zip -q -r $(DIST) mahjongkit
+	rm -rf mahjongkit
 
 check-version:
 	@test -n "$(VERSION)" || { echo "ERROR: could not parse package version from $(DTX)"; exit 1; }
 	@test -n "$(DATE)" || { echo "ERROR: could not parse package date from $(DTX)"; exit 1; }
-	@grep -qF "{$(DATE)}{$(VERSION)}" mjtexdoc.sty || { echo "ERROR: mjtexdoc.sty version/date out of sync"; exit 1; }
+	@grep -qF "{$(DATE)}{$(VERSION)}" mahjongkitdoc.sty || { echo "ERROR: mahjongkitdoc.sty version/date out of sync"; exit 1; }
 	@grep -qF "$(VERSION)" README || { echo "ERROR: README version out of sync"; exit 1; }
 	@grep -qF "$(VERSION)" README.md || { echo "ERROR: README.md version out of sync"; exit 1; }
 	@grep -qF "$(DATE)" README || { echo "ERROR: README date out of sync"; exit 1; }
@@ -407,7 +400,7 @@ release: check-version
 	$(MAKE) check-install
 	$(MAKE) dist
 	@echo
-	@echo "=== mjtex $(VERSION) release bundle ==="
+	@echo "=== mahjongkit $(VERSION) release bundle ==="
 	@ls -lh $(STY) $(PDF) $(TDS) $(DIST)
 
 # Hybrid l3build path: l3build does DocStrip/doc/CTAN packaging; the
@@ -435,10 +428,10 @@ release-l3build: check-version
 	$(MAKE) check-install
 	$(L3BUILD) ctan
 	@echo
-	@echo "=== mjtex $(VERSION) l3build bundles ==="
-	@ls -lh build/distrib/ctan/mjtex-ctan.zip build/distrib/tds/mjtex.tds.zip mjtex-ctan.zip
+	@echo "=== mahjongkit $(VERSION) l3build bundles ==="
+	@ls -lh build/distrib/ctan/mahjongkit-ctan.zip build/distrib/tds/mahjongkit.tds.zip mahjongkit-ctan.zip
 
 clean:
-	rm -f $(STY) $(PDF) $(PDFFULL) $(CMDS) *.cmds *.aux *.glo *.gls *.hd *.idx *.ilg *.ind *.out *.toc *.log *.lpz mjtex.dvi mjtex.tds.zip mjtex.zip mjtex-ctan.zip
+	rm -f $(STY) $(PDF) $(PDFFULL) $(CMDS) *.cmds *.aux *.glo *.gls *.hd *.idx *.ilg *.ind *.out *.toc *.log *.lpz mahjongkit.dvi mahjongkit.tds.zip mahjongkit.zip mahjongkit-ctan.zip
 	rm -f tests/*.aux tests/*.log tests/*.pdf tests/*.dvi tests/*.xdv tests/golden-actual.txt tests/cq-edge-actual.txt
-	rm -rf mjtex.tds mjtex tools/aka/__pycache__ symmetry-report symmetry-standalone build
+	rm -rf mahjongkit.tds mahjongkit tools/aka/__pycache__ symmetry-report symmetry-standalone build

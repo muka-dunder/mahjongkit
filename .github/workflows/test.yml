@@ -1,0 +1,52 @@
+# Run the test suite on every push and pull request.
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: texlive/texlive:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install test dependencies
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            zip unzip make python3 poppler-utils imagemagick \
+            python3-pil python3-numpy fonts-noto-cjk
+
+      - name: Build package and manual
+        run: |
+          set -euo pipefail
+          make all
+          make pdf-full
+
+      - name: Run unit, API, and engine tests
+        run: |
+          set -euo pipefail
+          make test
+          make test-engines
+          make tabletop-cjk
+
+      - name: Run visual gates, packaging, and install smoke tests
+        run: |
+          set -euo pipefail
+          make check-visual
+          make tds
+          make check-install
+          make dist
+          make check-ctan
