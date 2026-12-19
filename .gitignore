@@ -305,10 +305,12 @@ TSWLatexianTemp*
 # contain the built copies.
 /mahjongkit.sty
 /mahjongkit.pdf
+/mahjongkit-zh.pdf
 /mahjongkit-implementation.pdf
 /mahjongkit-implementation.cmds
 /mahjongkit-implementation-keys.*
 /mahjongkit-keys.*
+/mahjongkit-zh-keys.*
 *.cmds
 *.lpz
 *.xwm

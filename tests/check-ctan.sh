@@ -22,6 +22,7 @@ nested="$(unzip -Z1 "$ZIP" | grep -E '^mahjongkit/.+/' || true)"
 # Required package, source, documentation, and runtime files at the archive root.
 for f in \
   mahjongkit.dtx mahjongkit.ins mahjongkitdoc.sty mahjongkit.pdf \
+  mahjongkit-zh.tex mahjongkit-zh.pdf \
   mahjongkit.sty \
   README.md THIRD-PARTY.md LICENSE \
   mahjongkit-tiles-jp.pdf mahjongkit-tiles-cn.pdf \

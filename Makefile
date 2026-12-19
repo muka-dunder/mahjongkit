@@ -1,5 +1,5 @@
 # mahjongkit -- Mahjong Tile Typesetting in LaTeX
-# Targets: sty, pdf, pdf-full, all, tds, dist, release, check-version, test, check-visual, panel-center, clean
+# Targets: sty, pdf, pdf-zh, pdf-full, all, tds, dist, release, check-version, test, check-visual, panel-center, clean
 #
 # Generated files (mahjongkit.sty, mahjongkit.cmds, mahjongkit.pdf) are NOT tracked in git.
 # They are rebuilt here and shipped only inside the release bundles.
@@ -8,6 +8,8 @@ SHELL = /bin/sh
 
 STY     = mahjongkit.sty
 PDF     = mahjongkit.pdf
+ZH_DOC  = mahjongkit-zh.tex
+ZH_PDF  = mahjongkit-zh.pdf
 PDFFULL = mahjongkit-implementation.pdf
 CMDS    = mahjongkit.cmds
 DTX     = mahjongkit.dtx
@@ -37,9 +39,9 @@ TAG ?=
 # l3build is optional; the Makefile remains the test/visual harness.
 L3BUILD ?= l3build
 
-.PHONY: all sty pdf pdf-full tds dist release release-l3build check-version test test-engines check-install check-ctan check-visual panel-center tabletop-cjk symmetry symmetry-standalone golden-visual l3build-unpack l3build-doc l3build-ctan clean
+.PHONY: all sty pdf pdf-zh pdf-full tds dist release release-l3build check-version test test-engines check-install check-ctan check-visual panel-center tabletop-cjk symmetry symmetry-standalone golden-visual l3build-unpack l3build-doc l3build-ctan clean
 
-all: sty pdf
+all: sty pdf pdf-zh
 
 sty: $(STY)
 
@@ -47,6 +49,17 @@ $(STY): $(DTX) $(INS)
 	latex -interaction=nonstopmode -halt-on-error $(INS)
 
 pdf: $(PDF)
+
+# Simplified Chinese translation of the English manual.  The English manual
+# above remains the primary/authoritative documentation.
+pdf-zh: $(ZH_PDF)
+
+$(ZH_PDF): $(ZH_DOC) $(STY) mahjongkitdoc.sty $(TILE_JP) $(TILE_CN) $(SYMBOLS)
+	xelatex -interaction=nonstopmode -halt-on-error $(ZH_DOC)
+	xelatex -interaction=nonstopmode -halt-on-error $(ZH_DOC)
+	makeindex -o mahjongkit-zh-keys.ind mahjongkit-zh-keys.idx
+	xelatex -interaction=nonstopmode -halt-on-error $(ZH_DOC)
+	xelatex -interaction=nonstopmode -halt-on-error $(ZH_DOC)
 
 # The manual embeds the tile, background and symbol PDFs in its examples, so
 # it must be rebuilt when any of them (or the doc style) changes -- otherwise
@@ -312,7 +325,7 @@ panel-center: sty
 	python3 tests/check-panel-center.py
 
 # CJK examples (require xeCJK + Noto CJK fonts).
-tabletop-cjk: sty
+tabletop-cjk: sty pdf-zh
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/topview.tex
 	@! grep -q 'render/unknown-tile' tests/topview.log
@@ -322,7 +335,13 @@ tabletop-cjk: sty
 	  -output-directory=tests tests/showcase.tex
 	@! grep -q 'Package mahjongkit Error' tests/showcase.log
 	@test -e tests/showcase.pdf
+	@! grep -q 'Missing character' mahjongkit-zh.log
+	@pdftotext mahjongkit-zh.pdf - | grep -qF '简体中文手册'
+	@pdftotext mahjongkit-zh.pdf - | tr -d '\n ' | grep -qF '英文版为权威版本'
+	@pdftotext mahjongkit-zh.pdf - | grep -qF '键索引'
+	@test -e mahjongkit-zh.pdf
 	@echo "CJK tabletop examples: PASS"
+	@echo "Simplified Chinese manual: PASS"
 
 # Rotational-symmetry regression (needs XeLaTeX, ImageMagick, poppler,
 # Python+Pillow+NumPy, plus xeCJK and Noto CJK fonts for the cjk fixture).
@@ -346,23 +365,23 @@ check-visual: sty
 
 tds: $(TDS)
 
-$(TDS): $(STY) $(PDF) $(DTX) $(INS) README.md THIRD-PARTY.md LICENSE $(TILE_JP) $(TILE_CN) $(SYMBOLS) $(IMGS)
+$(TDS): $(STY) $(PDF) $(ZH_PDF) $(ZH_DOC) $(DTX) $(INS) README.md THIRD-PARTY.md LICENSE $(TILE_JP) $(TILE_CN) $(SYMBOLS) $(IMGS)
 	rm -f $(TDS)
 	rm -rf mahjongkit.tds
 	mkdir -p mahjongkit.tds/$(TEXDIR) mahjongkit.tds/$(DOCDIR) mahjongkit.tds/$(SRCDIR)
 	cp $(STY) $(TILE_JP) $(TILE_CN) $(SYMBOLS) mahjongkit.tds/$(TEXDIR)/
-	cp $(PDF) README.md THIRD-PARTY.md LICENSE $(IMGS) mahjongkit.tds/$(DOCDIR)/
+	cp $(PDF) $(ZH_PDF) $(ZH_DOC) README.md THIRD-PARTY.md LICENSE $(IMGS) mahjongkit.tds/$(DOCDIR)/
 	cp $(DTX) $(INS) mahjongkitdoc.sty mahjongkit.tds/$(SRCDIR)/
 	cd mahjongkit.tds && zip -q -r ../$(TDS) .
 	rm -rf mahjongkit.tds
 
 dist: $(DIST)
 
-$(DIST): $(DTX) $(INS) $(PDF) $(TILE_JP) $(TILE_CN) $(SYMBOLS) README.md THIRD-PARTY.md LICENSE $(IMGS) $(TDS) Makefile build.lua
+$(DIST): $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(TILE_JP) $(TILE_CN) $(SYMBOLS) README.md THIRD-PARTY.md LICENSE $(IMGS) $(TDS) Makefile build.lua
 	rm -f $(DIST)
 	rm -rf mahjongkit
 	mkdir -p mahjongkit/tests/golden
-	cp $(DTX) $(INS) $(PDF) $(TILE_JP) $(TILE_CN) README.md THIRD-PARTY.md LICENSE mahjongkitdoc.sty mahjongkit/
+	cp $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(TILE_JP) $(TILE_CN) README.md THIRD-PARTY.md LICENSE mahjongkitdoc.sty mahjongkit/
 	cp Makefile build.lua mahjongkit/
 	cp $(SYMBOLS) $(IMGS) mahjongkit/
 	cp tests/*.tex tests/*.sh tests/*.py tests/golden-expected.txt tests/cq-edge-expected.txt mahjongkit/tests/
@@ -399,7 +418,7 @@ release: check-version
 	$(MAKE) dist
 	@echo
 	@echo "=== mahjongkit $(VERSION) release bundle ==="
-	@ls -lh $(STY) $(PDF) $(TDS) $(DIST)
+	@ls -lh $(STY) $(PDF) $(ZH_PDF) $(TDS) $(DIST)
 
 # Hybrid l3build path: l3build does DocStrip/doc/CTAN packaging; the
 # Makefile remains the source of truth for the custom test/visual gates.
@@ -409,7 +428,7 @@ l3build-unpack:
 l3build-doc:
 	$(L3BUILD) doc
 
-l3build-ctan:
+l3build-ctan: $(ZH_PDF)
 	$(L3BUILD) ctan
 
 # Validate the CTAN upload archive (layout, forbidden files, install compile).
@@ -430,6 +449,6 @@ release-l3build: check-version
 	@ls -lh build/distrib/ctan/mahjongkit-ctan.zip build/distrib/tds/mahjongkit.tds.zip mahjongkit-ctan.zip
 
 clean:
-	rm -f $(STY) $(PDF) $(PDFFULL) $(CMDS) *.cmds *.aux *.glo *.gls *.hd *.idx *.ilg *.ind *.out *.toc *.log *.lpz mahjongkit.dvi mahjongkit.tds.zip mahjongkit.zip mahjongkit-ctan.zip
+	rm -f $(STY) $(PDF) $(ZH_PDF) $(PDFFULL) $(CMDS) *.cmds *.aux *.glo *.gls *.hd *.idx *.ilg *.ind *.out *.toc *.log *.lpz mahjongkit.dvi mahjongkit.tds.zip mahjongkit.zip mahjongkit-ctan.zip
 	rm -f tests/*.aux tests/*.log tests/*.pdf tests/*.dvi tests/*.xdv tests/golden-actual.txt tests/cq-edge-actual.txt
 	rm -rf mahjongkit.tds mahjongkit tools/aka/__pycache__ symmetry-report symmetry-standalone build

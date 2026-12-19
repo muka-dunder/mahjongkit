@@ -95,6 +95,8 @@ docfiles = {
   "README.md",
   "THIRD-PARTY.md",
   "LICENSE",
+  "mahjongkit-zh.tex",
+  "mahjongkit-zh.pdf",
   "mahjongkit-banner.png",
   "mahjongkit-gallery-tiles.png",
   "mahjongkit-gallery-notation.png",
@@ -128,6 +130,7 @@ excludefiles = {
 cleanfiles = {
   "mahjongkit.sty",
   "mahjongkit.pdf",
+  "mahjongkit-zh.pdf",
   "mahjongkit-implementation.pdf",
   "mahjongkit.cmds",
   "mahjongkit-ctan.zip",
