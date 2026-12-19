@@ -23,7 +23,7 @@ nested="$(unzip -Z1 "$ZIP" | grep -E '^mahjongkit/.+/' || true)"
 for f in \
   mahjongkit.dtx mahjongkit.ins mahjongkitdoc.sty mahjongkit.pdf \
   mahjongkit.sty \
-  README README.md THIRD-PARTY.md LICENSE \
+  README.md THIRD-PARTY.md LICENSE \
   mahjongkit-tiles-jp.pdf mahjongkit-tiles-cn.pdf \
   mahjongkit-bg.pdf mahjongkit-symbols.pdf mahjongkit-sticks.pdf \
   mahjongkit-wind-markers.pdf \
@@ -37,6 +37,8 @@ for f in \
 do
   test -f "$BASE/$f" || fail "CTAN archive missing mahjongkit/$f"
 done
+
+test ! -e "$BASE/README" || fail "CTAN archive contains redundant plain README"
 
 # Reject tests, tools, VCS/workflow metadata, build workspace, generated
 # auxiliaries, and nested archives.

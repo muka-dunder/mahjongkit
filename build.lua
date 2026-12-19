@@ -92,7 +92,6 @@ end
 -- links are flat, so the same image files sit beside README.md there and in
 -- the CTAN root.
 docfiles = {
-  "README",
   "README.md",
   "THIRD-PARTY.md",
   "LICENSE",
@@ -106,7 +105,6 @@ docfiles = {
 
 -- Files copied to the CTAN root.  The archive is a flat package tree.
 textfiles = {
-  "README",
   "README.md",
   "THIRD-PARTY.md",
   "LICENSE",

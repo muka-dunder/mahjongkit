@@ -346,23 +346,23 @@ check-visual: sty
 
 tds: $(TDS)
 
-$(TDS): $(STY) $(PDF) $(DTX) $(INS) README README.md THIRD-PARTY.md LICENSE $(TILE_JP) $(TILE_CN) $(SYMBOLS) $(IMGS)
+$(TDS): $(STY) $(PDF) $(DTX) $(INS) README.md THIRD-PARTY.md LICENSE $(TILE_JP) $(TILE_CN) $(SYMBOLS) $(IMGS)
 	rm -f $(TDS)
 	rm -rf mahjongkit.tds
 	mkdir -p mahjongkit.tds/$(TEXDIR) mahjongkit.tds/$(DOCDIR) mahjongkit.tds/$(SRCDIR)
 	cp $(STY) $(TILE_JP) $(TILE_CN) $(SYMBOLS) mahjongkit.tds/$(TEXDIR)/
-	cp $(PDF) README README.md THIRD-PARTY.md LICENSE $(IMGS) mahjongkit.tds/$(DOCDIR)/
+	cp $(PDF) README.md THIRD-PARTY.md LICENSE $(IMGS) mahjongkit.tds/$(DOCDIR)/
 	cp $(DTX) $(INS) mahjongkitdoc.sty mahjongkit.tds/$(SRCDIR)/
 	cd mahjongkit.tds && zip -q -r ../$(TDS) .
 	rm -rf mahjongkit.tds
 
 dist: $(DIST)
 
-$(DIST): $(DTX) $(INS) $(PDF) $(TILE_JP) $(TILE_CN) $(SYMBOLS) README README.md THIRD-PARTY.md LICENSE $(IMGS) $(TDS) Makefile build.lua
+$(DIST): $(DTX) $(INS) $(PDF) $(TILE_JP) $(TILE_CN) $(SYMBOLS) README.md THIRD-PARTY.md LICENSE $(IMGS) $(TDS) Makefile build.lua
 	rm -f $(DIST)
 	rm -rf mahjongkit
 	mkdir -p mahjongkit/tests/golden
-	cp $(DTX) $(INS) $(PDF) $(TILE_JP) $(TILE_CN) README README.md THIRD-PARTY.md LICENSE mahjongkitdoc.sty mahjongkit/
+	cp $(DTX) $(INS) $(PDF) $(TILE_JP) $(TILE_CN) README.md THIRD-PARTY.md LICENSE mahjongkitdoc.sty mahjongkit/
 	cp Makefile build.lua mahjongkit/
 	cp $(SYMBOLS) $(IMGS) mahjongkit/
 	cp tests/*.tex tests/*.sh tests/*.py tests/golden-expected.txt tests/cq-edge-expected.txt mahjongkit/tests/
@@ -375,9 +375,7 @@ check-version:
 	@test -n "$(VERSION)" || { echo "ERROR: could not parse package version from $(DTX)"; exit 1; }
 	@test -n "$(DATE)" || { echo "ERROR: could not parse package date from $(DTX)"; exit 1; }
 	@grep -qF "{$(DATE)}{$(VERSION)}" mahjongkitdoc.sty || { echo "ERROR: mahjongkitdoc.sty version/date out of sync"; exit 1; }
-	@grep -qF "$(VERSION)" README || { echo "ERROR: README version out of sync"; exit 1; }
 	@grep -qF "$(VERSION)" README.md || { echo "ERROR: README.md version out of sync"; exit 1; }
-	@grep -qF "$(DATE)" README || { echo "ERROR: README date out of sync"; exit 1; }
 	@grep -qF "$(DATE)" README.md || { echo "ERROR: README.md date out of sync"; exit 1; }
 	@grep -qF "\\item[$(VERSION)]" $(DTX) || { echo "ERROR: Changes entry missing for $(VERSION)"; exit 1; }
 	@if [ -n "$(TAG)" ]; then \

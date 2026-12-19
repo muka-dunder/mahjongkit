@@ -32,7 +32,6 @@ for f in \
   tex/latex/mahjongkit/mahjongkit-veil-face.pdf \
   tex/latex/mahjongkit/mahjongkit-back.pdf \
   doc/latex/mahjongkit/mahjongkit.pdf \
-  doc/latex/mahjongkit/README \
   doc/latex/mahjongkit/README.md \
   doc/latex/mahjongkit/THIRD-PARTY.md \
   doc/latex/mahjongkit/LICENSE \
@@ -43,6 +42,8 @@ for f in \
 do
   test -f "$TMP/texmf/$f" || { echo "FAIL: TDS archive missing $f"; exit 1; }
 done
+
+test ! -e "$TMP/texmf/doc/latex/mahjongkit/README" || { echo "FAIL: TDS archive contains redundant plain README"; exit 1; }
 
 # Runtime tree must be flat: all package PDFs live directly in tex/latex/mahjongkit.
 nested_assets="$(find "$TMP/texmf/tex/latex/mahjongkit" -mindepth 1 -type d -print || true)"
