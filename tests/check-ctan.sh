@@ -23,7 +23,6 @@ nested="$(unzip -Z1 "$ZIP" | grep -E '^mahjongkit/.+/' || true)"
 for f in \
   mahjongkit.dtx mahjongkit.ins mahjongkitdoc.sty mahjongkit.pdf \
   mahjongkit-zh.tex mahjongkit-zh.pdf \
-  mahjongkit.sty \
   README.md THIRD-PARTY.md LICENSE \
   mahjongkit-tiles-jp.pdf mahjongkit-tiles-cn.pdf \
   mahjongkit-bg.pdf mahjongkit-symbols.pdf mahjongkit-sticks.pdf \
@@ -40,6 +39,7 @@ do
 done
 
 test ! -e "$BASE/README" || fail "CTAN archive contains redundant plain README"
+test ! -e "$BASE/mahjongkit.sty" || fail "CTAN archive contains generated mahjongkit.sty"
 
 # Reject tests, tools, VCS/workflow metadata, build workspace, generated
 # auxiliaries, and nested archives.
@@ -52,6 +52,15 @@ if printf '%s\n' "$entries" | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
 fi
 dups="$(printf '%s\n' "$entries" | grep -v '/$' | sed 's|^mahjongkit/||' | sort | uniq -d || true)"
 [ -z "$dups" ] || fail "CTAN archive contains duplicate entries: $(printf '%s' "$dups" | tr '\n' ' ')"
+
+# Generate the package style from the shipped sources, as CTAN does not
+# accept generated files in the upload archive.
+if ! ( cd "$BASE" && timeout 60 latex -interaction=nonstopmode -halt-on-error \
+      mahjongkit.ins >"$TMP/unpack.out" 2>&1 ); then
+  cat "$TMP/unpack.out" >&2
+  fail "could not generate mahjongkit.sty from mahjongkit.ins"
+fi
+test -f "$BASE/mahjongkit.sty" || fail "mahjongkit.ins did not generate mahjongkit.sty"
 
 # No conflicting legacy alias or old package/image names.
 if grep -q '\\mahjongriver' "$BASE/mahjongkit.sty"; then

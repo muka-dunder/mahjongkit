@@ -163,12 +163,7 @@ target_list["test-legacy"] = {
   end,
 }
 
--- l3build's CTAN source copy omits generated installfiles.  The runtime PDFs
--- are already copied flat from sourcefiles; add only the generated .sty.
-local __base_copyctan = copyctan
-function copyctan()
-  local errorlevel = __base_copyctan()
-  if errorlevel ~= nil and errorlevel ~= 0 then return errorlevel end
-  local pkgdir = ctandir .. "/" .. ctanpkg
-  return cp("mahjongkit.sty", unpackdir, pkgdir)
-end
+-- CTAN does not accept generated files (CTAN upload addendum, "Low
+-- redundancy"): mahjongkit.sty is generated from mahjongkit.dtx by
+-- mahjongkit.ins, so it belongs in installfiles for the TDS bundle only and
+-- must not be copied into the CTAN archive.
