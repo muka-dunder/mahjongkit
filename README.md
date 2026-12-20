@@ -2,6 +2,7 @@
 
 [![Licence: LPPL 1.3 or later](https://img.shields.io/badge/licence-LPPL%201.3%20or%20later-blue.svg)](https://www.latex-project.org/lppl/lppl-1-3/)
 [![LaTeX3](https://img.shields.io/badge/LaTeX3-expl3-008080.svg)](https://www.latex-project.org/latex3/)
+[![CTAN: mahjongkit](https://img.shields.io/badge/CTAN-mahjongkit-blue.svg)](https://ctan.org/pkg/mahjongkit)
 ![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-blue.svg)
 
 **Version 1.0.0 — first public release, 2026-12-18.**
