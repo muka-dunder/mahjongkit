@@ -5,21 +5,32 @@
 \documentclass{article}
 \usepackage[
   inline-height=4ex, display-height=6ex,
-  inter-tile-skip=1pt, stack-gap=2pt,
-  tile-bg, tile-set=cn, back-color=red
+  inter-tile-skip=1pt, stack-gap=2pt, inline-raise=2pt,
+  inline-align=auto, inline-drop=0.1em,
+  tile-bg, tile-set=cn, stick-style=ends, back-color=red
 ]{mahjongkit}
 \pagestyle{empty}
 \begin{document}
 \edef\optinline{\mjget{inline-height}}
+\edef\optraise{\mjget{inline-raise}}
 \edef\optdisplay{\mjget{display-height}}
 \edef\optskip{\mjget{inter-tile-skip}}
 \edef\optgap{\mjget{stack-gap}}
 \edef\optset{\mjget{tile-set}}
+\edef\optalign{\mjget{inline-align}}
+\edef\optdrop{\mjget{inline-drop}}
+\edef\optstick{\mjget{stick-style}}
 \def\optcn{cn}
+\def\optends{ends}
+\def\optauto{auto}
 \ifdim\optinline=4ex \typeout{OPT-INLINE=OK}\else\typeout{OPT-INLINE=FAIL}\fi
 \ifdim\optdisplay=6ex \typeout{OPT-DISPLAY=OK}\else\typeout{OPT-DISPLAY=FAIL}\fi
 \ifdim\optskip=1pt \typeout{OPT-SKIP=OK}\else\typeout{OPT-SKIP=FAIL}\fi
 \ifdim\optgap=2pt \typeout{OPT-GAP=OK}\else\typeout{OPT-GAP=FAIL}\fi
+\ifdim\optraise=2pt \typeout{OPT-RAISE=OK}\else\typeout{OPT-RAISE=FAIL}\fi
 \ifx\optset\optcn \typeout{OPT-SET=OK}\else\typeout{OPT-SET=FAIL}\fi
-\mjtiles{1m}\mjtiles{X}\typeout{OPT-OK}
+\ifx\optalign\optauto \typeout{OPT-ALIGN=OK}\else\typeout{OPT-ALIGN=FAIL}\fi
+\ifdim\optdrop=0.1em \typeout{OPT-DROP=OK}\else\typeout{OPT-DROP=FAIL}\fi
+\ifx\optstick\optends \typeout{OPT-STICK=OK}\else\typeout{OPT-STICK=FAIL}\fi
+\mjtiles{1m}\mjtiles{X}\mjstick{10k}\mjstick{earth}\typeout{OPT-OK}
 \end{document}

@@ -1,0 +1,109 @@
+% tests/tabletop-api.tex
+%
+% Canonical grouped-key API for the redesigned tabletop interface.
+% Exercises the environment form, the command form, the grouped key
+% families, panel row selection, counter display, rest base, tile/table
+% styles and fits, first-dealer marker values, and the new per-seat
+% defaults/features (self revealed by default, explicit hidden on self,
+% hand-muted instead of covered, hand-count=auto and integer overrides).
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\begin{document}
+
+% Environment form.  self omits hand-state and is revealed by default;
+% next is revealed and muted; opposite is explicitly hidden; prev keeps
+% the hidden default.
+\begin{mjtable}
+  self-wind=east, players=4,
+  first-dealer-marker=auto,
+  round={wind=S, number=2},
+  counters={honba=1, kyoutaku=2},
+  dora-indicators={5p},
+  uradora-indicators={1m},
+  rest={base=144},
+  tiles={set=jp, height=3ex, face-background=true, back-color=red},
+  table={background=green!42!black,
+         fit={width=0.85\linewidth},
+         outer-label-layout=band},
+  panel={background=yellow!10, foreground=black, counter-display=sticks,
+         rows={round,dora-indicators,uradora-indicators,honba,kyoutaku,rest},
+         round-text={Round 2}},
+  self={hand=123m456p7s, melds={-123m,5-55p}, river={1m,2m},
+        flowers={Spr,Sum}, score=25000, panel-label=E, outer-label=Alice,
+        hand-count=auto, riichi=true},
+  next={hand=123m456p7s, river={1p,2p}, score=25000,
+        panel-label=S, hand-state=revealed, hand-muted=true,
+        hand-count=auto},
+  opposite={hand=123m456p7s, river={1s,2s}, score=24000,
+            panel-label=W, hand-state=hidden, hand-count=10},
+  prev={hand=123m456p7s, river={1z,2z}, score=15000, panel-label=N},
+\end{mjtable}
+
+\clearpage
+
+% Command form.  Explicit hidden on self is respected; image tile back;
+% scale fit; natural outer-label layout; custom round and panel text rows.
+\begin{mjtable}
+  self-wind=south, players=4,
+  first-dealer-marker=none,
+  round={wind=E, number=1},
+  tiles={height=1.5ex, back-image=mahjongkit-tile-bodies.pdf},
+  table={background=green!42!black,
+         fit={scale=0.8},
+         outer-label-layout=natural},
+  panel={background=black!80, foreground=white,
+         counter-display=numbers,
+         rows={round,text}, round-text={Custom Round},
+         text={Custom\newline Panel}},
+  self={hand=123m, river={1m,9p}, score=25000, panel-label=south,
+        outer-label=Alice, hand-state=hidden, hand-count=7},
+  next={hand=123m, score=25000, panel-label=west, outer-label=Bob},
+  opposite={hand=123m, score=25000, panel-label=north, outer-label=Carol,
+            hand-state=revealed, hand-muted=false},
+  prev={hand=123m, score=25000, panel-label=east, outer-label=Dave,
+        hand-state=hidden},
+\end{mjtable}
+
+\clearpage
+
+% Sanma: self-wind=west leaves North empty (next omitted); prev-based
+% starter marker resolves to South.  rows=auto with numeric counters and
+% rest base auto.
+\begin{mjtable}
+  self-wind=west, players=3,
+  first-dealer-marker=prev,
+  round={wind=W, number=3},
+  counters={honba=0, kyoutaku=1},
+  rest={base=auto},
+  tiles={height=1.5ex},
+  table={background=green!42!black, fit={width=0.8\linewidth}},
+  panel={counter-display=numbers, rows=auto},
+  self={hand=123m456p7s, river={1m,2m}, score=30000, panel-label=west},
+  opposite={hand=123m456p7s, river={3p,4p}, score=30000,
+            panel-label=east, hand-state=revealed},
+  prev={hand=123m456p7s, river={7s,8s}, score=30000,
+        panel-label=south, hand-state=hidden},
+\end{mjtable}
+
+\clearpage
+
+% Command form: self-wind=north, first-dealer-marker=self, minimal panel.
+\begin{mjtable}
+  self-wind=north, players=4,
+  first-dealer-marker=self,
+  round={wind=E, number=1},
+  tiles={height=1.4ex},
+  table={background=green!42!black, fit={width=0.6\linewidth}},
+  panel={rows={round}},
+  self={hand=123m, score=25000, panel-label=north, outer-label=Alice},
+  next={hand=123m, score=25000, panel-label=east, outer-label=Bob},
+  opposite={hand=123m, score=25000, panel-label=south,
+            outer-label=Carol},
+  prev={hand=123m, score=25000, panel-label=west, outer-label=Dave},
+\end{mjtable}
+
+\typeout{TABLETOP-API-OK}
+\end{document}

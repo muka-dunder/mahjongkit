@@ -1,0 +1,1053 @@
+% mahjongkit-i18n-ja.tex -- Japanese localisation guide and showcase for mahjongkit.
+% Typeset with XeLaTeX (needs xeCJK, Noto CJK fonts, mahjongkit.sty, and
+% mahjongkitdoc.sty with its booktabs/trimclip/tcolorbox/tabularx dependencies).
+%
+% Copyright (C) 2025-2026 Muka Ngae
+%
+% This file may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either
+% version 1.3 of this license or (at your option) any later
+% version. The latest version of this license is in:
+%
+% https://www.latex-project.org/lppl.txt
+%
+% and version 1.3c or later is part of all distributions of
+% LaTeX version 2008-05-04 or later.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Muka Ngae.
+\documentclass[onlydoc]{l3doc}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK JP}
+\setCJKsansfont{Noto Sans CJK JP}
+\setCJKmonofont{Noto Sans Mono CJK JP}
+\renewcommand{\contentsname}{目次}
+\usepackage{listings}
+\usepackage{mahjongkitdoc}
+\renewcommand{\mjexamplename}{例}
+\fvset{gobble=0}
+\hypersetup{hidelinks,unicode=true,
+  pdftitle={mahjongkit 日本語ローカライズガイド},pdflang={ja}}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  commentstyle=\ttfamily\small\color{black!55},
+  keywordstyle=\ttfamily\small,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!30},
+  backgroundcolor=\color{black!2},
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.8em,
+  belowskip=0.8em,
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\renewcommand{\arraystretch}{1.15}
+\emergencystretch=3em
+\newcommand{\zjcmd}[1]{\texttt{\textbackslash #1}}
+\newcommand{\mjsticksmall}[1]{\resizebox{!}{5.5pt}{\mjstick{#1}}}
+
+\title{mahjongkit 日本語ローカライズガイド\\[0.5ex]
+  \large ローカライズ API と表示見本}
+\author{Muka Ngae}
+\date{2026-12-27}
+
+\begin{document}
+\mjsetup{inline-height=3ex, inline-align=auto}
+\maketitle
+
+\begin{documentation}
+
+{\footnotesize\tableofcontents}
+\clearpage
+
+\section{はじめに}
+
+本ガイドは \pkg{mahjongkit} 1.1.0 に対応し、そのローカライズ API を使って、牌卓の局名・
+カウンタ・座席ラベルと対局記録の見出し・動作ラベルを日本語にするための
+レシピと表示見本をまとめたものです。1.1.0 の正規のキー（\zjcmd{mjsetlocale} と
+グループ化された牌卓キー）だけを使い、古い書き方には触れません。
+
+完全なキー一覧、既定値、すべてのコマンドはマニュアル
+\href{mahjongkit.pdf}{mahjongkit.pdf} を参照してください。本ガイドは API 表を
+繰り返さず、日本語化の実例に絞っています。中国語のレシピは
+\href{mahjongkit-i18n-zh.pdf}{mahjongkit-i18n-zh.pdf}
+（「mahjongkit 中文本地化指南」）を参照してください。
+
+
+\section{クイックスタートとドキュメント環境}
+
+\subsection{最小ドキュメントとフォント}
+
+\begin{tcolorbox}[breakable, colback=blue!5, colframe=blue!50!black,
+  title={\small クイックスタート}, beforeafter skip=0pt]
+\small
+\textbf{エンジン：}XeLaTeX で組版します。本ガイドは \texttt{xeCJK} と
+Noto CJK フォントを使い、\texttt{ctex} には依存しません。
+
+\textbf{最小例：}牌は \zjcmd{mjtiles} で行内に置き、日本語ラベルと局名の書式は
+\zjcmd{mjsetlocale} で設定します。
+\end{tcolorbox}
+
+\begin{lstlisting}[language=TeX]
+\documentclass{article}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK JP}
+\usepackage{mahjongkit}
+\begin{document}
+\mjsetup{inline-height=3ex, inline-align=auto}
+\mjsetlocale{
+  label/round/wind/east=東, label/round/wind/south=南,
+  label/round/number/1=一, label/round/number/2=二,
+  format/round={\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}局},
+}
+\mjtiles{123m456p789s}\quad 東一局
+\end{document}
+\end{lstlisting}
+
+\textbf{出力：}\quad \mjtiles{123m456p789s}\quad 東一局
+
+日本語のラベルと本文は文書フォントで表示します。本ガイドは
+\texttt{Noto Serif CJK JP}（本文）、\texttt{Noto Sans CJK JP}（サンセリフ）、
+\texttt{Noto Sans Mono CJK JP}（等幅）を読み込みます。追加フォントは必要ありません。
+
+\subsection{CJK インライン牌のレシピ}
+
+牌のサイズはマニュアルの例に合わせます：インライン牌 \texttt{inline-height=3ex}、手牌 5ex、牌卓 2.4ex（三麻 2.2ex）、牌譜 4ex、牌一覧 2.5em。本文中でより詰めた CJK インライン牌が必要な場合は、マニュアルで説明している \texttt{inline-height=0.95em, inline-align=auto} を使えます。
+
+行内では \zjcmd{mjtiles} を直接使います。既定の \texttt{inline-align=math} は
+欧文用の \pkg{graphbox} \texttt{align=c} で、CJK のベースラインに対して低く
+見えます。1.1.0 の \texttt{inline-align=auto} は、\zjcmd{mjtiles} の呼び出し
+ごとに現在のフォントメトリクスから垂直位置を計算し、牌の下端をベースラインから
+\texttt{inline-drop} だけ下に置きます（既定 0.1\,em、\texttt{0pt} で下端が
+ベースライン上、負の値ならベースラインより上）。本ガイドは
+\zjcmd{mjsetup}\texttt{\{inline-height=3ex, inline-align=auto\}}
+を設定しています。\texttt{inline-height}、\texttt{inline-drop}、
+\texttt{inline-raise} は使用時に評価されるので、\texttt{em}/\texttt{ex} などの
+相対単位は現在のフォントサイズとフォントファミリに追従します。
+\texttt{inline-raise} は手動のオフセットで、\texttt{math} モードでは唯一の
+シフト、\texttt{auto} モードでは自動位置に加える微調整です。
+\texttt{inline-drop} は \texttt{math} モードでは無視されます。\texttt{inline-align}、
+\texttt{inline-drop}、\texttt{inline-raise} は
+\zjcmd{mjget}\texttt{\{...\}} で読み戻せます。表示用の \zjcmd{mjhand} は
+別に \texttt{display-height}（既定 5\,ex）を使います。
+
+\begin{CodeExample}[CJK に合わせたインライン牌と手牌]
+  \result{配牌は \mjtiles{123m456p789s11z} です。}
+  \mjhand{123m456p789s11z; -234s}
+  \codesrc{\texttt{配牌は \string\mjtiles\{\mjmpsz{123m456p789s11z}\} です。\\
+    \string\mjhand\{\mjmpsz{123m456p789s11z; -234s}\}}}
+\end{CodeExample}
+
+\begin{tcolorbox}[breakable, colback=blue!4, colframe=blue!50!black,
+  title={\small インライン牌の配置設定クイックリファレンス}]
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.28\linewidth}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+キー & 値と説明 \\
+\midrule
+\texttt{inline-align} &
+  \texttt{math}（既定。従来の \pkg{graphbox} \texttt{align=c}）または
+  \texttt{auto}（\zjcmd{mjtiles} の呼び出しごとに現在のフォントメトリクスから配置を計算） \\
+\texttt{inline-drop} &
+  既定 \texttt{0.1em}；\texttt{auto} モードでの牌の下端のベースライン下の深さ。
+  \texttt{0pt} で下端がベースライン上、負の値なら上；\texttt{math} モードでは無視 \\
+\texttt{inline-height} &
+  既定 \texttt{3ex}；インライン牌の高さ \\
+\texttt{inline-raise} &
+  既定 \texttt{0pt}；手動オフセット。\texttt{math} モードでは唯一のシフト、
+  \texttt{auto} モードでは自動位置への加算的な微調整 \\
+評価タイミング &
+  \texttt{inline-height}、\texttt{inline-drop}、\texttt{inline-raise} は使用時に評価され、
+  相対単位は現在のフォントサイズとフォントファミリに追従 \\
+読み戻し &
+  \zjcmd{mjget} で \texttt{inline-align}、\texttt{inline-drop}、
+  \texttt{inline-height}、\texttt{inline-raise} を読み戻し可能 \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{推奨レシピ（本ガイドで使用）：}
+\zjcmd{mjsetup}\texttt{\{inline-height=3ex, inline-align=auto\}}
+（\texttt{inline-drop} は既定の 0.1\,em）。牌の下端をベースラインに合わせるには
+\zjcmd{mjsetup}\texttt{\{inline-align=auto, inline-drop=0pt\}}。
+\end{tcolorbox}
+
+\section{ローカライズ API の全体像}
+
+\subsection{キーの一族と既定値}
+
+\zjcmd{mjsetlocale} は共有レジストリにラベル、マーク、書式テンプレートを書き込みます。
+省略したキーは現在値を保ち、繰り返し呼び出すとマージされます。未知のキーや
+\texttt{=} のない裸のキーは警告を出して無視されます。設定は文書全体で共有され、
+TeX グループや環境の終了では自動復元されません。
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}
+  >{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+\toprule
+キー一族 & キーと既定値 \\
+\midrule
+\texttt{label/record/*} &
+  \texttt{deal}, \texttt{draw}, \texttt{discard}, \texttt{final}, \texttt{notes}
+  （既定は英語の Deal, Draw, Discard, Final, Note:）：記録の行ラベルと列注記の見出し \\
+\texttt{mark/record/*} &
+  \texttt{chii}, \texttt{pon}, \texttt{kan}, \texttt{ron}, \texttt{tsumo},
+  \texttt{riichi}, \texttt{dealt-in}, \texttt{tenpai},
+  \texttt{tenpai-declined}, \texttt{one-shanten}, \texttt{two-shanten},
+  \texttt{tsumogiri}, \texttt{blank}：記録マーク（文字・記号を統一） \\
+\texttt{label/round/wind/*} &
+  \texttt{east}（East）, \texttt{south}（South）, \texttt{west}（West）,
+  \texttt{north}（North） \\
+\texttt{label/round/number/*} &
+  \texttt{1}, \texttt{2}, \texttt{3}, \texttt{4}（既定は数字） \\
+\texttt{label/table/seat/*} &
+  \texttt{east}（E）, \texttt{south}（S）, \texttt{west}（W）,
+  \texttt{north}（N）：中央パネルの隅の座席ラベル \\
+\texttt{label/table/*} &
+  \texttt{cont}（Cont.）, \texttt{bet}（Bet）, \texttt{rest}（Rest） \\
+\texttt{format/round} &
+  場風ラベル＋改行しない空白＋局番号ラベル \\
+\texttt{format/table/*} &
+  \texttt{cont}, \texttt{bet}, \texttt{rest}：
+  ラベル＋改行しない空白＋数字 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{読み出しとコンテキスト}
+
+\zjcmd{mjgetlocale}\texttt{\{key\}} は保存された値を読み戻します。ラベルとマークは
+保存されたトークンをそのまま返すため、そのまま組版できます。\texttt{format/*} キーは
+テンプレートを評価せずに保存トークンを返すため、通常は確認用です。未知の
+キーはエラーになります。初期状態では
+\mjgetlocale{label/round/wind/east} は East を返します。
+
+書式テンプレートの中では \zjcmd{mjgetcontext}\texttt{\{key\}} で局の情報を
+読みます。局キーは \texttt{round-wind}, \texttt{round-number},
+\texttt{round-wind-label}, \texttt{round-number-label} で、
+\texttt{format/round}、\texttt{panel.round-text}、\texttt{panel.text} で使えます。
+カウンタのキー \texttt{stat-label}, \texttt{stat-number} は
+\texttt{format/table/*} でのみ使えます。誤ったコンテキストで使うと
+エラーになります。局番号が 1--4 の外の場合、\texttt{round-number-label} は
+アラビア数字を返します。
+
+\begin{tcolorbox}[colback=gray!5, colframe=gray!40!black,
+  title={\small コンテキストキー}]
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}
+  >{\raggedright\arraybackslash}p{0.27\linewidth}X@{}}
+\toprule
+キー & 使用できるコンテキスト & 意味 \\
+\midrule
+\texttt{round-wind} & 局コンテキスト & 生の場風（\mjmpsz{E}/\mjmpsz{S}/\mjmpsz{W}/\mjmpsz{N}） \\
+\texttt{round-number} & 局コンテキスト & 生の局番号（整数） \\
+\texttt{round-wind-label} & 局コンテキスト & ローカライズ済みの場風ラベル \\
+\texttt{round-number-label} & 局コンテキスト & ローカライズ済みの局番号ラベル \\
+\texttt{stat-label} & \texttt{format/table/*} & 現在のカウンタ行のラベル \\
+\texttt{stat-number} & \texttt{format/table/*} & 現在のカウンタ行の数値 \\
+\bottomrule
+\end{tabularx}
+\end{tcolorbox}
+
+\begin{lstlisting}[language=TeX]
+\mjsetlocale{
+  label/round/wind/east=東, label/round/number/1=一,
+  format/round={\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}局},
+  label/table/rest=残り,
+  format/table/rest={\mjgetcontext{stat-label}\mjgetcontext{stat-number}枚},
+}
+\end{lstlisting}
+
+\subsection{クイックリファレンス}
+
+\begin{tcolorbox}[breakable, colback=blue!4, colframe=blue!50!black,
+  title={\small コマンドとキーのクイックリファレンス}]
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}X@{}}
+\toprule
+コマンド / キー & 説明 \\
+\midrule
+\zjcmd{mjsetlocale} & ラベル・マーク・書式テンプレートを設定してマージ；文書全体に適用 \\
+\zjcmd{mjgetlocale} & 保存されたラベル・マーク・テンプレートを読み戻す \\
+\zjcmd{mjgetcontext} & 牌卓のテンプレート・テキストで局情報やカウンタ情報を読む \\
+\zjcmd{mjsetup} &
+  実行時設定；CJK 行内牌は \texttt{inline-height} と \texttt{inline-align=auto}
+  （\texttt{inline-drop} 既定 0.1\,em、\texttt{inline-raise} は任意の微調整）、
+  ほかに \texttt{tile-set}, \texttt{back-color}, \texttt{back-bg} など \\
+\texttt{round} & 場風 \texttt{wind}、局番号 \texttt{number}；局名行の差し替えは \texttt{panel.round-text} \\
+\texttt{counters} & 本場 \texttt{honba} と供託 \texttt{kyoutaku} のデータ \\
+\texttt{rest} & 残り枚数の基数 \texttt{base}；\texttt{auto} は 136（三麻は 108） \\
+\texttt{panel} &
+  \texttt{rows}（\texttt{round}, \texttt{honba}, \texttt{kyoutaku},
+  \texttt{dora-indicators}, \texttt{uradora-indicators}, \texttt{rest},
+  \texttt{text}）、
+  \texttt{counter-display}、\texttt{text}、\texttt{round-text}、
+  \texttt{background}、\texttt{foreground} \\
+\texttt{tiles} &
+  \texttt{set}, \texttt{height}, \texttt{face-background},
+  \texttt{back-color}, \texttt{back-image} など \\
+\texttt{table} &
+  \texttt{background}, \texttt{fit}, \texttt{outer-label-layout} など；
+  \texttt{fit} は \texttt{width} か \texttt{scale} のどちらか一方 \\
+\texttt{first-dealer-marker} & \texttt{auto} は局番号から起家を追跡し、起家マーカーを描く \\
+\texttt{panel-label} & 1 席の中央パネル表示名；省略時は \texttt{label/table/seat/*} \\
+\texttt{hand-state} & \texttt{hidden}/\texttt{revealed}；\texttt{self} は既定 \texttt{revealed}、ほかは既定 \texttt{hidden}；\texttt{hand-muted=true} で公開手牌を灰色に \\
+\texttt{mjtable} 環境 & 四人／三人の俯瞰牌卓 \\
+\texttt{mjrecord} 環境 & 四行式の対局記録；データキー \texttt{deal}, \texttt{draw}, \texttt{discard}, \texttt{final}, \texttt{notes}。列注記は \texttt{notes}、注釈ブロックは自動出力 \\
+\zjcmd{mjrecordmark} & 記録マークを描く（文字・図形とも \texttt{mark/record/*} で設定可能） \\
+\bottomrule
+\end{tabularx}
+\end{tcolorbox}
+
+\section{レシピ：リーチ牌卓（東一局・南二局）}
+
+場風（東・南・西・北）、局番号（一・二・三・四）、中央パネルのラベル、
+局名と残り枚数の書式を設定します。\texttt{round=\{wind=east, number=1\}}
+では \textbf{東一局}、\texttt{round=\{wind=south, number=2\}} では
+\textbf{南二局} と表示されます。
+
+\begin{lstlisting}[language=TeX]
+\newcommand{\localeRiichi}{%
+  \mjsetlocale{
+    label/round/wind/east=東, label/round/wind/south=南,
+    label/round/wind/west=西, label/round/wind/north=北,
+    label/round/number/1=一, label/round/number/2=二,
+    label/round/number/3=三, label/round/number/4=四,
+    label/table/seat/east=東, label/table/seat/south=南,
+    label/table/seat/west=西, label/table/seat/north=北,
+    label/table/cont=本場, label/table/bet=供託, label/table/rest=残り,
+    format/table/rest={\mjgetcontext{stat-label}\mjgetcontext{stat-number}枚},
+    format/round={\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}局},
+  }%
+}
+\localeRiichi
+\mjsetup{tile-set=jp}
+\end{lstlisting}
+
+% 上のリーチレシピを実際に適用する。
+\newcommand{\localeRiichi}{%
+  \mjsetlocale{
+    label/round/wind/east=東, label/round/wind/south=南,
+    label/round/wind/west=西, label/round/wind/north=北,
+    label/round/number/1=一, label/round/number/2=二,
+    label/round/number/3=三, label/round/number/4=四,
+    label/table/seat/east=東, label/table/seat/south=南,
+    label/table/seat/west=西, label/table/seat/north=北,
+    label/table/cont=本場, label/table/bet=供託, label/table/rest=残り,
+    format/table/rest={\mjgetcontext{stat-label}\mjgetcontext{stat-number}枚},
+    format/round={\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}局},
+  }%
+}
+\localeRiichi
+\mjsetup{tile-set=jp}
+
+ここで \mjgetlocale{label/round/wind/east} は 東、
+\mjgetlocale{label/table/seat/north} も 北 を返します。
+
+実際の牌卓です。中央パネルは局名の行・カウンタ・残り枚数・ドラ・裏ドラを
+明示的に表示し、カウンタは点棒表示（\texttt{sticks}）にしています。
+\texttt{self} は既定で公開され、ほかの席は \texttt{hand-state=revealed} で
+公開しています（\texttt{self} も \texttt{hand-state=hidden} を明示すれば伏せられます）。
+
+\begin{center}
+\begin{mjtable}
+  self-wind=east,
+  tiles={set=jp, height=2.4ex},
+  table={background=green!42!black, fit={width=0.95\linewidth}},
+  round={wind=east, number=1},
+  counters={honba=1, kyoutaku=1},
+  panel={rows={round,honba,kyoutaku,rest,dora-indicators,uradora-indicators},
+         counter-display=sticks},
+  rest={base=136}, dora-indicators={6p,9s,3z,7s}, uradora-indicators={3z},
+  first-dealer-marker=auto,
+  self={hand=123m456p7s/5s, river={1m,r5m,1s,3z,-2z},
+        melds={-123m,5-55p}, score=25000, panel-label={東},
+        hand-state=revealed, riichi=true},
+  next={hand=123m456p789s1z, river={1p,2p,3p}, melds={-789s},
+        score=25000, panel-label={南}, hand-state=revealed},
+  opposite={hand=123m456p789s1z, river={9m,9m,9m,1z},
+        score=25000, panel-label={西}, hand-state=revealed},
+  prev={hand=123m456p789s1z, river={1s,1s,2s},
+        score=25000, panel-label={北}, hand-state=revealed},
+\end{mjtable}
+\end{center}
+
+\texttt{round} を \texttt{wind=south, number=2} にすれば \textbf{南二局} と表示されます。
+以下に、中央パネルだけを切り出した二例を並べます：左は
+\texttt{panel.counter-display=numbers} で本場・供託・残り枚数を文字表示し、右は
+\texttt{panel.counter-display=sticks} で供託棒と本場棒を表示します（残り枚数の行は残ります）。
+
+\begin{center}
+\mjpanelonly{
+  self-wind=east,
+  tiles={set=jp, height=2ex},
+  table={background=green!42!black, fit={width=0.64\linewidth}},
+  round={wind=south, number=2},
+  counters={honba=2, kyoutaku=1},
+  panel={rows={round,honba,kyoutaku,rest,dora-indicators,uradora-indicators},
+         counter-display=numbers},
+  rest={base=136}, dora-indicators={5p}, uradora-indicators={3s},
+  self={hand=123m456p, river={1m,9p}, score=25000},
+  next={hand=123m456p, river={2m,6p}, score=25000},
+  opposite={hand=123m456p, river={3s,7s}, score=25000},
+  prev={hand=123m456p, river={4z,8m}, score=25000},
+}
+\hfill
+\mjpanelonly{
+  self-wind=east,
+  tiles={set=jp, height=2ex},
+  table={background=green!42!black, fit={width=0.64\linewidth}},
+  round={wind=south, number=2},
+  counters={honba=2, kyoutaku=1},
+  panel={rows={round,honba,kyoutaku,rest,dora-indicators,uradora-indicators},
+         counter-display=sticks},
+  rest={base=136}, dora-indicators={5p}, uradora-indicators={3s},
+  self={hand=123m456p, river={1m,9p}, score=25000},
+  next={hand=123m456p, river={2m,6p}, score=25000},
+  opposite={hand=123m456p, river={3s,7s}, score=25000},
+  prev={hand=123m456p, river={4z,8m}, score=25000},
+}
+\par\smallskip
+{\small 左：\texttt{panel.counter-display=numbers}（本場／供託）；\quad
+ 右：\texttt{panel.counter-display=sticks}（供託棒と本場棒）。}
+\end{center}
+
+\section{中央パネルと局名の優先順位}
+
+\subsection{panel.rows と自動行}
+
+\texttt{panel.rows} は中央パネルに出す行を選びます。\texttt{auto}（既定）は
+データを見て局名・カウンタ・ドラ／裏ドラ・残り枚数を選ぶプリセットです。
+明示的なリスト（\texttt{round}, \texttt{honba}, \texttt{kyoutaku},
+\texttt{dora-indicators}, \texttt{uradora-indicators}, \texttt{rest},
+\texttt{text}）は純粋な可視性の指定で、
+名前の順序は無視され、パネルは決まった上下順で描かれます。
+
+\texttt{panel.counter-display=numbers}（既定）では本場（\texttt{cont}）と
+供託（\texttt{bet}）の行が 0 でも表示されます。\texttt{sticks} では
+供託用の 1000 点棒と本場用の 100 点棒の行が、その数が正のときだけ描かれます。
+\texttt{rest} を明示リストに含めると残り枚数の行が追加されます。
+
+\texttt{panel.text} は \texttt{text} 行を \texttt{panel.rows} に含めたときだけ
+表示されます。含めずに \texttt{panel.text} だけを設定すると、警告が出て
+テキストは無視されます。座席の \texttt{panel-label=} は
+\texttt{label/table/seat/*} の既定ラベルを上書きします（見た目だけで、
+席の位置や風は変えません）。英文の風名を指定した場合など、別の風を指す
+ラベルは警告の対象になります。
+
+\subsection{局名と panel.text}
+
+\texttt{panel=\{round-text=\dots\}} は自動の局名行だけを置き換えます。同じ局の
+コンテキストで評価されるので \zjcmd{mjgetcontext} も使えます。ほかの行・色・
+拡大縮小は自動のままです。
+
+\begin{lstlisting}[language=TeX]
+round={wind=south, number=2},
+panel={round-text={南二局}}
+% または、局名をテンプレートから作る：
+round={wind=south, number=2},
+panel={round-text={\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}局}}
+\end{lstlisting}
+
+\noindent 中央パネルだけを切り出した例です：
+
+\begin{CodeExample}[\texttt{panel.round-text} で 南二局 を明示]
+  \result{\begin{center}
+    \mjpanelonly{
+      self-wind=east,
+      tiles={height=2ex},
+      table={background=green!42!black, fit={width=0.64\linewidth}},
+      round={wind=south, number=2},
+      counters={honba=1, kyoutaku=1},
+      panel={rows={round,honba,kyoutaku}, round-text={南二局},
+             counter-display=numbers},
+      rest={base=136},
+      self={hand=123m, score=25000, hand-state=revealed},
+      next={hand=123m, score=25000, hand-state=revealed},
+      opposite={hand=123m, score=25000, hand-state=revealed},
+      prev={hand=123m, score=25000, hand-state=revealed},
+    }
+  \end{center}}
+  \codesrc{\texttt{panel=\{round-text=\{南二局\}\}}}
+\end{CodeExample}
+
+\texttt{panel.text} は \zjcmd{newline} と \zjcmd{mjtiles} を受け付けます。
+次の例は \texttt{text} 行と \texttt{round} 行だけを選び、テキストの中でも
+局名を表示しています（\texttt{honba} と \texttt{kyoutaku} は設定しても行に
+含めないので現れません）。
+
+\begin{CodeExample}[\texttt{panel.text} と \texttt{panel.rows}]
+  \result{\begin{center}
+    \mjpanelonly{
+      self-wind=east,
+      tiles={height=2ex},
+      table={background=green!42!black, fit={width=0.62\linewidth}},
+      round={wind=east, number=1},
+      counters={honba=1, kyoutaku=1},
+      panel={rows={text,round}, text={{\bfseries 東一局}\newline 配牌確認}},
+      self={hand=123m, score=25000, hand-state=revealed},
+      next={hand=123m, score=25000, hand-state=revealed},
+    }
+  \end{center}}
+  \codesrc{\texttt{panel=\{rows=\{text,round\},
+    text=\{\{\string\bfseries 東一局\string\newline 配牌確認\}\}\}}}
+\end{CodeExample}
+
+\subsection{format/table のカスタマイズ}
+
+\texttt{format/table/*} の \texttt{stat-label} と \texttt{stat-number} の使い方も
+確認しておきます。残り枚数のテンプレートを一時的に全角コロン付きに変更し、
+その後に既定の「ラベル＋改行しない空白＋数字」へ戻します。
+
+\begin{lstlisting}[language=TeX]
+\mjsetlocale{
+  format/table/rest={\mjgetcontext{stat-label}：\mjgetcontext{stat-number}},
+}
+...
+\mjsetlocale{
+  format/table/rest={\mjgetcontext{stat-label}\nobreakspace
+                     \mjgetcontext{stat-number}},
+}
+\end{lstlisting}
+
+\mjsetlocale{
+  format/table/rest={\mjgetcontext{stat-label}：\mjgetcontext{stat-number}},
+}
+\begin{center}
+\mjpanelonly{
+  self-wind=east,
+  tiles={set=jp, height=2ex},
+  table={background=green!42!black, fit={width=0.64\linewidth}},
+  round={wind=east, number=1}, rest={base=136},
+  panel={rows={round,rest}},
+  self={hand=123m456p, river={1m,9p}, score=25000},
+  next={hand=123m456p, river={2m,6p}, score=25000},
+  opposite={hand=123m456p, river={3s,7s}, score=25000},
+  prev={hand=123m456p, river={4z,8m}, score=25000},
+}
+\end{center}
+\mjsetlocale{
+  format/table/rest={\mjgetcontext{stat-label}\nobreakspace
+                     \mjgetcontext{stat-number}},
+}
+
+\section{三麻の牌卓：南二局}
+
+\texttt{players=3} で三麻になり、北の席は空になります。東家の視点では
+相対席 \texttt{prev} が北に当たるので、\texttt{prev} は指定しません。
+\texttt{rest=\{base=auto\}} は三麻では 108 枚を基準にします。
+\texttt{first-dealer-marker=auto} は三麻の有効な風牌（東・西・南）をたどります。
+
+\begin{center}
+\begin{mjtable}
+  self-wind=east, players=3,
+  tiles={set=jp, height=2.2ex},
+  table={background=green!42!black, fit={width=0.9\linewidth}},
+  round={wind=south, number=2},
+  counters={honba=1, kyoutaku=1},
+  panel={counter-display=sticks},
+  rest={base=auto}, dora-indicators={9p}, first-dealer-marker=auto,
+  self={hand=111m123p456p789s1z, river={9m,1p},
+        score=42000, panel-label={東}, hand-state=revealed},
+  next={hand=19m789p123s33z, melds={-456s}, river={1s,9p,2z},
+        score=33000, panel-label={南}, hand-state=revealed},
+  opposite={hand=19m99p789s44z, melds={Cq1p}, river={9s,2p,3z},
+        score=25000, panel-label={西}, hand-state=revealed},
+\end{mjtable}
+\end{center}
+
+\section{切り替え：MCR の東風東}
+
+\zjcmd{mjsetlocale} は文書全体に適用されます。MCR の
+\textbf{東風東} とリーチの \textbf{東一局} では、場風・局番号ラベルと
+局名の書式が違います。切り替えるときは \zjcmd{mjsetlocale} をもう一度呼び、
+変更したキーを上書きします。ここでは牌セットも \texttt{cn} にします。
+
+\begin{lstlisting}[language=TeX]
+\newcommand{\localeMCR}{%
+  \mjsetlocale{
+    label/round/wind/east=東風, label/round/wind/south=南風,
+    label/round/wind/west=西風, label/round/wind/north=北風,
+    label/round/number/1=東,   label/round/number/2=南,
+    label/round/number/3=西,   label/round/number/4=北,
+    label/table/seat/east=東, label/table/seat/south=南,
+    label/table/seat/west=西, label/table/seat/north=北,
+    label/table/cont=本場, label/table/bet=供託, label/table/rest=残り,
+    format/table/rest={\mjgetcontext{stat-label}\nobreakspace\mjgetcontext{stat-number}},
+    format/round={\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}},
+  }%
+}
+\localeMCR
+\mjsetup{tile-set=cn}
+\end{lstlisting}
+
+% 上の MCR レシピを実際に適用する。
+\newcommand{\localeMCR}{%
+  \mjsetlocale{
+    label/round/wind/east=東風, label/round/wind/south=南風,
+    label/round/wind/west=西風, label/round/wind/north=北風,
+    label/round/number/1=東,   label/round/number/2=南,
+    label/round/number/3=西,   label/round/number/4=北,
+    label/table/seat/east=東, label/table/seat/south=南,
+    label/table/seat/west=西, label/table/seat/north=北,
+    label/table/cont=本場, label/table/bet=供託, label/table/rest=残り,
+    format/table/rest={\mjgetcontext{stat-label}\nobreakspace\mjgetcontext{stat-number}},
+    format/round={\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}},
+  }%
+}
+\localeMCR
+\mjsetup{tile-set=cn}
+
+\clearpage
+MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
+中央パネルは \texttt{panel=\{rows=\{round,rest\}\}} とします。
+
+\begin{center}
+\begin{mjtable}
+  self-wind=east,
+  tiles={set=cn, height=2.4ex},
+  table={background=green!42!black, fit={width=0.95\linewidth}},
+  round={wind=east, number=1}, rest={base=144},
+  panel={rows={round,rest}},
+  self={hand=234m567m789m34p22s,
+        river={5p,4s,2z,1p,9s,4p,1s,<4z>},
+        flowers={Spr,Sum}, score=0, panel-label={東}, hand-state=revealed},
+  next={hand=234m67m88p, melds={-123s,5-55p},
+        river={2p,6z,3s,4z,3p,8p,7z,8m},
+        flowers={Aut,Win}, score=0, panel-label={南}, hand-state=revealed},
+  opposite={hand=234m56m34s, melds={=111m,7=77p},
+        river={7s,4p,8m,4s,1p,8p,1s,6p},
+        flowers={Plu,Orc}, score=0, panel-label={西}, hand-state=revealed},
+  prev={hand=234m678m123s4z, melds={Cq9p},
+        river={2p,1z,8s,4p,5m,7s,2z,3p},
+        flowers={Bam,Chr}, score=0, panel-label={北}, hand-state=revealed},
+\end{mjtable}
+\end{center}
+
+リーチの設定へ戻すときは、変更したキーをすべて上書きして牌セットも戻します。
+
+\begin{lstlisting}[language=TeX]
+\localeRiichi
+\mjsetup{tile-set=jp}
+\end{lstlisting}
+
+% 実際にリーチ設定へ戻す。
+\localeRiichi
+\mjsetup{tile-set=jp}
+
+\section{対局記録：ラベル・マーク・列注記}
+
+対局記録（\texttt{mjrecord} 環境）の行見出しと列注記の見出しは
+\texttt{label/record/*} で設定します：\texttt{deal}（配牌）、
+\texttt{draw}（ツモ）、\texttt{discard}（打牌）、\texttt{final}（最終形）、
+\texttt{notes}（列注記の見出し、既定 \texttt{Note:}、コロンを含む）。すべての記録マーク（文字・記号を統一）は
+\texttt{mark/record/*} で設定します：\texttt{chii}、\texttt{pon}、\texttt{kan}、
+\texttt{ron}、\texttt{tsumo}、\texttt{riichi}、\texttt{dealt-in}、\texttt{tenpai}、
+\texttt{tenpai-declined}、\texttt{one-shanten}、\texttt{two-shanten}、
+\texttt{tsumogiri}、\texttt{blank}；値は任意の \TeX{} です。
+
+\begin{lstlisting}[language=TeX]
+\newcommand{\localeRecord}{%
+  \mjsetlocale{
+    label/record/deal=配牌, label/record/draw=ツモ,
+    label/record/discard=打牌, label/record/final=最終形,
+    label/record/notes=注釈:,
+    mark/record/chii=チー, mark/record/pon=ポン,
+    mark/record/kan=カン, mark/record/ron=ロン,
+    mark/record/riichi=リーチ, mark/record/tsumo=ツモ,
+  }%
+}
+\localeRecord
+\end{lstlisting}
+
+% 上の記録表レシピを実際に適用する。
+\newcommand{\localeRecord}{%
+  \mjsetlocale{
+    label/record/deal=配牌, label/record/draw=ツモ,
+    label/record/discard=打牌, label/record/final=最終形,
+    label/record/notes=注釈:,
+    mark/record/chii=チー, mark/record/pon=ポン,
+    mark/record/kan=カン, mark/record/ron=ロン,
+    mark/record/riichi=リーチ, mark/record/tsumo=ツモ,
+  }%
+}
+\localeRecord
+
+\mjgetlocale{label/record/deal} は現在「配牌」を返します。実際の記録表：
+
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 7},
+  deal    = 245788m259p169s3z5z,
+  draw    = {_,1s,C@6m,V,4p,8s},
+  discard = {9s,5z,3z,2p,9s,t1@9p,4z},
+  final   = 34578m456p68s/-678m,
+  notes   = {3={6m チー後 3z 切り}, 6={8s を引いて 4z 切り}}
+\end{mjrecord}
+
+列注記は \texttt{notes} データキーで指定します。キーは 1 始まりの
+列番号、値は任意の \TeX{} テキストです。
+
+\begin{lstlisting}[language=TeX]
+\begin{mjrecord}
+  tiles  = {height = 4ex},
+  layout = {columns = 7},
+  deal = ..., draw = ..., discard = ..., final = ...,
+  notes = {3={6m チー後 3z 切り}, 6={8s を引いて 4z 切り}}
+\end{mjrecord}
+\end{lstlisting}
+
+\texttt{notes} は巡目標示の行（既定の 6/12/18 の行）に \texttt{[n]} 形式で表示し、同じ列に列注記がある場合はその列の巡数数字を表示しません。対応する注釈ブロックは、列注記がある場合に表の下へ自動的に列番号順で出力されます。見出しは \texttt{label/record/notes}（本ガイドでは「注釈:」、コロンを含む）で、見出しと各注釈項目はともに左揃えです。\pkg{hyperref} を読み込むと \texttt{[n]} は対応する注釈へリンクします。表の幅と \texttt{layout.columns} の列数は変わりません。\texttt{draw}/\texttt{discard} の項目数が \texttt{layout.columns} を超えると列数が自動拡張され \texttt{record/columns-expanded} 警告が出ます。\texttt{layout.columns} が正の整数でない場合は \texttt{record/columns-invalid} 警告を出して既定値 20 を使います。\texttt{notes} のキーが数字でない場合や、1 から最終的な列数の範囲外の場合は \texttt{record/note-out-of-range} 警告を出して無視されます。
+
+\subsection{ツモ和了とロン和了の記録}
+
+和了牌は \texttt{draw} 行に動作マーク付きで置きます。ツモは \texttt{T@}、
+ロンは \texttt{R@} です。放銃を表す \texttt{x@} は discard 側のマークです。
+
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 7},
+  deal    = 123m456p789s11z22z,
+  draw    = {9m, 9m, T@2z},
+  discard = {9m, 9m},
+  final   = 123m456p789s11z222z
+\end{mjrecord}
+
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 7},
+  deal    = 123m456p789s11z22z,
+  draw    = {9m, 9m, R@2z},
+  discard = {9m, 9m},
+  final   = 123m456p789s11z222z
+\end{mjrecord}
+
+\subsection{記録マークと設定キー}
+
+すべての記録マーク（文字・記号を統一）は \texttt{mark/record/*} で設定します。値は任意の \TeX{} を受け付け、\zjcmd{mjsetlocale} で文書全体に、各記録の \texttt{marks=\{\dots\}} で局所的に上書きできます。下の表はデータ短コード、意味、現在の表示、対応する \texttt{mark/record/*} のキーです。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l l l X@{}}
+\toprule
+コード & 意味 & 現在の表示 & 設定キー \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{ツモ／鳴きマーク}} \\
+\act{C}  & チー & \mjrecordmark{C} & \texttt{mark/record/chii} \\
+\act{P}  & ポン & \mjrecordmark{P} & \texttt{mark/record/pon} \\
+\act{K}  & カン & \mjrecordmark{K} & \texttt{mark/record/kan} \\
+\act{R}  & ロン & \mjrecordmark{R} & \texttt{mark/record/ron} \\
+\act{T}  & ツモ & \mjrecordmark{T} & \texttt{mark/record/tsumo} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{打牌マーク}} \\
+\act{x}  & 放銃 & \mjrecordmark{x} & \texttt{mark/record/dealt-in} \\
+\act{t}  & テンパイ & \mjrecordmark{t} & \texttt{mark/record/tenpai} \\
+\act{td} & テンパイ放棄 & \mjrecordmark{td} & \texttt{mark/record/tenpai-declined} \\
+\act{t1} & 一向聴 & \mjrecordmark{t1} & \texttt{mark/record/one-shanten} \\
+\act{t2} & 二向聴 & \mjrecordmark{t2} & \texttt{mark/record/two-shanten} \\
+\act{ri} & リーチ & \mjrecordmark{ri} & \texttt{mark/record/riichi} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{特殊項目}} \\
+\act{V}  & ツモ切り & \mjrecordmark{V} & \texttt{mark/record/tsumogiri} \\
+\texttt{\_} & 空欄 & （空白） & \texttt{mark/record/blank} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+短コードはデータ項目と \zjcmd{mjrecordmark} で使い、設定では意味キー（\texttt{mark/record/*} のキー名）を使います。未知の短コードは \texttt{record/unknown-mark} 警告を出して無視されます。記録ごとの \texttt{labels}/\texttt{marks} に未知キーを書くと \texttt{localisation/unknown-key}（\texttt{record labels} / \texttt{record marks}）警告を出して無視されます。データ項目ではマークと牌を \texttt{@} で区切りますが、\zjcmd{mjrecordmark} の引数にはコードだけを書きます（\texttt{C@} ではなく \texttt{C}）。
+
+\section{牌セット・手牌・副露}
+
+\subsection{牌セットと赤牌}
+
+\texttt{tile-set=jp} が既定の日本語牌セットです。切り替えは
+\zjcmd{mjsetup}\texttt{\{tile-set=jp\}} や
+\zjcmd{mjsetup}\texttt{\{tile-set=cn\}}、牌卓では
+\texttt{tiles=\{set=cn\}} のように指定します。
+
+\begin{center}
+\mjtiles[2.5em]{123456789m}\\[2pt]
+\mjtiles[2.5em]{123456789p}\\[2pt]
+\mjtiles[2.5em]{123456789s}\\[2pt]
+\mjtiles[2.5em]{1234567z}\\[2pt]
+\mjtiles[2.5em]{r5m,r5p,r5s}
+\end{center}
+
+赤五は \mjmpsz{r5m}, \mjmpsz{r5p}, \mjmpsz{r5s} のほか、標準の省略形
+\mjmpsz{0m}, \mjmpsz{0p}, \mjmpsz{0s} でも書けます。数牌と字牌にはすべて赤牌版が
+あり、白の赤牌は \mjmpsz{r5z} または \mjmpsz{rWh} です。花牌と牌の背には
+赤牌はありません。
+
+\begin{CodeExample}[牌セットの切り替え]
+  \result{{\mjsetup{tile-set=jp}\mjtiles{123m456p789s}}\quad
+    {\mjsetup{tile-set=cn}\mjtiles{123m456p789s}}}
+  \codesrc{\texttt{\string\mjsetup\{tile-set=jp\}\string\mjtiles\{\mjmpsz{123m456p789s}\}
+    \string\quad
+    \string\mjsetup\{tile-set=cn\}\string\mjtiles\{\mjmpsz{123m456p789s}\}}}
+\end{CodeExample}
+
+\subsection{手牌・副露・花牌}
+
+下の早見表は記法と実際の表示を並べています。現在のグローバル牌セットは日本語版（\texttt{jp}）です。
+牌卓の中だけ中国語版（\texttt{cn}）にしたい場合は \texttt{tiles=\{set=cn, ...\}} を指定します。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}
+  >{\raggedright\arraybackslash}p{0.31\linewidth}X@{}}
+\toprule
+記法 & 表示 & 説明 \\
+\midrule
+\mjmpsz{123m456p} & \mjtiles[2.5em]{123m456p} & 数牌；同じ花色の花色文字は省略可能 \\
+\mjmpsz{123m;456p} & \mjtiles[2.5em]{123m;456p} & 区切り \texttt{, : ; / //} で間隔が変わる \\
+\mjmpsz{-123s} & \mjtiles[2.5em]{-123s} & 横向き（鳴き牌）；組全体も横向き \\
+\mjmpsz{=111m} & \mjtiles[2.5em]{=111m} & 重ね（大明槓）；加槓は \mjmpsz{7=77p} \\
+\mjmpsz{Cq5p} & \mjtiles[2.5em]{Cq5p} & 暗槓（\mjmpsz{X55pX} と同義） \\
+\mjmpsz{<4r56p>} & \mjtiles[2.5em]{<4r56p>} & 灰色マスク；牌を \texttt{<...>} で囲む \\
+\mjmpsz{r5p} & \mjtiles[2.5em]{r5p} & 赤五；\mjmpsz{0p} とも書ける \\
+\mjmpsz{?} & \mjtiles[2.5em]{?} & 不明牌（表向きの疑問符牌） \\
+\mjmpsz{"A"1m} & \mjtiles[2.5em]{"A"1m} & 牌の表面への注釈；任意の TeX は \texttt{\textbackslash mjesc} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+手牌と副露は \zjcmd{mjhand} で中央揃えにできます；手牌と副露の区切りは
+\mjmpsz{//} です。前半が門前の手牌、後半の \mjmpsz{-234s} が横向きのチー牌です：
+
+\begin{center}
+\mjhand[5ex]{123m456p789s11z//-234s}
+\end{center}
+
+副露の組は \texttt{;} で区切ります；下は順にチー、ポン、大明槓、加槓、暗槓です：
+
+\begin{center}
+\mjtiles[2.5em]{-123s;5-55p;=111m;7=77p;Cq9p}
+\end{center}
+
+花牌は三文字名（\mjmpsz{Spr, Sum, Aut, Win, Plu, Orc, Bam, Chr}）または短い
+\suit{f} 花色（\mjmpsz{1f}--\mjmpsz{8f}）で書きます。牌卓の \texttt{flowers=\{\dots\}} は
+席の横に描き、MCR の \texttt{rest=\{base=144\}} は花牌 8 枚を総数に含めます：
+
+\begin{center}
+\mjtiles[2.5em]{Spr,Sum,Aut,Win,Plu,Orc,Bam,Chr}\qquad
+\mjtiles[2.5em]{1f,2f,3f,4f,5f,6f,7f,8f}
+\end{center}
+
+\section{場風牌と点棒}
+
+点棒は \zjcmd{mjstick}\texttt{\{value\}} で 1 本、\zjcmd{mjsticks}\texttt{\{values\}}
+で改行区切りに並べます。日本語の値は \texttt{100}, \texttt{500},
+\texttt{1k}（または \texttt{1000}）, \texttt{5k}（\texttt{5000}）,
+\texttt{10k}（\texttt{10000}）です。中国式の値は
+\texttt{heaven}, \texttt{earth}, \texttt{human}, \texttt{goose} です。
+\texttt{\textbackslash mjsetup\{stick-style=ends\}} で日本語・中国式の点棒を
+両端に点がある様式へ切り替えられます（既定は \texttt{center}）。
+場風牌は \zjcmd{mjwind}\texttt{\{}\mjmpsz{E}\texttt{\}} などで描き、\texttt{first-dealer-marker=auto}
+の起家マーカーにも使われます。
+
+\begin{CodeExample}[点棒と場風牌]
+  \result{\mjsticksmall{10k}\quad\mjsticksmall{5k}\quad\mjsticksmall{1k}\quad
+    \mjsticksmall{500}\quad\mjsticksmall{100}}
+  \par\medskip
+  \mjwind{E}\quad\mjwind{S}\quad\mjwind{W}\quad\mjwind{N}
+  \codesrc{\texttt{\string\mjstick\{10k\}\string\quad
+    \string\mjstick\{5k\}\string\quad\string\mjstick\{1k\}\string\quad
+    \string\mjstick\{500\}\string\quad\string\mjstick\{100\}\\
+    \string\mjwind\{}\mjmpsz{E}\texttt{\}\string\mjwind\{}\mjmpsz{S}\texttt{\}\string\mjwind\{}\mjmpsz{W}\texttt{\}\string\mjwind\{}\mjmpsz{N}\texttt{\}}}
+\end{CodeExample}
+
+\section{牌の背の色}
+
+牌の背 \mjmpsz{X} の色は \zjcmd{mjsetup}\texttt{\{back-color=\meta{name}\}} で
+選びます。値は \texttt{none}（既定の白い牌体）、\texttt{red},
+\texttt{green}, \texttt{blue}, \texttt{yellow}, \texttt{purple},
+\texttt{orange}, \texttt{black}, \texttt{white} です。牌卓では
+\texttt{tiles=\{back-color=red\}} のように指定します。色が変わるのは
+牌の背だけで、牌の表面は白い牌体のままです。\texttt{tiles.back-color} と
+\texttt{tiles.back-image} は同時に指定できません。
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+値 & 見本 \\
+\midrule
+\texttt{none}   & {\mjsetup{back-color=none}\mjtiles{X}} \\
+\texttt{red}    & {\mjsetup{back-color=red}\mjtiles{X}} \\
+\texttt{green}  & {\mjsetup{back-color=green}\mjtiles{X}} \\
+\texttt{blue}   & {\mjsetup{back-color=blue}\mjtiles{X}} \\
+\texttt{yellow} & {\mjsetup{back-color=yellow}\mjtiles{X}} \\
+\texttt{purple} & {\mjsetup{back-color=purple}\mjtiles{X}} \\
+\texttt{orange} & {\mjsetup{back-color=orange}\mjtiles{X}} \\
+\texttt{black}  & {\mjsetup{back-color=black}\mjtiles{X}} \\
+\texttt{white}  & {\mjsetup{back-color=white}\mjtiles{X}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{用語早見表}
+
+\begin{tcolorbox}[breakable, colback=blue!4, colframe=blue!50!black,
+  title={\small 用語早見表（麻雀とローカライズキー）}]
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}
+  >{\raggedright\arraybackslash}p{0.21\linewidth}X@{}}
+\toprule
+用語 & 記法 / キー & 説明 \\
+\midrule
+牌 & \texttt{\textbackslash mjtiles} & 行内に牌を並べる；\texttt{\textbackslash mjhand} は手牌を中央揃えで組む \\
+手牌 & \texttt{hand=...} & 牌卓の席の門前の手牌（MPSZ 記法） \\
+副露 & \texttt{melds=...} & チー・ポン・カン；組の区切りは \texttt{;} または \texttt{,} \\
+河（捨て牌） & \texttt{river=...} & 捨て牌の並び；1 行 6 項目、\texttt{\textbar} で強制改行 \\
+花牌 & \texttt{flowers=...} & \mjmpsz{Spr}--\mjmpsz{Chr} または \mjmpsz{1f}--\mjmpsz{8f}；MCR は全 8 枚 \\
+牌の背 & \mjmpsz{X} & 牌の背；\texttt{tiles} グループの \texttt{back-color}/\texttt{back-image} または
+  \texttt{\textbackslash mjsetup\{back-color=...\}} で色を変更 \\
+マスク & \texttt{<...>} & 灰色半透明のマスク。引いた牌・捨てた牌・未定の牌などを表す \\
+横向き & \mjmpsz{-5p} & 他席から鳴いた牌；組全体は \mjmpsz{-123s} \\
+重ね & \mjmpsz{=111p} & 大明槓・加槓の重ね牌；加槓は \mjmpsz{7=77p} \\
+暗槓 & \mjmpsz{Cq5p} & 暗槓 4 枚；\mjmpsz{X55pX} とも書ける \\
+赤牌 & \mjmpsz{r5p} / \mjmpsz{0p} & 赤五；字牌の赤牌は \mjmpsz{r5z}（\mjmpsz{rWh}） \\
+場風 & \texttt{round.wind} & 東/南/西/北；ラベル \texttt{label/round/wind/*} \\
+局番号 & \texttt{round.number} & 1--4；ラベル \texttt{label/round/number/*} \\
+自風 & \texttt{self-wind} & 自分の席の風；ほかの席は反時計回りに下家・対面・上家 \\
+本場 & \texttt{counters.honba} & パネルラベル \texttt{label/table/cont} \\
+供託 & \texttt{counters.\allowbreak kyoutaku} & パネルラベル \texttt{label/table/bet} \\
+残り & \texttt{rest.base} & 自動基数 136（三麻 108）；MCR は 144 \\
+起家マーカー & \texttt{first-dealer-marker} & \texttt{auto} は局番号から起家を追跡、\texttt{none} や空は描かない \\
+対局記録 & \texttt{mjrecord} 環境 & 四行式牌譜；行ラベルと列注記の見出しは \texttt{label/record/*}、マークは \texttt{mark/record/*} \\
+\bottomrule
+\end{tabularx}
+\end{tcolorbox}
+
+\section{落とし穴とよくある質問}
+
+\begin{itemize}
+  \item \textbf{日本語の文字が欠ける}
+        XeLaTeX で \texttt{xeCJK} を読み込み、\texttt{Noto Serif CJK JP}、
+        \texttt{Noto Sans CJK JP}、\texttt{Noto Sans Mono CJK JP} を設定してください。
+        ログに \texttt{Missing character} がないか確認します。
+  \item \textbf{行内の牌が CJK のベースラインから浮く／沈む}
+        既定の \texttt{inline-align=math}（\pkg{graphbox} \texttt{align=c}）は
+        CJK のベースラインに対して低く見えます。
+        \zjcmd{mjsetup}\texttt{\{inline-height=3ex, inline-align=auto\}} とすると、
+        現在のフォントメトリクスに合わせて牌の下端がベースラインの下
+        \texttt{inline-drop}（既定 0.1\,em）に来るよう自動調整されます。
+        \texttt{inline-drop} を変えるか、\texttt{inline-raise} で微調整できます。
+        フォントサイズを変えても自動的に追従します。独自のラッパーは作らず、
+        \zjcmd{mjtiles} を直接使います。
+  \item \textbf{東一局 が East 1 のままになる}
+        \texttt{label/round/wind/east}、\texttt{label/round/number/1} と
+        \texttt{format/round} を設定し、牌卓の前に \zjcmd{mjsetlocale} を呼んでください。
+        局番号が 1--4 の外なら数字のまま表示されます。
+  \item \textbf{MCR の 東風東 とリーチの 東一局 が混ざる}
+        \zjcmd{mjsetlocale} は文書全体に適用されます。MCR の後でリーチに戻すときは、
+        変更したキーをすべて上書きし、牌セットも戻します。
+  \item \textbf{古いフラットキーを使っている}
+        旧式のフラットキーは 1.1.0 では受理されません。新しい文書では
+        \texttt{self-wind}, \texttt{round=\{\dots\}}, \texttt{counters=\{\dots\}},
+        \texttt{rest=\{\dots\}}, \texttt{tiles=\{\dots\}}, \texttt{table=\{\dots\}},
+        \texttt{panel=\{\dots\}}, \texttt{first-dealer-marker}、席の
+        \texttt{panel-label} と \texttt{hand-state=revealed} を使います。
+        対局記録では \texttt{mjrecord} 環境を使い、
+        データキーは \texttt{deal}, \texttt{draw}, \texttt{discard}, \texttt{final},
+        \texttt{notes}、グループは \texttt{tiles}, \texttt{layout}, \texttt{labels},
+        \texttt{marks} です。
+  \item \textbf{中央パネルの行やテキストが出ない}
+        \texttt{panel.rows} が表示する行を決めます。\texttt{auto} はデータを見る
+        プリセットで、明示リストは可視性だけを決めます。\texttt{panel.text} を
+        表示するには \texttt{rows} に \texttt{text} を含めます。\texttt{panel.round-text}
+        は自動の局名行を置き換えますが（\texttt{round} 行の表示が必要）、
+        座席ラベルやほかの行には影響しません。
+        色は \texttt{panel.background} と \texttt{panel.foreground} です。
+  \item \textbf{三麻で警告が出る}
+        \texttt{players=3} で北の席は空になります。東家の視点では \texttt{prev} が
+        北に当たるので、\texttt{prev} にデータを渡さないでください。渡すと警告が出て
+        無視されます。\texttt{rest=\{base=auto\}} は三麻では 108 枚を基準にします。
+  \item \textbf{記録マークを日本語にしたい}
+        文字・記号を問わず、すべての記録マークは \texttt{mark/record/*} で設定します。
+        キーは \texttt{chii}, \texttt{pon}, \texttt{kan}, \texttt{ron}, \texttt{tsumo},
+        \texttt{riichi}, \texttt{dealt-in}, \texttt{tenpai}, \texttt{tenpai-declined},
+        \texttt{one-shanten}, \texttt{two-shanten}, \texttt{tsumogiri}, \texttt{blank} で、
+        値は任意の \TeX{} です。文書全体には \zjcmd{mjsetlocale}、個々の記録には
+        \texttt{marks=\{\dots\}} で設定します。行見出しと列注記の見出しは
+        \texttt{label/record/*} で変わります。
+  \item \textbf{\zjcmd{mjgetcontext} でエラーになる。}
+        局のキーは \texttt{format/round}, \texttt{panel.round-text}, \texttt{panel.text}
+        でのみ使え、カウンタのキーは \texttt{format/table/*} でのみ使えます。
+        コンテキストが違うとエラーです。\zjcmd{mjgetlocale} は未知のキーでエラーに
+        なります。
+  \item \textbf{\zjcmd{mjsetlocale} の設定がグループを抜けると消える？}
+        消えません。ラベルと書式テンプレートは文書共有のレジストリに書き込まれ、
+        \zjcmd{mjsetlocale} の設定は TeX グループの終了では復元されません。
+        一方、\zjcmd{mjsetup} の設定は現在の TeX グループに限定されます。
+  \item \textbf{牌譜の注釈ブロックが出ない？}
+        まず \texttt{notes} キーが \texttt{mjrecord} 環境本体にあるか確認してください。
+        列注記があれば注釈ブロックは表の下へ自動的に出力されます。\texttt{notes} の列番号は
+        1--\texttt{layout.columns} の範囲に収める必要があり、範囲外は
+        \texttt{record/note-out-of-range} 警告で無視されます。
+  \item \textbf{ログに \texttt{record/columns-expanded} や \texttt{record/columns-invalid} が出る？}
+        \texttt{draw}/\texttt{discard} の項目数が \texttt{layout.columns} を超えると列数が自動拡張され
+        警告が出ます。\texttt{layout.columns} を正の整数にすれば防げます。値が不正な場合は既定の
+        20 列が使われます。列注記は自動拡張後の最終列数で検証されます。
+  \item \textbf{ローカライズラベルが反映されない、unknown key 警告が出る？}
+        牌卓や \texttt{mjrecord} の前に \texttt{\textbackslash mjsetlocale} を呼び、キー名が
+        \texttt{label/*}、\texttt{mark/*}、\texttt{format/*} にあるか確認してください。
+        列注記の見出しのコロンは値に含めます（例：\texttt{label/record/notes=注釈:}）。記録ごとの
+        \texttt{labels}/\texttt{marks} はその記録だけに適用され、未知キーは
+        \texttt{localisation/unknown-key} 警告で無視されます。\zjcmd{mjgetlocale} で現在値を
+        読み戻せます；未知キーはエラーになります。
+  \item \textbf{牌が大きすぎる／小さすぎる、または牌卓がページからはみ出す？}
+        インライン牌は \texttt{inline-height}（既定 3ex）と \texttt{inline-align=auto}、
+        手牌は \texttt{display-height}（既定 5ex）、牌卓は
+        \texttt{tiles=\{height=...\}} で調整します。\texttt{table.fit} は
+        \texttt{width} と \texttt{scale} のどちらか一方だけ、\texttt{tiles.back-color} と
+        \texttt{tiles.back-image} もどちらか一方だけ指定できます（両方指定するとエラー）。
+  \item \textbf{中央パネルの文字行や独自局名が出ない？}
+        \texttt{panel.text} は \texttt{panel.rows} に \texttt{text} を含めたときだけ表示され、
+        \texttt{panel.round-text} は \texttt{round} 行を表示しているときだけ有効です。
+        条件を満たさない場合は警告が出て無視されます。三麻で \texttt{players=3} にするときは、
+        空の北席に解決される席（東家視点では \texttt{prev}）にデータを渡さないでください。
+  \item \textbf{完全な中国語／日本語のキー一覧や例がほしい？}
+        本ガイドとマニュアル \href{mahjongkit.pdf}{mahjongkit.pdf} を参照してください。
+        マニュアルの \emph{Localisation guides} 節に、中国語ガイド、日本語ガイド、
+        中国語版マニュアルへの入口があります。
+\end{itemize}
+
+\section{互換ラッパー}
+
+古い文書には次の互換ラッパーが出てくることがあります。新しい文書では
+\zjcmd{mjsetlocale} を優先してください。本ガイドはこれを実行しません。
+
+\begin{itemize}
+  \item \texttt{\textbackslash mjsettablenames}：
+    場風ラベル（\texttt{label/round/wind/*}）とカウンタラベル
+    （\texttt{label/table/*}）だけを書き換えます。\texttt{format/*} や
+    座席ラベル \texttt{label/table/seat/*} は変更しません。座席ラベルは座席キー
+    \texttt{panel-label} で設定します。
+  \item {\sloppy
+    \zjcmd{mjgetcontext} の局情報キーは \texttt{format/round}、\allowbreak
+    \texttt{panel.round-text}、\allowbreak\texttt{panel.text} で使え、カウンタキー
+    \texttt{stat-label} / \allowbreak\texttt{stat-number} は
+    \texttt{format/table/*} でのみ使えます。局番号が 1--4 の外なら十進数字に戻ります。
+    \par}
+  \item 中国語のレシピは「mahjongkit 中文本地化指南」
+    \href{mahjongkit-i18n-zh.pdf}{mahjongkit-i18n-zh.pdf} を参照してください。
+    完全なキー一覧、既定値、記録マーク、エラー条件は
+    \href{mahjongkit.pdf}{mahjongkit.pdf} と \href{README.md}{README.md} にあります。
+\end{itemize}
+
+\end{documentation}
+\end{document}

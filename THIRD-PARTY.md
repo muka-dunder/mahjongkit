@@ -1,14 +1,13 @@
 # Third-party assets and licences
 
 The `mahjongkit` source code and documentation are distributed under the LaTeX
-Project Public License (LPPL) 1.3 or later.  `LICENSE` at the root of the
-repository contains the full LPPL 1.3c text.  Development scripts under
-`tests/` and `tools/` are also provided under LPPL 1.3 or later, except for
-any third-party assets they reference or contain.  `tools/` is maintainer
-development tooling kept in the private development repository and is not
-included in the public source repository or release archives; `tests/` is
-included in the source bundle `mahjongkit.zip`, while `mahjongkit.tds.zip` is the
-installable TDS tree.
+Project Public License (LPPL) 1.3 or later.  `LICENSE` contains the full LPPL
+1.3c text.  The test suite under `tests/`, maintainer tooling under `tools/`,
+and showcase sources/scripts under `showcase/` are also provided under LPPL
+1.3 or later, except for any third-party assets they reference or contain.
+These directories are included in the source distribution
+(`mahjongkit.zip`), but not in the CTAN upload or TDS bundle
+(`mahjongkit.tds.zip`).
 
 The bundled tile artwork is derived from third-party fonts whose licence terms
 are described below.  They permit use, copying, modification, and
@@ -61,15 +60,26 @@ from the **I.Mahjong** font family by 內木一郎 (SyaoranHinata):
 The I.Mahjong repository distributes the fonts under the M+ font licence,
 reproduced below.
 
-## Other bundled artwork
+## Other artwork
 
-`mahjongkit-bg.pdf`, `mahjongkit-sticks.pdf`, `mahjongkit-wind-markers.pdf`,
-`mahjongkit-symbols.pdf`, `mahjongkit-veil.pdf`, `mahjongkit-veil-face.pdf`, and
-`mahjongkit-back.pdf` are original package artwork or generated from the
-bundled background artwork, and are distributed under LPPL 1.3 or later.
-The documentation images under `mahjongkit-*.png` are original documentation
-artwork under LPPL 1.3 or later and are distributed with the package.  For
-this artwork, the distributed PDFs and PNGs are the preferred form for
+`mahjongkit-tile-bodies.pdf`, `mahjongkit-face-overlays.pdf`,
+`mahjongkit-sticks.pdf`, and `mahjongkit-auxiliary-symbols.pdf` are original
+package artwork or generated from the bundled background artwork, and are
+distributed under LPPL 1.3 or later.
+
+The documentation images `mahjongkit-banner.png` and the
+`mahjongkit-gallery-*.png` files are original documentation artwork under LPPL
+1.3 or later and are distributed with the package.
+`mahjongkit-social-preview.png` is original repository documentation artwork
+under LPPL 1.3 or later; it is included in the source distribution but not in
+the CTAN or TDS bundles.
+
+The showcase seal `showcase/classical/assets/seal-riichi.pdf` and its TikZ
+source `showcase/classical/assets/_seal-riichi.tex` are original artwork under
+LPPL 1.3 or later and are included in the source distribution only; the fonts
+used to build the seal are not bundled.
+
+For PDF-only artwork, the distributed PDFs and PNGs are the preferred form for
 modification and serve as the Source Files for LPPL purposes.
 
 ## M+ font licence

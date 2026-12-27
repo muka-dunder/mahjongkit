@@ -1,0 +1,78 @@
+% tests/panel-counters.tex
+%
+% Per-counter central-panel visibility: panel.rows accepts honba and
+% kyoutaku independently.  Text and stick display modes are both covered.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+
+\begin{document}
+
+% Page 1: honba only (text mode) -- Cont. present, Bet absent.
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=1, kyoutaku=2}, stick-stack=none,
+  panel={rows={round,honba}},
+  self={hand-count=0}, next={hand-count=0},
+  opposite={hand-count=0}, prev={hand-count=0},
+\end{mjtable}
+\clearpage
+
+% Page 2: kyoutaku only (text mode) -- Bet present, Cont. absent.
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=1, kyoutaku=2}, stick-stack=none,
+  panel={rows={round,kyoutaku}},
+  self={hand-count=0}, next={hand-count=0},
+  opposite={hand-count=0}, prev={hand-count=0},
+\end{mjtable}
+\clearpage
+
+% Page 3: neither counter row.
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=1, kyoutaku=2}, stick-stack=none,
+  panel={rows={round}},
+  self={hand-count=0}, next={hand-count=0},
+  opposite={hand-count=0}, prev={hand-count=0},
+\end{mjtable}
+\clearpage
+
+% Page 4: honba and kyoutaku together enable both.
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=1, kyoutaku=2}, stick-stack=none,
+  panel={rows={round,honba,kyoutaku}},
+  self={hand-count=0}, next={hand-count=0},
+  opposite={hand-count=0}, prev={hand-count=0},
+\end{mjtable}
+\clearpage
+
+% Page 5: stick mode, honba only -- 7 shown, kyoutaku 9 absent.
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=3},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=7, kyoutaku=9}, stick-stack=none,
+  panel={counter-display=sticks, rows={round,honba}},
+  self={hand-count=0}, next={hand-count=0},
+  opposite={hand-count=0}, prev={hand-count=0},
+\end{mjtable}
+\clearpage
+
+% Page 6: stick mode, kyoutaku only -- 9 shown, honba 7 absent.
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=3},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=7, kyoutaku=9}, stick-stack=none,
+  panel={counter-display=sticks, rows={round,kyoutaku}},
+  self={hand-count=0}, next={hand-count=0},
+  opposite={hand-count=0}, prev={hand-count=0},
+\end{mjtable}
+\typeout{PANELCOUNTERS-OK}
+\end{document}

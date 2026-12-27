@@ -1,9 +1,11 @@
 % tests/topview-keys.tex
 %
-% Key-surface regression for \mjtabletop: every table-level and per-seat key
-% documented in mahjongkit.pdf must be accepted, and the legacy synonyms must
-% still work.  The Makefile greps the log for "is unknown and is being
-% ignored", so a rename or a missing alias fails the test.
+% Key-surface regression for the redesigned tabletop API.  Every canonical
+% table-level and per-seat key, the grouped key families, the environment
+% form (\begin{mjtable}...\end{mjtable}) and the command form
+% (\begin{mjtable}...\end{mjtable}) must be accepted without warnings or errors.  The
+% Makefile greps the log for MJTOPVIEW-KEYS-OK and rejects any Package
+% mahjongkit Warning or Error.
 \documentclass{article}
 \usepackage[margin=1cm]{geometry}
 \usepackage{xcolor}
@@ -11,36 +13,115 @@
 \pagestyle{empty}
 \begin{document}
 
-\mjtabletop[
-  view=east, tile-height=1.6ex, tile-set=jp, tile-bg=false, back-color=red,
-  table-color=green!42!black, panel-fill=white, panel-text=black,
-  outer-band=true, dealer=auto, round-wind=E, round=1,
-  honba=2, kyoutaku=1, dora={4m,9s}, uradora={1p},
-  width=0.9\linewidth, count-tiles=true, total-tiles=144,
-  deposits=true, stick-deposits=true, players=4,
-  self={hand=123m456p7s//-123m, melds={-123m,5-55p}, river={1m,2m,3m},
-        flowers={Spr,Sum}, cover=false, score=25000, seat-label=E,
-        outer-label={Alice}, reveal=true, riichi=true, hand-count=10},
-  next={hand=123m456p7s, river={1p,2p}, flowers={Aut},
-        cover=true, score=25000, seat-label=S, outer-label=Bob,
-        reveal=true, riichi=false, hand-count=13},
-  opposite={hand=123m456p7s, river={1s,2s}, cover=false,
-            score=25000, seat-label=W, outer-label=Carol, reveal=false},
-  prev={hand=123m456p7s, river={1z,2z}, cover=false,
-        score=25000, seat-label=N, outer-label=Dave, reveal=false},
-]
+% Environment form: players=4, all grouped key families, all panel rows,
+% both hand-state values, hand-muted, hand-count=auto and an integer.
+\begin{mjtable}
+  players=4,
+  self-wind=east,
+  first-dealer-marker=auto,
+  round={wind=E, number=1},
+  counters={honba=2, kyoutaku=1},
+  dora-indicators={4m,9s},
+  uradora-indicators={1p},
+  rest={base=144},
+  tiles={set=jp, height=3ex, face-background=true, back-color=red},
+  table={background=green!42!black,
+         fit={width=0.9\linewidth},
+         outer-label-layout=band},
+  panel={background=white, foreground=black,
+         rows={round,honba,kyoutaku,dora-indicators,uradora-indicators,rest,text},
+         text={Custom\newline Panel},
+         round-text={\mjgetcontext{round-wind-label}~1},
+         counter-display=sticks},
+  self={hand=123m456p7s, melds={-123m,5-55p}, river={1m,2m,3m},
+        flowers={Spr,Sum}, score=25000, panel-label=E,
+        outer-label={Alice}, hand-state=revealed, hand-muted=false,
+        hand-count=auto, riichi=true},
+  next={hand=123m456p7s, melds={-789s}, river={1p,2p},
+        flowers={Aut}, score=25000, panel-label=S, outer-label=Bob,
+        hand-state=revealed, hand-muted=true, hand-count=13, riichi=false},
+  opposite={hand=123m456p7s, river={1s,2s}, score=25000,
+            panel-label=W, outer-label=Carol, hand-state=hidden,
+            hand-count=10},
+  prev={hand=123m456p7s, river={1z,2z}, score=25000,
+        panel-label=N, outer-label=Dave, hand-state=hidden,
+        hand-count=auto},
+\end{mjtable}
 
 \clearpage
 
-% Pre-1.3 spellings: wind-color / text-color / seat-wind / outer.
-\mjtabletop[
-  view=south, tile-height=1.6ex, wind-color=white, text-color=black,
-  round-wind=S, round=2, dealer=next,
-  self={hand=123m, score=25000, seat-wind=S, outer=Alice, reveal=true},
-  next={hand=123m, score=25000, seat-wind=W, outer=Bob, reveal=true},
-  opposite={hand=123m, score=25000, seat-wind=N, outer=Carol, reveal=true},
-  prev={hand=123m, score=25000, seat-wind=E, outer=Dave, reveal=true},
-]
+% Command form: scale fit, natural outer-label layout, image tile back,
+% face-background=false, rows=auto, numeric counters, rest base auto.
+\begin{mjtable}
+  players=4,
+  self-wind=south,
+  first-dealer-marker=next,
+  round={wind=S, number=2},
+  counters={honba=0, kyoutaku=0},
+  dora-indicators={1p},
+  uradora-indicators={2p},
+  rest={base=auto},
+  tiles={set=jp, height=3ex, face-background=false,
+         back-image=mahjongkit-tile-bodies.pdf},
+  table={background=none,
+         fit={scale=0.8},
+         outer-label-layout=natural},
+  panel={background=white, foreground=black,
+         rows=auto, counter-display=numbers},
+  self={hand=123m, score=25000, panel-label=south,
+        outer-label=Alice, hand-state=revealed, hand-count=auto},
+  next={hand=123m, score=25000, panel-label=west,
+        outer-label=Bob, hand-state=hidden, hand-count=10},
+  opposite={hand=123m, score=25000, panel-label=north,
+            outer-label=Carol, hand-state=hidden, hand-count=auto},
+  prev={hand=123m, score=25000, panel-label=east,
+        outer-label=Dave, hand-state=hidden, hand-count=13},
+\end{mjtable}
+
+\clearpage
+
+% Sanma with self-wind=west: next resolves to the empty North seat, so it
+% is omitted.  Covers first-dealer-marker=opposite and rest base auto.
+\begin{mjtable}
+  players=3,
+  self-wind=west,
+  first-dealer-marker=opposite,
+  round={wind=W, number=3},
+  counters={honba=1, kyoutaku=2},
+  rest={base=auto},
+  tiles={set=jp, height=3ex},
+  table={background=green!42!black, fit={width=0.8\linewidth}},
+  panel={background=white, foreground=black,
+         rows={round,honba,kyoutaku,rest}, counter-display=numbers},
+  self={hand=123m456p7s, river={1m,2m}, score=30000,
+        panel-label=west, outer-label=W, hand-state=revealed},
+  opposite={hand=123m456p7s, river={3p,4p}, score=30000,
+            panel-label=east, outer-label=E, hand-state=revealed},
+  prev={hand=123m456p7s, river={7s,8s}, score=30000,
+        panel-label=south, outer-label=S, hand-state=hidden, hand-count=10},
+\end{mjtable}
+
+\clearpage
+
+% self-wind=north, first-dealer-marker=none, explicit panel round-text
+% with the round row selected, explicit hidden self hand.
+\begin{mjtable}
+  players=4,
+  self-wind=north,
+  first-dealer-marker=none,
+  round={wind=N, number=4},
+  tiles={set=jp, height=3ex},
+  table={background=green!42!black, fit={width=0.8\linewidth}},
+  panel={rows={round}, round-text={North 4}},
+  self={hand=123m, score=25000, panel-label=north, outer-label=Alice,
+        hand-state=hidden},
+  next={hand=123m, score=25000, panel-label=east, outer-label=Bob,
+        hand-state=revealed},
+  opposite={hand=123m, score=25000, panel-label=south,
+            outer-label=Carol, hand-state=hidden},
+  prev={hand=123m, score=25000, panel-label=west, outer-label=Dave,
+        hand-state=hidden},
+\end{mjtable}
 
 \typeout{MJTOPVIEW-KEYS-OK}
 \end{document}

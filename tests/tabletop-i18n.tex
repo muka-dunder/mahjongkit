@@ -1,0 +1,170 @@
+% tests/tabletop-i18n.tex
+%
+% CJK tabletop localisation coverage (Chinese Simplified and Japanese):
+% \mjsetlocale labels/format templates, \mjgetcontext in format/round,
+% format/table/* and panel.text, \mjgetlocale readback, and switching the
+% shared locale state between zh -> ja -> restored English.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKfamilyfont{zh}{Noto Serif CJK SC}
+\setCJKfamilyfont{ja}{Noto Serif CJK JP}
+\newcommand{\zh}{\CJKfamily{zh}}
+\newcommand{\ja}{\CJKfamily{ja}}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+
+\begin{document}
+
+% --- Page 1: Simplified Chinese riichi labels and templates -----------------
+\mjsetlocale{
+  label/round/wind/east={\zh 东}, label/round/wind/south={\zh 南},
+  label/round/wind/west={\zh 西}, label/round/wind/north={\zh 北},
+  label/round/number/1={\zh 一}, label/round/number/2={\zh 二},
+  label/round/number/3={\zh 三}, label/round/number/4={\zh 四},
+  format/round=%
+    {\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}\zh 局},
+  label/table/cont={\zh 本场}, label/table/bet={\zh 供托},
+  label/table/rest={\zh 余牌},
+  label/table/seat/east={\zh 东}, label/table/seat/south={\zh 南},
+  label/table/seat/west={\zh 西}, label/table/seat/north={\zh 北},
+  format/table/cont={\mjgetcontext{stat-label}~\mjgetcontext{stat-number}},
+  format/table/bet={\mjgetcontext{stat-label}~\mjgetcontext{stat-number}},
+  format/table/rest={\mjgetcontext{stat-label}:\mjgetcontext{stat-number}},
+}
+\noindent GETLOCALE-ZH=\mjgetlocale{label/round/wind/east}\par
+\begin{mjtable}
+  self-wind=east, players=4,
+  round={wind=E, number=1},
+  counters={honba=2, kyoutaku=1},
+  rest={base=136}, dora-indicators={5p}, uradora-indicators={1m},
+  tiles={height=2ex},
+  table={fit={width=0.62\linewidth}},
+  panel={rows={round,honba,kyoutaku,rest}},
+  first-dealer-marker=auto,
+  self={hand=123m, river={1m}, score=25000, hand-state=revealed, riichi=true},
+  next={hand=123m, river={2p}, score=25000, hand-state=revealed},
+  opposite={hand=123m, river={3s}, score=25000, hand-state=revealed},
+  prev={hand=123m, river={4z}, score=25000, hand-state=revealed},
+\end{mjtable}
+\clearpage
+
+% --- Page 2: Simplified Chinese MCR labels (东风东) ------------------------
+\mjsetlocale{
+  label/round/wind/east={\zh 东风}, label/round/wind/south={\zh 南风},
+  label/round/wind/west={\zh 西风}, label/round/wind/north={\zh 北风},
+  label/round/number/1={\zh 东}, label/round/number/2={\zh 南},
+  label/round/number/3={\zh 西}, label/round/number/4={\zh 北},
+  format/round=%
+    {\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}},
+  label/table/rest={\zh 余牌},
+  format/table/rest={\mjgetcontext{stat-label}:\mjgetcontext{stat-number}},
+}
+\begin{mjtable}
+  self-wind=east,
+  round={wind=E, number=1}, rest={base=144},
+  tiles={height=2ex},
+  table={fit={width=0.62\linewidth}},
+  panel={rows={round,rest}},
+  self={hand=123m, river={1m}, score=0, hand-state=revealed},
+  next={hand=123m, river={2p}, score=0, hand-state=revealed},
+  opposite={hand=123m, river={3s}, score=0, hand-state=revealed},
+  prev={hand=123m, river={4z}, score=0, hand-state=revealed},
+\end{mjtable}
+\clearpage
+
+% --- Page 3: MCR South 2 (南风南) --------------------------------------------
+\begin{mjtable}
+  self-wind=east,
+  round={wind=S, number=2}, rest={base=144},
+  tiles={height=2ex},
+  table={fit={width=0.62\linewidth}},
+  panel={rows={round,rest}},
+  self={hand=123m, river={1m}, score=0, hand-state=revealed},
+\end{mjtable}
+\clearpage
+
+% --- Page 4: Japanese riichi labels and counter templates -------------------
+\mjsetlocale{
+  label/round/wind/east={\ja 東}, label/round/wind/south={\ja 南},
+  label/round/wind/west={\ja 西}, label/round/wind/north={\ja 北},
+  label/round/number/1={\ja 一}, label/round/number/2={\ja 二},
+  label/round/number/3={\ja 三}, label/round/number/4={\ja 四},
+  format/round=%
+    {\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}\ja 局},
+  label/table/cont={\ja 本場}, label/table/bet={\ja 供託},
+  label/table/rest={\ja 残り},
+  label/table/seat/east={\ja 東}, label/table/seat/south={\ja 南},
+  label/table/seat/west={\ja 西}, label/table/seat/north={\ja 北},
+  format/table/cont={\mjgetcontext{stat-label}:\mjgetcontext{stat-number}},
+  format/table/bet={\mjgetcontext{stat-label}:\mjgetcontext{stat-number}},
+  format/table/rest={\mjgetcontext{stat-label}:\mjgetcontext{stat-number}},
+}
+\noindent GETLOCALE-JA=\mjgetlocale{label/round/wind/east}\par
+\begin{mjtable}
+  self-wind=east, players=4,
+  round={wind=E, number=1},
+  counters={honba=2, kyoutaku=1},
+  rest={base=136},
+  tiles={height=2ex},
+  table={fit={width=0.62\linewidth}},
+  panel={rows={round,honba,kyoutaku,rest}},
+  self={hand=123m, river={1m}, score=25000, hand-state=revealed},
+  next={hand=123m, river={2p}, score=25000, hand-state=revealed},
+  opposite={hand=123m, river={3s}, score=25000, hand-state=revealed},
+  prev={hand=123m, river={4z}, score=25000, hand-state=revealed},
+\end{mjtable}
+\clearpage
+
+% --- Page 5: Japanese South 2 plus panel text with \mjgetcontext ------------
+\begin{mjtable}
+  self-wind=east, players=4,
+  round={wind=S, number=2},
+  rest={base=136},
+  tiles={height=2ex},
+  table={fit={width=0.62\linewidth}},
+  panel={rows={round,text},
+         text={{\ja 配牌}\newline
+               \mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}%
+               \newline
+               \mjgetcontext{round-wind}\mjgetcontext{round-number}}},
+  self={hand=123m, river={1m}, score=25000, hand-state=revealed},
+  next={hand=123m, river={2p}, score=25000, hand-state=revealed},
+\end{mjtable}
+\clearpage
+
+% --- Page 6: restore the default English labels/formats ---------------------
+\mjsetlocale{
+  label/round/wind/east=East, label/round/wind/south=South,
+  label/round/wind/west=West, label/round/wind/north=North,
+  label/round/number/1=1, label/round/number/2=2,
+  label/round/number/3=3, label/round/number/4=4,
+  format/round=%
+    {\mjgetcontext{round-wind-label}\nobreakspace\mjgetcontext{round-number-label}},
+  label/table/cont=Cont., label/table/bet=Bet, label/table/rest=Rest,
+  label/table/seat/east=E, label/table/seat/south=S,
+  label/table/seat/west=W, label/table/seat/north=N,
+  format/table/cont=%
+    {\mjgetcontext{stat-label}\nobreakspace\mjgetcontext{stat-number}},
+  format/table/bet=%
+    {\mjgetcontext{stat-label}\nobreakspace\mjgetcontext{stat-number}},
+  format/table/rest=%
+    {\mjgetcontext{stat-label}\nobreakspace\mjgetcontext{stat-number}},
+}
+\noindent GETLOCALE-EN=\mjgetlocale{label/round/wind/east}\par
+\begin{mjtable}
+  self-wind=east, players=4,
+  round={wind=E, number=1},
+  counters={honba=0, kyoutaku=0},
+  rest={base=136},
+  tiles={height=2ex},
+  table={fit={width=0.62\linewidth}},
+  panel={rows={round,honba,kyoutaku,rest}},
+  self={hand=123m, river={1m}, score=25000, hand-state=revealed},
+  next={hand=123m, river={2p}, score=25000, hand-state=revealed},
+  opposite={hand=123m, river={3s}, score=25000, hand-state=revealed},
+  prev={hand=123m, river={4z}, score=25000, hand-state=revealed},
+\end{mjtable}
+\end{document}

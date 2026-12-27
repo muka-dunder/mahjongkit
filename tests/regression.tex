@@ -115,5 +115,47 @@
   \typeout{REG-WIND-TABULAR=FAIL}
 \fi
 
+% The first-dealer-marker=auto marker marks the fixed first dealer, whose
+% current seat wind rotates with the round number (round.wind does not shift it).
+\ExplSyntaxOn
+\cs_set_protected:Npn \mjreg_dealer_check:nnn #1#2#3
+  {
+    \tl_set:Nn \l__mjtabletop_round_wind_tl {#2}
+    \int_set:Nn \l__mjtabletop_round_int {#3}
+    \__mjtabletop_derive_dealer:
+    \tl_if_eq:NnTF \l__mjtabletop_dealer_seat_tl {#1}
+      { \iow_term:x { REG-DEALER-#2#3=OK } }
+      { \iow_term:x { REG-DEALER-#2#3=FAIL } }
+  }
+\bool_set_false:N \l__mjtabletop_three_bool
+\mjreg_dealer_check:nnn {east}{E}{1}
+\mjreg_dealer_check:nnn {north}{E}{2}
+\mjreg_dealer_check:nnn {west}{E}{3}
+\mjreg_dealer_check:nnn {south}{E}{4}
+\mjreg_dealer_check:nnn {east}{S}{1}
+\mjreg_dealer_check:nnn {north}{S}{2}
+\bool_set_true:N \l__mjtabletop_three_bool
+\mjreg_dealer_check:nnn {east}{E}{1}
+\mjreg_dealer_check:nnn {west}{E}{2}
+\mjreg_dealer_check:nnn {south}{E}{3}
+\bool_set_false:N \l__mjtabletop_three_bool
+% hand-count=auto derives 13 - 3*Nmeld; hand-state maps to reveal state.
+\__mjtabletop_set_player:nn {east}
+  {hand=123m, melds={-123m,5-55p}, hand-count=auto, hand-state=revealed}
+\prop_get:NnN \l__mjtabletop_players_prop {east-count} \l_tmpa_tl
+\str_if_eq:VnTF \l_tmpa_tl {7}
+  { \iow_term:n {REG-HAND-AUTO-COUNT=OK} }
+  { \iow_term:n {REG-HAND-AUTO-COUNT=FAIL} }
+\prop_get:NnN \l__mjtabletop_players_prop {east-reveal} \l_tmpa_tl
+\str_if_eq:VnTF \l_tmpa_tl {true}
+  { \iow_term:n {REG-HAND-STATE-REVEALED=OK} }
+  { \iow_term:n {REG-HAND-STATE-REVEALED=FAIL} }
+\__mjtabletop_set_player:nn {north} {hand=123m, hand-state=hidden}
+\prop_get:NnN \l__mjtabletop_players_prop {north-reveal} \l_tmpa_tl
+\str_if_eq:VnTF \l_tmpa_tl {true}
+  { \iow_term:n {REG-HAND-STATE-HIDDEN=FAIL} }
+  { \iow_term:n {REG-HAND-STATE-HIDDEN=OK} }
+\ExplSyntaxOff
+
 \typeout{REG-OK}
 \end{document}

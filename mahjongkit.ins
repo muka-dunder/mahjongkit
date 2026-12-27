@@ -13,15 +13,17 @@
 %
 % The Current Maintainer of this work is Muka Ngae.
 %
-% This work consists of the files mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty, mahjongkit-zh.tex,
-% README.md, THIRD-PARTY.md, LICENSE, Makefile, build.lua,
-% tests/*, tools/*, mahjongkit-*.png, mahjongkit-*.pdf, and the derived files
-% mahjongkit.sty, mahjongkit.pdf, and packaged archives.  (The maintainer tooling
-% under tools/ is not included in the public source snapshot or release
-% archives; the tile sheets are not part of the LPPL-licensed work.)
+% This work consists of the files mahjongkit.dtx, mahjongkit.ins,
+% mahjongkitdoc.sty, mahjongkit-zh.tex, mahjongkit-i18n-zh.tex,
+% mahjongkit-i18n-ja.tex, README.md, THIRD-PARTY.md, LICENSE,
+% Makefile, build.lua, tests/*, tools/*, showcase/*, mahjongkit-*.png,
+% mahjongkit-*.pdf, and the derived files mahjongkit.sty, mahjongkit.pdf,
+% and packaged archives.  tests/*, tools/*, and showcase/* are included in
+% the source distribution but not in the CTAN/TDS bundles; the tile sheets
+% are not part of the LPPL-licensed work.
 %
 % The tile sheets mahjongkit-tiles-jp.pdf and mahjongkit-tiles-cn.pdf are third-party
-% derivative artwork distributed under the M+ font license terms; see
+% derivative artwork distributed under their upstream font licence terms; see
 % THIRD-PARTY.md.
 
 \input docstrip.tex
@@ -49,26 +51,44 @@ The Current Maintainer of this work is Muka Ngae.
 \generate{\file{mahjongkit.sty}{\from{mahjongkit.dtx}{package}}}
 
 \obeyspaces
-\Msg{*************************************************************}
-\Msg{*                                                           *}
-\Msg{* To finish the installation you have to move the following *}
-\Msg{* files into the proper directories searched by TeX:        *}
-\Msg{*                                                           *}
-\Msg{*     mahjongkit.sty        -> tex/latex/mahjongkit/mahjongkit.sty         *}
-\Msg{*     mahjongkit-tiles-jp.pdf  -> tex/latex/mahjongkit/mahjongkit-tiles-jp.pdf   *}
-\Msg{*     mahjongkit-tiles-cn.pdf  -> tex/latex/mahjongkit/mahjongkit-tiles-cn.pdf   *}
-\Msg{*     mahjongkit-*.pdf     -> tex/latex/mahjongkit/            *}
-\Msg{*                                                           *}
-\Msg{* Optional documentation/source files:                      *}
-\Msg{*     mahjongkit.pdf, README.md, THIRD-PARTY.md, LICENSE         *}
-\Msg{*                     -> doc/latex/mahjongkit/                   *}
-\Msg{*     mahjongkit-*.png     -> doc/latex/mahjongkit/            *}
-\Msg{*     mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty -> source/latex/mahjongkit/    *}
-\Msg{*                                                           *}
-\Msg{* To produce the documentation in a source checkout run      *}
-\Msg{* "make pdf" (or run xelatex on mahjongkit.dtx four times).     *}
-\Msg{*                                                           *}
-\Msg{* Happy TeXing!                                             *}
-\Msg{*                                                           *}
-\Msg{*************************************************************}
+\Msg{--------------------------------------------------------------}
+\Msg{ }
+\Msg{ To finish the installation you have to move the following}
+\Msg{ files into the proper directories searched by TeX:}
+\Msg{ }
+\Msg{ Runtime files -> tex/latex/mahjongkit/}
+\Msg{   mahjongkit.sty}
+\Msg{   mahjongkit-tiles-jp.pdf}
+\Msg{   mahjongkit-tiles-cn.pdf}
+\Msg{   mahjongkit-tile-bodies.pdf}
+\Msg{   mahjongkit-face-overlays.pdf}
+\Msg{   mahjongkit-sticks.pdf}
+\Msg{   mahjongkit-auxiliary-symbols.pdf}
+\Msg{ }
+\Msg{ Documentation files -> doc/latex/mahjongkit/}
+\Msg{   mahjongkit.pdf, mahjongkit-zh.tex, mahjongkit-zh.pdf}
+\Msg{   mahjongkit-i18n-zh.tex, mahjongkit-i18n-zh.pdf}
+\Msg{   mahjongkit-i18n-ja.tex, mahjongkit-i18n-ja.pdf}
+\Msg{   README.md, THIRD-PARTY.md, LICENSE}
+\Msg{   mahjongkit-banner.png, mahjongkit-gallery-tiles.png}
+\Msg{   mahjongkit-gallery-notation.png, mahjongkit-gallery-tabletop.png}
+\Msg{   mahjongkit-gallery-record.png, mahjongkit-gallery-symbols.png}
+\Msg{ }
+\Msg{ Source files -> source/latex/mahjongkit/}
+\Msg{   mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty}
+\Msg{ }
+\Msg{ The CTAN upload is a flat mahjongkit/ archive: the shipped files sit}
+\Msg{ at its root, and mahjongkit.sty is generated after unpacking.}
+\Msg{ The TDS bundle uses the tex/doc/source tree layout above.}
+\Msg{ }
+\Msg{ To produce the documentation from a source checkout, run}
+\Msg{ `make pdf', `make pdf-zh', and `make i18n-pdf'.  For the English}
+\Msg{ manual by hand, run xelatex on mahjongkit.dtx four times, with}
+\Msg{ `makeindex -o mahjongkit-keys.ind mahjongkit-keys.idx' between}
+\Msg{ the second and third passes; the Chinese manual uses the analogous}
+\Msg{ mahjongkit-zh-keys steps.}
+\Msg{ }
+\Msg{ Happy TeXing!}
+\Msg{ }
+\Msg{--------------------------------------------------------------}
 \endbatchfile

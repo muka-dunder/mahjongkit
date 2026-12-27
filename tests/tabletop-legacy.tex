@@ -1,0 +1,9 @@
+% tests/tabletop-legacy.tex
+%
+% Removed legacy tabletop keys are rejected as unknown configuration keys.
+% The shell driver compiles this fixture expecting a diagnostic, not a PDF.
+\documentclass{article}
+\usepackage{mahjongkit}
+\begin{document}
+\begin{mjtable}view=east\end{mjtable}
+\end{document}

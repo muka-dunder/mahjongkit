@@ -12,57 +12,72 @@
 \pagestyle{empty}
 \begin{document}
 
-% (1) Automatic rows, five dora, sticks, outer band and dealer.
-\mjtabletop[
-  view=east, tile-height=3ex, width=0.55\linewidth,
-  table-color=green!42!black, outer-band=true, dealer=auto,
-  round-wind=E, round=1, honba=2, kyoutaku=3,
-  dora={5p,5p,5p,5p,5p}, stick-deposits=true,
-  count-tiles=true, total-tiles=144,
-  self={hand=123m456p, score=25000, outer-label=Alice, reveal=true},
-  next={hand=123m456p, score=25000, outer-label=Bob, reveal=true},
-  opposite={hand=123m456p, score=25000, outer-label=Carol, reveal=true},
-  prev={hand=123m456p, score=25000, outer-label=Dave, reveal=true},
-]
+% (1) Automatic rows, five dora, sticks, band outer labels and dealer.
+\begin{mjtable}
+  self-wind=east, tiles={height=3ex},
+  table={background=green!42!black, outer-label-layout=band,
+         fit={width=0.55\linewidth}},
+  first-dealer-marker=auto,
+  round={wind=E, number=1}, counters={honba=2, kyoutaku=3},
+  dora-indicators={5p,5p,5p,5p,5p},
+  rest={base=144},
+  panel={counter-display=sticks,
+         rows={round,honba,kyoutaku,dora-indicators,rest}},
+  self={hand=123m456p, score=25000, outer-label=Alice},
+  next={hand=123m456p, score=25000, outer-label=Bob,
+        hand-state=revealed},
+  opposite={hand=123m456p, score=25000, outer-label=Carol,
+            hand-state=revealed},
+  prev={hand=123m456p, score=25000, outer-label=Dave,
+        hand-state=revealed},
+\end{mjtable}
 \clearpage
 
 % (2) Rotated view and custom two-line text (automatic rows suppressed).
-\mjtabletop[
-  view=south, tile-height=3ex, width=0.55\linewidth,
-  table-color=green!42!black,
-  round-wind=S, round=2, honba=1, kyoutaku=0,
-  center-text={East 1\newline Rest 49},
-  self={hand=123m456p, score=25000, reveal=true},
-  next={hand=123m456p, score=25000, reveal=true},
-  opposite={hand=123m456p, score=25000, reveal=true},
-  prev={hand=123m456p, score=25000, reveal=true},
-]
+\begin{mjtable}
+  self-wind=south, tiles={height=3ex},
+  table={background=green!42!black,
+         fit={width=0.55\linewidth}},
+  round={wind=S, number=2}, counters={honba=1, kyoutaku=0},
+  panel={rows={text}, text={East 1\newline Rest 49}},
+  self={hand=123m456p, score=25000},
+  next={hand=123m456p, score=25000, hand-state=revealed},
+  opposite={hand=123m456p, score=25000, hand-state=revealed},
+  prev={hand=123m456p, score=25000, hand-state=revealed},
+\end{mjtable}
 \clearpage
 
 % (3) Sanma: automatic rows with three indicators and stick deposits.
-\mjtabletop[
-  view=east, tile-height=3ex, width=0.55\linewidth,
-  table-color=green!42!black, players=3,
-  round-wind=E, round=1, honba=2, kyoutaku=1,
-  dora={5p,9s,3z}, stick-deposits=true,
-  count-tiles=true, total-tiles=108,
-  self={hand=123m456p, score=25000, reveal=true},
-  next={hand=123m456p, score=25000, reveal=true},
-  opposite={hand=123m456p, score=25000, reveal=true},
-]
+\begin{mjtable}
+  self-wind=east, tiles={height=3ex},
+  table={background=green!42!black,
+         fit={width=0.55\linewidth}},
+  players=3,
+  round={wind=E, number=1}, counters={honba=2, kyoutaku=1},
+  dora-indicators={5p,9s,3z},
+  rest={base=108},
+  panel={counter-display=sticks,
+         rows={round,honba,kyoutaku,dora-indicators,rest}},
+  self={hand=123m456p, score=25000},
+  next={hand=123m456p, score=25000, hand-state=revealed},
+  opposite={hand=123m456p, score=25000, hand-state=revealed},
+\end{mjtable}
 \clearpage
 
 % (4) Rotated view, numeric Cont./Bet./Rest rows and two indicators.
-\mjtabletop[
-  view=west, tile-height=3ex, width=0.55\linewidth,
-  table-color=green!42!black,
-  round-wind=E, round=1, honba=2, kyoutaku=1,
-  dora={5p,9s}, stick-deposits=false,
-  count-tiles=true, total-tiles=144,
-  self={hand=123m456p, score=25000, reveal=true},
-  next={hand=123m456p, score=25000, reveal=true},
-  opposite={hand=123m456p, score=25000, reveal=true},
-  prev={hand=123m456p, score=25000, reveal=true},
-]
+\begin{mjtable}
+  self-wind=west, tiles={height=3ex},
+  table={background=green!42!black,
+         fit={width=0.55\linewidth}},
+  round={wind=E, number=1}, counters={honba=2, kyoutaku=1},
+  dora-indicators={5p,9s},
+  rest={base=144},
+  panel={counter-display=numbers,
+         rows={round,honba,kyoutaku,dora-indicators,rest}},
+  self={hand=123m456p, score=25000},
+  next={hand=123m456p, score=25000, hand-state=revealed},
+  opposite={hand=123m456p, score=25000, hand-state=revealed},
+  prev={hand=123m456p, score=25000, hand-state=revealed},
+\end{mjtable}
 
 \end{document}

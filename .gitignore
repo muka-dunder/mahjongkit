@@ -344,35 +344,42 @@ TSWLatexianTemp*
 /tests/*.log
 /tests/*.dvi
 /tests/*.xdv
+/tests/*.hd
 /tests/*.out
 /tests/*.toc
 /tests/*.fls
-/tests/*.fdb-latexmk
+/tests/*.fdb_latexmk
+/tests/*.synctex*
 /tests/*-actual.txt
+/tests/i18n-zh.*
+/tests/i18n-ja.*
 /tests/__pycache__/
 tests/golden-actual.txt
 tests/cq-edge-actual.txt
+tests/tabletop-results/
 
 # Generated symmetry/visual reports and l3build workspace
 /symmetry-report/
 /symmetry-standalone/
 /build/
 
+# Showcase build outputs (PDFs, logs, previews)
+/showcase/build/
+
 # Local preview renders (scratch); package images stay tracked
 /*.png
 !/mahjongkit-*.png
 
-# Python bytecode (tools/)
+# Python bytecode and linter caches (tools/, tests/)
 __pycache__/
 *.pyc
-
-# Local test scratch
-/mjtopview-test*
+.ruff_cache/
 
 # VCS / local review tooling (not part of the package)
 /.opencode/
 /.jj/
 /.swarm/
+/docs/
 
 # OS / editor / merge clutter
 .DS_Store

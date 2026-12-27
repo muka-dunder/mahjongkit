@@ -12,13 +12,20 @@ cat > "$TMP/engine.tex" <<'EOF'
 \usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
-\mjtiles{123m<456p>}\par
+\mjtiles{123m<456p>}\quad\mjdie{3}\quad\mjdice{1,4}\par
 \mjhand{123m456p789s11z; -234s}\par
 \mjriver[cols=2]{1m,2m,3m}\par
-\mjmoves{init=123m,draw={1m,V},discard={2m,_},final=123m}\par
-\mjtabletop[view=east, tile-height=1.6ex,
-  self={hand=123m, cover=true}, next={river={1m,2m}},
-  opposite={river={3m}}, prev={river={4m}}]
+\begin{mjrecord}deal=123m,draw={1m,V},discard={2m,_},final=123m\end{mjrecord}\par
+\begin{mjrecord}
+  deal=123m,
+  draw={1m,V},
+  discard={2m,_},
+  final=123m
+\end{mjrecord}\par
+\begin{mjtable}self-wind=east, tiles={height=1.6ex},
+  first-dealer-marker=auto, dice={3,4},
+  self={hand=123m, hand-muted=true}, next={river={1m,2m}},
+  opposite={river={3m}}, prev={river={4m}}\end{mjtable}
 \end{document}
 EOF
 

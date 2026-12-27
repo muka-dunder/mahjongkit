@@ -2,8 +2,15 @@
 \usepackage{xcolor}\usepackage{mahjongkit}
 \begin{document}
 % whole-table geometry scale (Mahjonggame-style canvas scale)
-\mjtabletop[view=south, tile-height=2ex, scale=0.8, table-color=green!42!black,
-  round-wind=S, round=2, honba=0, dora={4m},
-  self={hand=123m456p789s11z22z,reveal=true}, next={hand=123m456p789s11z22z,reveal=true},
-  opposite={hand=123m456p789s11z22z,reveal=true}, prev={hand=123m456p789s11z22z,reveal=true}]
+\begin{mjtable}
+  self-wind=south, tiles={height=2ex},
+  table={background=green!42!black, fit={scale=0.8}},
+  round={wind=S, number=2}, counters={honba=0},
+  dora-indicators={4m},
+  panel={rows={round,honba,kyoutaku,dora-indicators}},
+  self={hand=123m456p789s11z22z},
+  next={hand=123m456p789s11z22z, hand-state=revealed},
+  opposite={hand=123m456p789s11z22z, hand-state=revealed},
+  prev={hand=123m456p789s11z22z, hand-state=revealed}
+\end{mjtable}
 \end{document}

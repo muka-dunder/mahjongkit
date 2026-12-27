@@ -9,17 +9,21 @@
 \usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
-\mjtabletop[
-  view=east, tile-height=1.6ex, count-tiles=true, total-tiles=136,
-  dora={1m,2m,3m,4m,5m},
-  self={hand=123m, reveal=true},
+\begin{mjtable}
+  self-wind=east, tiles={height=1.6ex},
+  rest={base=136},
+  panel={rows={rest,dora-indicators}},
+  dora-indicators={1m,2m,3m,4m,5m},
+  self={hand=123m},
   next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0}
-]
+\end{mjtable}
 \clearpage
-\mjtabletop[
-  view=east, tile-height=1.6ex, count-tiles=true, total-tiles=136,
-  dora={1m,2m,3m,4m,5m,6m, },
-  self={hand=123m, reveal=true},
+\begin{mjtable}
+  self-wind=east, tiles={height=1.6ex},
+  rest={base=136},
+  panel={rows={rest,dora-indicators}},
+  dora-indicators={1m,2m,3m,4m,5m,6m, },
+  self={hand=123m},
   next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0}
-]
+\end{mjtable}
 \end{document}

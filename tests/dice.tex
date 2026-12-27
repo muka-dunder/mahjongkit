@@ -1,0 +1,86 @@
+% tests/dice.tex
+%
+% Dice commands and tabletop placement: standalone JP/CN pip colour
+% conventions, current-dealer corner selection, cumulative placement when the
+% first-dealer marker shares the corner, multi-die rows, and sanma.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+
+\begin{document}
+
+\section*{Standalone dice}
+JP (red 1): \mjdie{1}\quad\mjdice{2,3,4,5,6}\par
+{\mjsetup{tile-set=cn} CN (red 1 and 4): \mjdie{1}\quad\mjdice{1,2,3,4,5,6}\par}
+
+\section*{Round 1: marker and dice share the dealer's corner}
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  first-dealer-marker=auto, dice={3,4},
+  self={hand=123m456p, score=25000},
+  next={hand-count=13, score=25000},
+  opposite={hand-count=13, score=25000},
+  prev={hand-count=13, score=25000},
+\end{mjtable}
+\clearpage
+
+\section*{Round 2: first-dealer marker and current dealer differ}
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=2},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  first-dealer-marker=auto, dice={3,4},
+  self={hand=123m456p, score=25000},
+  next={hand-count=13, score=25000},
+  opposite={hand-count=13, score=25000},
+  prev={hand-count=13, score=25000},
+\end{mjtable}
+\clearpage
+
+\section*{South view with a multi-die row and Chinese dice}
+\begin{mjtable}
+  self-wind=south, round={wind=east, number=1},
+  tiles={set=cn, height=2ex}, table={fit={width=0.5\linewidth}},
+  first-dealer-marker=auto, dice={1,2,3,4},
+  self={hand=123m456p, score=25000},
+  next={hand-count=13, score=25000},
+  opposite={hand-count=13, score=25000},
+  prev={hand-count=13, score=25000},
+\end{mjtable}
+\clearpage
+
+\section*{Sanma: East dealer is bottom}
+\begin{mjtable}
+  self-wind=east, players=3, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  first-dealer-marker=auto, dice={5,6},
+  self={hand=123m456p, score=35000},
+  next={hand-count=13, score=35000},
+  opposite={hand-count=13, score=35000},
+\end{mjtable}
+\clearpage
+
+\section*{North view, no marker: dealer at top-right corner}
+\begin{mjtable}
+  self-wind=north, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  dice={1,4},
+  self={hand=123m456p, score=25000},
+  next={hand-count=13, score=25000},
+  opposite={hand-count=13, score=25000},
+  prev={hand-count=13, score=25000},
+\end{mjtable}
+\clearpage
+
+\section*{Sanma West view: dealer at top-left, shared with starter}
+\begin{mjtable}
+  self-wind=west, players=3, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  first-dealer-marker=auto, dice={1,2,3},
+  self={hand=123m456p, score=35000},
+  opposite={hand-count=13, score=35000},
+\end{mjtable}
+\typeout{DICE-OK}
+\end{document}

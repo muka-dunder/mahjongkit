@@ -9,13 +9,15 @@
 \pagestyle{empty}
 \begin{document}
 \mjriver{"a|b"1m,"a,b"2m}\par
-\mjmoves{init=123m, draw={"a,b"1m,V}, discard={"c;d"2m,_}, final=123m}\par
-\mjtabletop[
-  view=east, tile-height=1.6ex, count-tiles=true,
-  dora={"a,b"1m},
+\begin{mjrecord}deal=123m, draw={"a,b"1m,V}, discard={"c;d"2m,_}, final=123m\end{mjrecord}\par
+\begin{mjtable}
+  self-wind=east, tiles={height=3ex},
+  rest={base=auto},
+  panel={rows={rest,dora-indicators}},
+  dora-indicators={"a,b"1m},
   self={hand={"a//b"1m}, melds={"a;b"1m,"c,d"2m},
-        river={"a|b"3m,"c,d"4m}, reveal=true},
+        river={"a|b"3m,"c,d"4m}},
   next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0}
-]
+\end{mjtable}
 \typeout{SPLITTING-OK}
 \end{document}

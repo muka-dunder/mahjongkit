@@ -1,11 +1,11 @@
 % tests/outer-band.tex
 %
-% Outer-label band regression for F8.  With table-color the visible table box
-% is wider than \l__mjtopview_side_dim because \colorbox adds \fboxsep on each
-% side.  outer-band=true must use the measured table-box width so \hfill
-% labels reach both ends of the coloured edge.  This fixture only needs to
-% compile cleanly; the Makefile checks for no Package mahjongkit error and for
-% OUTER-BAND-OK in the log.
+% Outer-label band regression for F8.  With table.background the visible
+% table box is wider than \l__mjtabletop_side_dim because \colorbox adds
+% \fboxsep on each side.  outer-label-layout=band must use the measured
+% table-box width so \hfill labels reach both ends of the coloured edge.
+% This fixture only needs to compile cleanly; the Makefile checks for no
+% Package mahjongkit error and for OUTER-BAND-OK in the log.
 \documentclass{article}
 \usepackage[margin=1cm]{geometry}
 \usepackage{xcolor}
@@ -13,20 +13,23 @@
 \pagestyle{empty}
 \begin{document}
 
-\mjtabletop[
-  view=east, tile-height=3ex,
-  table-color=green!42!black, outer-band=true,
-  round-wind=E, round=1, total-tiles=136, dealer=auto,
-  honba=1, kyoutaku=1, count-tiles=true,
+\begin{mjtable}
+  self-wind=east, tiles={height=3ex},
+  table={background=green!42!black, outer-label-layout=band},
+  round={wind=E, number=1},
+  rest={base=136},
+  first-dealer-marker=auto,
+  counters={honba=1, kyoutaku=1},
+  panel={rows={round,honba,kyoutaku,rest}},
   self={hand=123m456p, river={1m,9p}, score=34000,
-        outer-label={\hfill East\hfill}, reveal=true},
+        outer-label={\hfill East\hfill}},
   next={hand=456p789p, river={2m,5p}, score=26000,
-        outer-label={\hfill South\hfill}, reveal=true},
+        outer-label={\hfill South\hfill}, hand-state=revealed},
   opposite={hand=789s123s, river={3p,7s}, score=25000,
-        outer-label={\hfill West\hfill}, reveal=true},
+        outer-label={\hfill West\hfill}, hand-state=revealed},
   prev={hand=11z22z, river={4m,6p}, score=15000,
-        outer-label={\hfill North\hfill}, reveal=true},
-]
+        outer-label={\hfill North\hfill}, hand-state=revealed},
+\end{mjtable}
 
 \typeout{OUTER-BAND-OK}
 \end{document}

@@ -75,18 +75,38 @@ def panel_box(crop):
 
 
 def row_centres(panel):
+    """Locate the panel centre and the ink box of every layout row.
+
+    Row bands are derived from the ink in the central 70 % of the panel
+    only.  Rotated player scores and corner seat labels live in the outer
+    bands, and their tall glyphs (a sideways ``25000`` spans several
+    lines) would otherwise bridge the gap between two short text lines and
+    merge them into one band.  Vertically, a row may contain short blank
+    gaps: a deposit stick is drawn as a hollow outline, so between its top
+    and bottom stroke only the 2 px side edges and the count glyph carry
+    ink.  Gaps shorter than 1 % of the panel height (about 0.7 pt at the
+    default size) therefore still belong to the same row, while the
+    smallest real line spacing in the fixtures is more than twice that.
+    """
     dark = panel.max(axis=2) < 100
     height, width = dark.shape
+    core = dark[:, int(0.15 * width) : int(0.85 * width) + 1].sum(axis=1)
+    blank_limit = max(2, int(round(0.01 * height)))
+
     bands = []
-    inside = False
-    for i, count in enumerate(dark.sum(axis=1)):
-        if count > 5 and not inside:
-            start = i
-            inside = True
-        elif count <= 5 and inside:
-            bands.append((start, i - 1))
-            inside = False
-    if inside:
+    start = None
+    blank = 0
+    for i, count in enumerate(core):
+        if count:
+            if start is None:
+                start = i
+            blank = 0
+        elif start is not None:
+            blank += 1
+            if blank > blank_limit:
+                bands.append((start, i - blank))
+                start = None
+    if start is not None:
         bands.append((start, height - 1))
 
     centre = (width - 1) / 2

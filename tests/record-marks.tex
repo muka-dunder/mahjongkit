@@ -1,11 +1,34 @@
 % tests/record-marks.tex
 %
-% Customised V (tsumogiri) and _ (blank) symbols must apply inside the
-% \mjmoves table, not only when called through \mjrecordmark directly.
+% Customised mark/record/* entries must apply inside a record table, not
+% only through \mjrecordmark.  Local marks overrides apply only to the
+% current record and must not leak into later records.
 \documentclass{article}
 \usepackage{mahjongkit}
 \pagestyle{empty}
-\mjsetrecordmarks{tsumogiri={ZZZ},blank={QQQ}}
+\mjsetlocale{
+  mark/record/tsumogiri={ZZZ},
+  mark/record/blank={QQQ}
+}
 \begin{document}
-\mjmoves{init=123m, draw={V,1m,_}, discard={V,2m,_}, final=123m}
+
+% Page 1: global mark/record customisation.
+\begin{mjrecord}deal=123m, draw={V,1m,_}, discard={V,2m,_}, final=123m\end{mjrecord}
+
+\clearpage
+
+% Page 2: environment form with local mark overrides.
+\begin{mjrecord}
+  deal=123m,
+  draw={V,1m,_},
+  discard={V,2m,_},
+  final=123m,
+  marks={tsumogiri={LOCALV}, blank={LOCALB}}
+\end{mjrecord}
+
+\clearpage
+
+% Page 3: global marks are still in effect after the local override.
+\begin{mjrecord}deal=123m, draw={V,1m,_}, discard={V,2m,_}, final=123m\end{mjrecord}
+
 \end{document}

@@ -1,0 +1,238 @@
+% tests/moves-notes.tex
+%
+% Column notes for record tables: turn-marker-row markers, hyperref links,
+% endnote block, width/height invariance, validation of invalid notes keys,
+% leading-zero and oversized keys, layout.columns auto-widening, local and
+% global label/mark overrides, and paragraph flow.
+\documentclass{article}
+\usepackage[landscape,margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\usepackage{hyperref}
+\pagestyle{empty}
+
+\newcommand{\notedmoves}[1]{%
+  \begin{mjrecord}
+    tiles   = {height=4ex},
+    layout  = {columns=18},
+    deal    = 123m456p789s11z23z,
+    draw    = {1m,2m,V,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p},
+    discard = {1z,2z,_,4z,5z,6z,7z,1m,2m,3m,4m,5m,6m,7m,1p},
+    final   = 123m456p789s11z223z
+    #1%
+  \end{mjrecord}%
+}
+
+\begin{document}
+
+\ifdefined\hyperlink
+  \ifdefined\hypertarget
+    \typeout{MOVES-NOTES-HYPERREF-OK}%
+  \else
+    \typeout{MOVES-NOTES-HYPERREF-FAIL}%
+  \fi
+\else
+  \typeout{MOVES-NOTES-HYPERREF-FAIL}%
+\fi
+
+\begin{center}
+{\Large\bfseries Moves with column notes}\par\vspace{8pt}
+\notedmoves{, notes={3={riichi; \textbf{raw} \& comma, here}, 7={dama; see the key discard}, 12={long prose with \textbf{bold} text and \& ampersand}}}
+\end{center}
+\typeout{MOVES-NOTES-MAIN-OK}
+
+\vspace{12pt}
+\noindent\textbf{Notes block is emitted automatically:}\par
+\newsavebox{\autonotes}
+\newsavebox{\plainnotes}
+\sbox{\plainnotes}{%
+  \begin{mjrecord}
+    tiles   = {height=2ex},
+    layout  = {columns=2},
+    deal    = 123m,
+    draw    = {1m},
+    discard = {1z},
+    final   = 123m
+  \end{mjrecord}%
+}
+\sbox{\autonotes}{%
+  \begin{mjrecord}
+    tiles   = {height=2ex},
+    layout  = {columns=2},
+    deal    = 123m,
+    draw    = {1m},
+    discard = {1z},
+    final   = 123m,
+    notes   = {1={automatic note}}
+  \end{mjrecord}%
+}
+\ifdim\dimexpr\ht\autonotes+\dp\autonotes\relax
+  >\dimexpr\ht\plainnotes+\dp\plainnotes\relax
+  \typeout{MOVES-NOTES-AUTO-EMIT-OK}
+\else
+  \typeout{MOVES-NOTES-AUTO-EMIT-FAIL}
+\fi
+\noindent\usebox{\autonotes}
+
+\vspace{12pt}
+\noindent\textbf{Width and height invariance check:}\par
+\newsavebox{\moveswithnotes}
+\newsavebox{\movesnonotes}
+\sbox{\moveswithnotes}{\notedmoves{, notes={3={riichi}, 7={dama; see the key discard}, 12={long prose with \textbf{bold} text and \& ampersand}}}}
+\sbox{\movesnonotes}{\notedmoves{}}
+\ifdim\wd\moveswithnotes=\wd\movesnonotes
+  \typeout{MOVES-NOTES-WIDTH=OK}
+\else
+  \typeout{MOVES-NOTES-WIDTH=FAIL (\the\wd\moveswithnotes\space vs \the\wd\movesnonotes)}
+\fi
+\ifdim\dimexpr\ht\moveswithnotes+\dp\moveswithnotes\relax
+  >\dimexpr\ht\movesnonotes+\dp\movesnonotes\relax
+  \typeout{MOVES-NOTES-HEIGHT=OK}
+\else
+  \typeout{MOVES-NOTES-HEIGHT=FAIL (\the\ht\moveswithnotes+\the\dp\moveswithnotes\space vs \the\ht\movesnonotes+\the\dp\movesnonotes)}
+\fi
+
+\vspace{12pt}
+\noindent\textbf{Leading zero, nested braces and equals in notes values:}\par
+\notedmoves{, notes={01={leading zero note}, 03={nested {a, b} = ok}}}
+\typeout{MOVES-NOTES-LEADING-OK}
+
+\vspace{12pt}
+\noindent\textbf{Invalid notes keys are ignored:}\par
+\newcommand{\invalidmoves}[1]{%
+  \begin{mjrecord}
+    tiles   = {height=3ex},
+    layout  = {columns=6},
+    deal    = 123m456p789s11z23z,
+    draw    = {1m,2m,3m,4m,5m,6m},
+    discard = {1z,2z,3z,4z,5z,6z},
+    final   = 123m456p789s11z223z
+    #1%
+  \end{mjrecord}%
+}
+\newsavebox{\invalidwithnotes}
+\newsavebox{\invalidnonotes}
+\sbox{\invalidwithnotes}{\invalidmoves{, notes={99={x}, abc={nonnumeric}, ={emptykey}, 4, 000={zeros}, 12345678901234567890={huge}}}}
+\sbox{\invalidnonotes}{\invalidmoves{}}
+\ifdim\wd\invalidwithnotes=\wd\invalidnonotes
+  \typeout{MOVES-NOTES-INVALID-WIDTH=OK}
+\else
+  \typeout{MOVES-NOTES-INVALID-WIDTH=FAIL (\the\wd\invalidwithnotes\space vs \the\wd\invalidnonotes)}
+\fi
+\noindent\usebox{\invalidwithnotes}
+\typeout{MOVES-NOTES-INVALID-OK}
+
+\vspace{12pt}
+\noindent\textbf{Auto layout.columns widening validates notes against the final count:}\par
+\newsavebox{\automoves}
+\sbox{\automoves}{%
+  \begin{mjrecord}
+    tiles   = {height=3ex},
+    layout  = {columns=2},
+    deal    = 123m,
+    draw    = {1m,2m,3m,4m},
+    discard = {1z,2z,3z,4z},
+    final   = 123m,
+    notes   = {3={third col}, 4={fourth col}, 5={fifth col}}
+  \end{mjrecord}%
+}
+\noindent\usebox{\automoves}
+\typeout{MOVES-NOTES-AUTO-OK}
+
+% Set the global heading and a global mark; local overrides below must not
+% leak into the later canonical record.
+\mjsetlocale{
+  label/record/notes=CanonNote:,
+  mark/record/tenpai={GTP!}
+}
+
+\vspace{12pt}
+\noindent\textbf{Local labels/marks override only this record:}\par
+\begin{mjrecord}
+  tiles   = {height=4ex},
+  layout  = {columns=18},
+  deal    = 123m456p789s11z23z,
+  draw    = {1m,2m,V,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p},
+  discard = {1z,2z,_,4z,5z,6z,t@7z,1m,2m,3m,4m,5m,6m,7m,1p},
+  final   = 123m456p789s11z223z,
+  notes   = {7={local heading}},
+  labels  = {notes={LocalNote:}},
+  marks   = {tenpai={LTP!}}
+\end{mjrecord}
+\typeout{MOVES-NOTES-LOCAL-OK}
+
+\vspace{12pt}
+\noindent\textbf{Global label/record/notes and mark/record/tenpai still apply:}\par
+\begin{mjrecord}
+  tiles   = {height=4ex},
+  layout  = {columns=18},
+  deal    = 123m456p789s11z23z,
+  draw    = {1m,2m,V,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p},
+  discard = {1z,2z,_,4z,5z,6z,t@7z,1m,2m,3m,4m,5m,6m,7m,1p},
+  final   = 123m456p789s11z223z,
+  notes   = {7={canonical heading}}
+\end{mjrecord}
+\typeout{MOVES-NOTES-CANONICAL-OK}
+
+\vspace{12pt}
+\noindent\textbf{Paragraph flow after endnotes:}\par
+\newsavebox{\paragraphmoves}
+\setbox\paragraphmoves=\vbox{%
+  \hsize=0.8\linewidth
+  \noindent BeforeParagraph
+  \begin{mjrecord}
+    tiles   = {height=2ex},
+    layout  = {columns=4},
+    deal    = 123m,
+    draw    = {1m,2m},
+    discard = {1z,2z},
+    final   = 123m,
+    notes   = {1={first}, 4={fourth}}
+  \end{mjrecord}%
+  \ifhmode
+    \typeout{MOVES-NOTES-AFTER-MODE=HMODE}
+  \else
+    \typeout{MOVES-NOTES-AFTER-MODE=VMODE}
+  \fi
+  AfterParagraph\par
+}
+\noindent\usebox{\paragraphmoves}
+\typeout{MOVES-NOTES-PARAGRAPH-OK}
+
+\vspace{12pt}
+\noindent\textbf{Canonical collision and repeated notes key:}\par
+\begin{mjrecord}
+  tiles   = {height=3ex},
+  layout  = {columns=8},
+  deal    = 123m,
+  draw    = {1m,2m,3m,4m,5m,6m,7m},
+  discard = {1z,2z,3z,4z,5z,6z,7z},
+  final   = 123m,
+  notes   = {1={stale first}, 01={canonical winner}, 7={seven note}}
+\end{mjrecord}
+\vspace{12pt}
+\begin{mjrecord}
+  tiles   = {height=3ex},
+  layout  = {columns=8},
+  deal    = 123m,
+  draw    = {1m,2m,3m,4m,5m,6m,7m},
+  discard = {1z,2z,3z,4z,5z,6z,7z},
+  final   = 123m,
+  notes   = {1={old note list}}, notes={2={new note list}}
+\end{mjrecord}
+\typeout{MOVES-NOTES-COLLISION-OK}
+
+\clearpage
+\noindent\textbf{Turn numbers are suppressed by note markers:}\par
+\begin{mjrecord}
+  tiles   = {height=3ex},
+  layout  = {columns=18},
+  deal    = 123m,
+  draw    = {1m},
+  discard = {1z},
+  final   = 123m,
+  notes   = {12={note at twelve}}
+\end{mjrecord}
+
+\typeout{MOVES-NOTES-OK}
+\end{document}

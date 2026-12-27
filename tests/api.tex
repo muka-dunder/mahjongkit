@@ -14,9 +14,39 @@
 \mjstick{100}\mjstick{500}\mjstick{1k}\mjstick{5k}\mjstick{10k}%
 \mjstick{heaven}\mjstick{earth}\mjstick{human}\mjstick{goose}\par
 
+\noindent Ends:
+{\mjsetup{stick-style=ends}%
+\mjstick{100}\mjstick{500}\mjstick{1k}\mjstick{5k}\mjstick{10k}%
+\mjstick{heaven}\mjstick{earth}\mjstick{human}\mjstick{goose}}\par
+\edef\apistickstyle{\mjget{stick-style}}%
+\def\apicenter{center}%
+\ifx\apistickstyle\apicenter
+  \typeout{API-STICK-STYLE-CENTER-OK}%
+\else
+  \typeout{API-STICK-STYLE-CENTER-FAIL: \meaning\apistickstyle}%
+\fi
+\begingroup
+\mjsetup{stick-style=ends}%
+\edef\apistickstyle{\mjget{stick-style}}%
+\def\apiends{ends}%
+\ifx\apistickstyle\apiends
+  \typeout{API-STICK-STYLE-ENDS-OK}%
+\else
+  \typeout{API-STICK-STYLE-ENDS-FAIL: \meaning\apistickstyle}%
+\fi
+\endgroup
+\edef\apistickstyle{\mjget{stick-style}}%
+\ifx\apistickstyle\apicenter
+  \typeout{API-STICK-STYLE-RESTORE-OK}%
+\else
+  \typeout{API-STICK-STYLE-RESTORE-FAIL: \meaning\apistickstyle}%
+\fi
+
 \noindent Group: \mjsticks{1k,100}\par
 
 \noindent Winds: \mjwind{E}\mjwind{S}\mjwind{W}\mjwind{N}\par
+
+\noindent Dice: \mjdice{ 1 , , 3 }\par
 
 \noindent Numbers: \mjcircnum{1}\mjcircnum{9}\mjminus\par
 
@@ -25,48 +55,64 @@
 \mjrecordmark{T}\mjrecordmark{ri}\mjrecordmark{x}\mjrecordmark{td}%
 \mjrecordmark{t1}\mjrecordmark{t2}\mjrecordmark{V}\par
 
-\mjsetrecordnames{draw=Drawn, discard=Discarded}%
-\mjsetrecordmarks{tenpai={T!},dealt-in={X!}}%
+\mjsetlocale{
+  label/record/draw=Drawn,
+  label/record/discard=Discarded,
+  mark/record/tenpai={T!},
+  mark/record/dealt-in={X!}
+}%
 \mjsettablenames{cont=Cnt, bet=Dep}%
-% Second calls must merge into the property lists, not replace them.
-\mjsetrecordnames{discard=Disc2}%
-\mjsetrecordmarks{tsumogiri={V2}}%
+% Second calls must merge into the registry, not replace it.
+\mjsetlocale{label/record/discard=Disc2, mark/record/tsumogiri={V2}}%
 \mjsettablenames{bet=Bet2}%
 \ExplSyntaxOn
-\iow_term:x { API-TAB-EAST=\prop_item:Nn \g__mjtopview_tablenames_prop {east} }
-\iow_term:x { API-TAB-CONT=\prop_item:Nn \g__mjtopview_tablenames_prop {cont} }
-\iow_term:x { API-TAB-BET=\prop_item:Nn \g__mjtopview_tablenames_prop {bet} }
-\iow_term:x { API-REC-DEAL=\prop_item:Nn \g__mahjongkitrecord_names_prop {deal} }
-\iow_term:x { API-REC-DRAW=\prop_item:Nn \g__mahjongkitrecord_names_prop {draw} }
-\iow_term:x { API-MARK-TENPAI=\prop_item:Nn \g__mahjongkitrecord_symbols_prop {tenpai} }
-\iow_term:x { API-MARK-V=\prop_item:Nn \g__mahjongkitrecord_symbols_prop {tsumogiri} }
+\iow_term:x { API-TAB-EAST=\prop_item:Nn \g__mahjongkit_intl_prop {label/round/wind/east} }
+\iow_term:x { API-TAB-CONT=\prop_item:Nn \g__mahjongkit_intl_prop {label/table/cont} }
+\iow_term:x { API-TAB-BET=\prop_item:Nn \g__mahjongkit_intl_prop {label/table/bet} }
+\iow_term:x { API-REC-DEAL=\prop_item:Nn \g__mahjongkit_intl_prop {label/record/deal} }
+\iow_term:x { API-REC-DRAW=\prop_item:Nn \g__mahjongkit_intl_prop {label/record/draw} }
+\iow_term:x { API-MARK-TENPAI=\prop_item:Nn \g__mahjongkit_intl_prop {mark/record/tenpai} }
+\iow_term:x { API-MARK-V=\prop_item:Nn \g__mahjongkit_intl_prop {mark/record/tsumogiri} }
 \ExplSyntaxOff
 % F4: one unknown key per setter must warn with localisation/unknown-key,
 % must not be stored, and must not stop a known key in the same call from
-% merging.  A bare key (table names, below) must warn as well.  The
-% Makefile greps for all four warnings and for the merge checks.
-\mjsetrecordnames{draw=Drawn3, bogus=ignored}%
-\mjsetrecordmarks{tenpai={T3}, bogus=ignored}%
+% merging.  Global unknown keys warn for i18n; local record overrides warn
+% for record labels / record marks.  A bare key (table names) must warn too.
+\mjsetlocale{label/record/draw=Drawn3, label/record/bogus=ignored}%
+\mjsetlocale{mark/record/tenpai={T3}, mark/record/bogus=ignored}%
 \mjsettablenames{bet=Bet3, bogus=ignored, barekey}%
+% Local overrides apply only to the current record and do not leak globally.
+\begin{mjrecord}
+  deal=123m,
+  draw={C@1m},
+  discard={t@1m},
+  final=123m,
+  labels={deal={LocalDeal}, bogus=ignored},
+  marks={chii={LC}, tenpai={LT}, bogus=ignored}
+\end{mjrecord}
 \ExplSyntaxOn
-\iow_term:x { API-UNKNOWN-REC-DRAW=\prop_item:Nn \g__mahjongkitrecord_names_prop {draw} }
-\iow_term:x { API-UNKNOWN-MARK-TENPAI=\prop_item:Nn \g__mahjongkitrecord_symbols_prop {tenpai} }
-\iow_term:x { API-UNKNOWN-TAB-BET=\prop_item:Nn \g__mjtopview_tablenames_prop {bet} }
-\iow_term:x { API-UNKNOWN-BAD-REC=\prop_if_in:NnTF \g__mahjongkitrecord_names_prop {bogus} {PRESENT} {ABSENT} }
-\iow_term:x { API-UNKNOWN-BAD-MARK=\prop_if_in:NnTF \g__mahjongkitrecord_symbols_prop {bogus} {PRESENT} {ABSENT} }
-\iow_term:x { API-UNKNOWN-BAD-TAB=\prop_if_in:NnTF \g__mjtopview_tablenames_prop {bogus} {PRESENT} {ABSENT} }
-\iow_term:x { API-UNKNOWN-BAD-BARE=\prop_if_in:NnTF \g__mjtopview_tablenames_prop {barekey} {PRESENT} {ABSENT} }
+\iow_term:x { API-UNKNOWN-REC-DRAW=\prop_item:Nn \g__mahjongkit_intl_prop {label/record/draw} }
+\iow_term:x { API-UNKNOWN-MARK-TENPAI=\prop_item:Nn \g__mahjongkit_intl_prop {mark/record/tenpai} }
+\iow_term:x { API-UNKNOWN-TAB-BET=\prop_item:Nn \g__mahjongkit_intl_prop {label/table/bet} }
+\iow_term:x { API-UNKNOWN-BAD-REC=\prop_if_in:NnTF \g__mahjongkit_intl_prop {label/record/bogus} {PRESENT} {ABSENT} }
+\iow_term:x { API-UNKNOWN-BAD-MARK=\prop_if_in:NnTF \g__mahjongkit_intl_prop {mark/record/bogus} {PRESENT} {ABSENT} }
+\iow_term:x { API-UNKNOWN-BAD-TAB=\prop_if_in:NnTF \g__mahjongkit_intl_prop {label/table/bogus} {PRESENT} {ABSENT} }
+\iow_term:x { API-UNKNOWN-BAD-BARE=\prop_if_in:NnTF \g__mahjongkit_intl_prop {label/table/barekey} {PRESENT} {ABSENT} }
+\iow_term:x { API-LOCAL-NO-LEAK-REC-DRAW=\prop_item:Nn \g__mahjongkit_intl_prop {label/record/draw} }
+\iow_term:x { API-LOCAL-NO-LEAK-MARK-TENPAI=\prop_item:Nn \g__mahjongkit_intl_prop {mark/record/tenpai} }
 \ExplSyntaxOff
 \mjsetup{inter-tile-skip=1pt}%
 \mjhand{123m<456p>(789s)}\par
 \noindent Escape: \mjtiles{1m\mjesc{+}2m}\par
 
-\mjmoves[tile-height=3ex,maxcols=15]{
-  init    = 245788m259p169s3z5z,
+\begin{mjrecord}
+  tiles   = {height=3ex},
+  layout  = {columns=15},
+  deal    = 245788m259p169s3z5z,
   draw    = {_,1s,C@6m,V,4p,8s},
   discard = {9s,5z,3z,2p,9s,t1@9p,4z},
   final   = 34578m456p68s/-678m
-}
+\end{mjrecord}
 
 \mjriver[cols=4,row-gap=1pt]{1m,2m,3m,4m,5m,6m|7m,8m,9m}\par
 
@@ -79,8 +125,174 @@ tile set: \mjget{tile-set}.\par
 
 Back: \mjsetup{back-color=red}\mjtiles{X}%
 \mjsetup{back-color=blue}\mjtiles{X}%
-\mjsetup{back-bg=mahjongkit-bg.pdf}\mjtiles{X}%
+\mjsetup{back-bg=mahjongkit-tile-bodies.pdf}\mjtiles{X}%
 \mjsetup{back-color=none}\mjtiles{X}%
+Veil: \mjsetup{veil-pdf=mahjongkit-tile-bodies.pdf, veil-face-pdf=mahjongkit-face-overlays.pdf}\mjtiles[2ex]{<1m>}\par
+
+\mjsetup{inline-raise=1.2pt}%
+\mjtiles{23m}%
+\ExplSyntaxOn
+\dim_compare:nNnTF { \mjget{inline-raise} } = { 1.2pt }
+  { \iow_term:n { API-INLINE-RAISE-OK } }
+  { \iow_term:n { API-INLINE-RAISE-BAD } }
+\ExplSyntaxOff
+\mjsetup{inline-raise=0pt}%
+\mjsetup{inline-height=0.95em, inline-raise=0.12em}\mjtiles{23m}\mjsetup{inline-height=3ex, inline-raise=0pt}%
+
+% inline-raise must change real geometry: +2pt raises the box by 2pt and
+% -2pt lowers it by 2pt relative to the zero-raise baseline.
+\newdimen\raisezeroht \newdimen\raisezerodp
+\mjsetup{inline-raise=0pt}%
+\setbox0=\hbox{\mjtiles[2ex]{1m}}%
+\raisezeroht=\ht0 \raisezerodp=\dp0
+\mjsetup{inline-raise=2pt}%
+\setbox2=\hbox{\mjtiles[2ex]{1m}}%
+\ifdim\ht2=\dimexpr\raisezeroht+2pt\relax
+  \typeout{API-RAISE-GEOM-OK}%
+\else
+  \typeout{API-RAISE-GEOM-FAIL: ht \the\ht2\space vs \the\raisezeroht}%
+\fi
+\mjsetup{inline-raise=-2pt}%
+\setbox4=\hbox{\mjtiles[2ex]{1m}}%
+\ifdim\ht4=\dimexpr\raisezeroht-2pt\relax
+  \ifdim\dp4=\dimexpr\raisezerodp+2pt\relax
+    \typeout{API-RAISE-NEG-OK}%
+  \else
+    \typeout{API-RAISE-NEG-FAIL: dp \the\dp4\space vs \the\raisezerodp}%
+  \fi
+\else
+  \typeout{API-RAISE-NEG-FAIL: ht \the\ht4\space vs \the\raisezeroht}%
+\fi
+
+% The record module must not pick up inline-raise: the \texttt{mjrecord} environment and the blank
+% record mark must have identical box dimensions at raise 0 and 2pt.
+\newdimen\mvzeroht \newdimen\mvzerodp \newdimen\mvzerowd
+\newdimen\mkzeroht \newdimen\mkzerodp \newdimen\mkzerowd
+\newif\ifmovesnoaraise
+\movesnoaraisetrue
+\mjsetup{inline-raise=0pt}%
+\setbox0=\hbox{\begin{mjrecord}tiles={height=3ex}, layout={columns=6},%
+  deal=123m,
+  draw={_,1s,C@6m},
+  discard={9s,5z,t1@9p},
+  final=345m\end{mjrecord}}%
+\mvzeroht=\ht0 \mvzerodp=\dp0 \mvzerowd=\wd0
+\setbox1=\hbox{\mjrecordmark{_}}%
+\mkzeroht=\ht1 \mkzerodp=\dp1 \mkzerowd=\wd1
+\mjsetup{inline-raise=2pt}%
+\setbox6=\hbox{\begin{mjrecord}tiles={height=3ex}, layout={columns=6},%
+  deal=123m,
+  draw={_,1s,C@6m},
+  discard={9s,5z,t1@9p},
+  final=345m\end{mjrecord}}%
+\setbox8=\hbox{\mjrecordmark{_}}%
+\ifdim\ht6=\mvzeroht \else \movesnoaraisefalse \fi
+\ifdim\dp6=\mvzerodp \else \movesnoaraisefalse \fi
+\ifdim\wd6=\mvzerowd \else \movesnoaraisefalse \fi
+\ifdim\ht8=\mkzeroht \else \movesnoaraisefalse \fi
+\ifdim\dp8=\mkzerodp \else \movesnoaraisefalse \fi
+\ifdim\wd8=\mkzerowd \else \movesnoaraisefalse \fi
+\ifmovesnoaraise
+  \typeout{API-MOVES-NO-RAISE-OK}%
+\else
+  \typeout{API-MOVES-NO-RAISE-FAIL}%
+\fi
+\mjsetup{inline-raise=0pt}%
+
+% Automatic font-metric-driven inline alignment.
+\newif\ifapiok
+\newdimen\autodp \newdimen\autoht \newdimen\autodpnormal
+\newdimen\autodpsmall
+\mjsetup{inline-align=auto, inline-height=0.95em, inline-drop=0.1em, inline-raise=0pt}%
+\setbox0=\hbox{\mjtiles{1m}}%
+\autodp=\dp0 \autoht=\ht0
+\apioktrue
+\ifdim\autodp > \dimexpr 0.1em + 0.05pt\relax \apiokfalse\fi
+\ifdim\autodp < \dimexpr 0.1em - 0.05pt\relax \apiokfalse\fi
+\ifdim\autoht > \dimexpr 0.95em - 0.1em + 0.05pt\relax \apiokfalse\fi
+\ifdim\autoht < \dimexpr 0.95em - 0.1em - 0.05pt\relax \apiokfalse\fi
+\ifapiok
+  \typeout{API-AUTO-DROP-OK}%
+\else
+  \typeout{API-AUTO-DROP-FAIL: ht=\the\autoht\space dp=\the\autodp}%
+\fi
+\autodpnormal=\autodp
+
+% Inside \small the em-relative drop and height expressions follow the font.
+{\small
+  \setbox2=\hbox{\mjtiles{1m}}%
+  \autodpsmall=\dp2
+  \apioktrue
+  \ifdim\autodpsmall > \dimexpr 0.1em + 0.05pt\relax \apiokfalse\fi
+  \ifdim\autodpsmall < \dimexpr 0.1em - 0.05pt\relax \apiokfalse\fi
+  \ifdim\autodpsmall = \autodpnormal \apiokfalse\fi
+  \ifapiok
+    \typeout{API-AUTO-SCALE-OK}%
+  \else
+    \typeout{API-AUTO-SCALE-FAIL: dp=\the\autodpsmall\space normal=\the\autodpnormal}%
+  \fi
+}
+
+% Readback is expandable and returns the mode/drop expressions.
+\edef\apiinlinealign{\mjget{inline-align}}
+\def\apiinlineauto{auto}
+\ifx\apiinlinealign\apiinlineauto
+  \typeout{API-INLINE-ALIGN-GET-OK}%
+\else
+  \typeout{API-INLINE-ALIGN-GET-FAIL}%
+\fi
+\edef\apiinlinedrop{\mjget{inline-drop}}
+\ifdim\apiinlinedrop=0.1em
+  \typeout{API-INLINE-DROP-GET-OK}%
+\else
+  \typeout{API-INLINE-DROP-GET-FAIL: \the\apiinlinedrop}%
+\fi
+
+% In math mode, changing drop and height expressions must not alter the
+% explicit-height legacy geometry.
+\mjsetup{inline-align=math, inline-height=3ex, inline-raise=0pt, inline-drop=0.1em}%
+\setbox0=\hbox{\mjtiles[2ex]{1m}}%
+\newdimen\mathzeroht \newdimen\mathzerodp
+\mathzeroht=\ht0 \mathzerodp=\dp0
+\mjsetup{inline-align=math, inline-drop=0.5em, inline-height=7ex}%
+\setbox2=\hbox{\mjtiles[2ex]{1m}}%
+\apioktrue
+\ifdim\ht2=\mathzeroht \else \apiokfalse\fi
+\ifdim\dp2=\mathzerodp \else \apiokfalse\fi
+\ifapiok
+  \typeout{API-MATH-DROP-IGNORED-OK}%
+\else
+  \typeout{API-MATH-DROP-IGNORED-FAIL: ht=\the\ht2\space dp=\the\dp2}%
+\fi
+
+% Auto alignment must not affect the \texttt{mjrecord} environment or the blank record mark.
+\mjsetup{inline-align=auto, inline-height=0.95em, inline-drop=0.2em, inline-raise=0.1em}%
+\setbox0=\hbox{\begin{mjrecord}tiles={height=3ex}, layout={columns=6},%
+  deal=123m,
+  draw={_,1s,C@6m},
+  discard={9s,5z,t1@9p},
+  final=345m\end{mjrecord}}%
+\setbox1=\hbox{\mjrecordmark{_}}%
+\apioktrue
+\ifdim\ht0=\mvzeroht \else \apiokfalse\fi
+\ifdim\dp0=\mvzerodp \else \apiokfalse\fi
+\ifdim\wd0=\mvzerowd \else \apiokfalse\fi
+\ifdim\ht1=\mkzeroht \else \apiokfalse\fi
+\ifdim\dp1=\mkzerodp \else \apiokfalse\fi
+\ifdim\wd1=\mkzerowd \else \apiokfalse\fi
+\ifapiok
+  \typeout{API-MOVES-AUTO-NO-SHIFT-OK}%
+\else
+  \typeout{API-MOVES-AUTO-NO-SHIFT-FAIL}%
+\fi
+\mjsetup{inline-align=math, inline-height=3ex, inline-raise=0pt, inline-drop=0.1em}%
+\edef\apiinlinealign{\mjget{inline-align}}
+\def\apiinlinemath{math}
+\ifx\apiinlinealign\apiinlinemath
+  \typeout{API-INLINE-MATH-GET-OK}%
+\else
+  \typeout{API-INLINE-MATH-GET-FAIL}%
+\fi
 
 \typeout{MJAPI-OK}
 \end{document}

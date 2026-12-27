@@ -1,33 +1,58 @@
 # mahjongkit -- Mahjong Tile Typesetting in LaTeX
-# Targets: sty, pdf, pdf-zh, pdf-full, all, tds, dist, release, check-version, test, check-visual, panel-center, clean
 #
-# Generated files (mahjongkit.sty, mahjongkit.cmds, mahjongkit.pdf) are NOT tracked in git.
-# They are rebuilt here and shipped only inside the release bundles.
+# Targets: all, sty, pdf, pdf-zh, pdf-full, i18n-pdf, test,
+# test-tabletop, test-engines, check-install, check-ctan, check-visual,
+# panel-center, tabletop-cjk, symmetry, symmetry-standalone, golden-visual,
+# l3build-unpack, l3build-doc, l3build-ctan, tds, dist, release,
+# release-l3build, check-version, clean
+#
+# Generated files (mahjongkit.sty, mahjongkit.cmds, mahjongkit.pdf) are NOT
+# tracked in git. They are rebuilt here and shipped only inside the release
+# bundles.
 
 SHELL = /bin/sh
 
+# Package source and generated files
+DTX     = mahjongkit.dtx
+INS     = mahjongkit.ins
 STY     = mahjongkit.sty
 PDF     = mahjongkit.pdf
 ZH_DOC  = mahjongkit-zh.tex
 ZH_PDF  = mahjongkit-zh.pdf
 PDFFULL = mahjongkit-implementation.pdf
 CMDS    = mahjongkit.cmds
-DTX     = mahjongkit.dtx
-INS     = mahjongkit.ins
+
+# Archives / TDS layout
 TDS     = mahjongkit.tds.zip
 DIST    = mahjongkit.zip
 DOCDIR  = doc/latex/mahjongkit
 TEXDIR  = tex/latex/mahjongkit
 SRCDIR  = source/latex/mahjongkit
 
+# Runtime assets (installed flat in tex/latex/mahjongkit and shipped in CTAN/TDS)
 TILE_JP = mahjongkit-tiles-jp.pdf
 TILE_CN = mahjongkit-tiles-cn.pdf
-BG      = mahjongkit-bg.pdf
-SYMBOLS = $(BG) mahjongkit-symbols.pdf mahjongkit-sticks.pdf mahjongkit-wind-markers.pdf \
-          mahjongkit-veil.pdf mahjongkit-veil-face.pdf mahjongkit-back.pdf
-IMGS = mahjongkit-banner.png mahjongkit-gallery-tiles.png mahjongkit-gallery-notation.png \
-       mahjongkit-gallery-tabletop.png mahjongkit-gallery-record.png \
-       mahjongkit-gallery-symbols.png
+BG      = mahjongkit-tile-bodies.pdf
+SYMBOLS = $(BG) mahjongkit-face-overlays.pdf mahjongkit-sticks.pdf \
+          mahjongkit-auxiliary-symbols.pdf
+RUNTIME_PDFS = $(TILE_JP) $(TILE_CN) $(SYMBOLS)
+
+# Documentation images (banner + gallery screenshots referenced by README.md)
+DOC_IMAGES = mahjongkit-banner.png mahjongkit-gallery-tiles.png \
+             mahjongkit-gallery-notation.png mahjongkit-gallery-tabletop.png \
+             mahjongkit-gallery-record.png mahjongkit-gallery-symbols.png
+
+# Localisation guides (sources and built PDFs)
+I18N_TEXS = mahjongkit-i18n-zh.tex mahjongkit-i18n-ja.tex
+I18N_PDFS = mahjongkit-i18n-zh.pdf mahjongkit-i18n-ja.pdf
+I18N_DOCS = $(I18N_TEXS) $(I18N_PDFS)
+
+# Shared manual metadata and source files (CTAN/TDS)
+DOC_FILES = README.md THIRD-PARTY.md LICENSE
+SOURCE_FILES = $(DTX) $(INS) mahjongkitdoc.sty
+
+# Source distribution extras (never in CTAN/TDS)
+SOCIAL_PREVIEW = mahjongkit-social-preview.png
 
 # Package version and date, parsed from \ProvidesExplPackage in the .dtx
 VERSION = $(shell sed -n 's/.*ProvidesExplPackage{mahjongkit}{[^}]*}{\([^}]*\)}.*/\1/p' $(DTX))
@@ -39,7 +64,7 @@ TAG ?=
 # l3build is optional; the Makefile remains the test/visual harness.
 L3BUILD ?= l3build
 
-.PHONY: all sty pdf pdf-zh pdf-full tds dist release release-l3build check-version test test-engines check-install check-ctan check-visual panel-center tabletop-cjk symmetry symmetry-standalone golden-visual l3build-unpack l3build-doc l3build-ctan clean
+.PHONY: all sty pdf pdf-zh pdf-full i18n-pdf tds dist release release-l3build check-version test test-tabletop test-engines check-install check-ctan check-visual panel-center tabletop-cjk symmetry symmetry-standalone golden-visual l3build-unpack l3build-doc l3build-ctan clean
 
 all: sty pdf pdf-zh
 
@@ -85,6 +110,13 @@ $(PDFFULL): $(DTX) $(STY) mahjongkitdoc.sty $(TILE_JP) $(TILE_CN) $(SYMBOLS)
 	xelatex -interaction=nonstopmode -halt-on-error -jobname=mahjongkit-implementation \
 	  "\def\mjImplementation{}\input{$(DTX)}"
 
+# Rebuild the shipped Chinese/Japanese guide PDFs from their TeX sources.
+# Needs XeLaTeX, xeCJK and the Noto CJK SC/JP fonts.
+i18n-pdf: $(I18N_PDFS)
+$(I18N_PDFS): %.pdf: %.tex $(STY) mahjongkitdoc.sty $(RUNTIME_PDFS)
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error $<
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error $<
+
 test: sty
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/tokenizer.tex
@@ -115,6 +147,10 @@ test: sty
 	@grep -qF 'COUNT-Spr=1' tests/count.log
 	@grep -qF 'COUNT-Wh=1' tests/count.log
 	@grep -qF 'COUNT-Win=1' tests/count.log
+	@grep -qF 'COUNT-?=1' tests/count.log
+	@grep -qF 'COUNT-??=2' tests/count.log
+	@grep -qF 'COUNT-Cq?=4' tests/count.log
+	@grep -qF 'COUNT-=?=2' tests/count.log
 	@grep -qF 'COUNT-Cq5p=4' tests/count.log
 	@grep -qF 'COUNT-LEAK-QUOTE=1' tests/count.log
 	@grep -qF 'COUNT-LEAK-DIGIT=1' tests/count.log
@@ -124,6 +160,12 @@ test: sty
 	@grep -qF 'COUNT-XCq5p=5' tests/count.log
 	@grep -qF 'COUNT-rECq5p=5' tests/count.log
 	@grep -qF 'COUNT-ECqE=5' tests/count.log
+	@grep -qF 'COUNT-c[joker]=1' tests/count.log
+	@grep -qF 'COUNT-=c[joker]=2' tests/count.log
+	@grep -qF 'COUNT-Cqc[joker]=4' tests/count.log
+	@grep -qF 'COUNT-c[joker]c[red]=2' tests/count.log
+	@grep -qF 'COUNT-c[joker]123m=4' tests/count.log
+	@grep -qF 'COUNT-Ec[joker]=2' tests/count.log
 	@echo "tile count test: PASS"
 	@bash tests/golden.sh
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -174,11 +216,74 @@ test: sty
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/topview-keys.tex
 	@grep -q 'MJTOPVIEW-KEYS-OK' tests/topview-keys.log
-	@! grep -q 'is unknown and is being' tests/topview-keys.log
-	@! grep -q 'does not have a key' tests/topview-keys.log
+	@! grep -q 'Package mahjongkit Warning' tests/topview-keys.log
 	@! grep -q 'Package mahjongkit Error' tests/topview-keys.log
 	@test -e tests/topview-keys.pdf
 	@echo "tabletop key test: PASS"
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/tabletop-api.tex
+	@grep -q 'TABLETOP-API-OK' tests/tabletop-api.log
+	@! grep -q 'Package mahjongkit Warning' tests/tabletop-api.log
+	@! grep -q 'Package mahjongkit Error' tests/tabletop-api.log
+	@test -e tests/tabletop-api.pdf
+	@echo "tabletop grouped-key API test: PASS"
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/question.tex
+	@grep -q 'QUESTION-OK' tests/question.log
+	@! grep -q 'Package mahjongkit Warning' tests/question.log
+	@! grep -q 'Package mahjongkit Error' tests/question.log
+	@! grep -q 'Missing character' tests/question.log
+	@test -e tests/question.pdf
+	@echo "question-mark tile test: PASS"
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/custom-tile.tex
+	@grep -q 'CUSTOM-TILE-OK' tests/custom-tile.log
+	@! grep -q 'CUSTOM-.*=FAIL' tests/custom-tile.log
+	@! grep -q 'Package mahjongkit Warning' tests/custom-tile.log
+	@! grep -q 'Package mahjongkit Error' tests/custom-tile.log
+	@! grep -q 'Bad literal' tests/custom-tile.log
+	@! grep -q 'Unknown character' tests/custom-tile.log
+	@test -e tests/custom-tile.pdf
+	@echo "custom tile test: PASS"
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/dice.tex
+	@grep -q 'DICE-OK' tests/dice.log
+	@grep -q '<use mahjongkit-auxiliary-symbols.pdf, page 11>' tests/dice.log
+	@! grep -q 'Package mahjongkit Warning' tests/dice.log
+	@! grep -q 'Package mahjongkit Error' tests/dice.log
+	@test -e tests/dice.pdf
+	@echo "dice test: PASS"
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/stick-stack.tex
+	@grep -q 'STICKSTACK-OK' tests/stick-stack.log
+	@tr '\n' ' ' < tests/stick-stack.log | sed 's/(mahjongkit)//g' | grep -qF 'STACK-p1-riichi=0-honba=2-len=2.5'
+	@tr '\n' ' ' < tests/stick-stack.log | sed 's/(mahjongkit)//g' | grep -qF 'STACK-p2-riichi=0-honba=1-len=2.5'
+	@tr '\n' ' ' < tests/stick-stack.log | sed 's/(mahjongkit)//g' | grep -qF 'STACK-p3-riichi=3-honba=2-len=2.5'
+	@tr '\n' ' ' < tests/stick-stack.log | sed 's/(mahjongkit)//g' | grep -qF 'STACK-p4-riichi=0-honba=0-len=2.5'
+	@tr '\n' ' ' < tests/stick-stack.log | sed 's/(mahjongkit)//g' | grep -qF 'STACK-p5-riichi=1-honba=0-len=2.5'
+	@! grep -q 'Package mahjongkit Warning' tests/stick-stack.log
+	@! grep -q 'Package mahjongkit Error' tests/stick-stack.log
+	@test -e tests/stick-stack.pdf
+	@echo "stick-stack test: PASS"
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/panel-counters.tex
+	@grep -q 'PANELCOUNTERS-OK' tests/panel-counters.log
+	@pdftotext -f 1 -l 1 tests/panel-counters.pdf - | grep -qF 'Cont.'
+	@! pdftotext -f 1 -l 1 tests/panel-counters.pdf - | grep -qF 'Bet'
+	@pdftotext -f 2 -l 2 tests/panel-counters.pdf - | grep -qF 'Bet'
+	@! pdftotext -f 2 -l 2 tests/panel-counters.pdf - | grep -qF 'Cont.'
+	@! pdftotext -f 3 -l 3 tests/panel-counters.pdf - | grep -qF 'Cont.'
+	@! pdftotext -f 3 -l 3 tests/panel-counters.pdf - | grep -qF 'Bet'
+	@pdftotext -f 4 -l 4 tests/panel-counters.pdf - | grep -qF 'Cont.'
+	@pdftotext -f 4 -l 4 tests/panel-counters.pdf - | grep -qF 'Bet'
+	@pdftotext -f 5 -l 5 tests/panel-counters.pdf - | grep -qF '7'
+	@! pdftotext -f 5 -l 5 tests/panel-counters.pdf - | grep -qF '9'
+	@pdftotext -f 6 -l 6 tests/panel-counters.pdf - | grep -qF '9'
+	@! pdftotext -f 6 -l 6 tests/panel-counters.pdf - | grep -qF '7'
+	@! grep -q 'Package mahjongkit Warning' tests/panel-counters.log
+	@! grep -q 'Package mahjongkit Error' tests/panel-counters.log
+	@test -e tests/panel-counters.pdf
+	@echo "panel-counter visibility test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/panel-layout.tex
 	@grep -qF 'PANEL-DEFAULT-2ex-OK' tests/panel-layout.log
@@ -193,6 +298,7 @@ test: sty
 	@! grep -q 'PANEL-STACK-OVER-BAND' tests/panel-layout.log
 	@grep -qF 'PANEL-TEXT-SHRUNK' tests/panel-layout.log
 	@! grep -q 'Package mahjongkit Error' tests/panel-layout.log
+	@! grep -q 'Package mahjongkit Warning' tests/panel-layout.log
 	@test -e tests/panel-layout.pdf
 	@echo "panel layout test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -220,6 +326,22 @@ test: sty
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/api.tex
 	@grep -q 'MJAPI-OK' tests/api.log
+	@grep -qF 'API-INLINE-RAISE-OK' tests/api.log
+	@grep -qF 'API-RAISE-GEOM-OK' tests/api.log
+	@grep -qF 'API-RAISE-NEG-OK' tests/api.log
+	@grep -qF 'API-MOVES-NO-RAISE-OK' tests/api.log
+	@grep -qF 'API-AUTO-DROP-OK' tests/api.log
+	@grep -qF 'API-AUTO-SCALE-OK' tests/api.log
+	@grep -qF 'API-INLINE-ALIGN-GET-OK' tests/api.log
+	@grep -qF 'API-INLINE-DROP-GET-OK' tests/api.log
+	@grep -qF 'API-MATH-DROP-IGNORED-OK' tests/api.log
+	@grep -qF 'API-MOVES-AUTO-NO-SHIFT-OK' tests/api.log
+	@grep -qF 'API-INLINE-MATH-GET-OK' tests/api.log
+	@grep -qF 'API-STICK-STYLE-CENTER-OK' tests/api.log
+	@grep -qF 'API-STICK-STYLE-ENDS-OK' tests/api.log
+	@grep -qF 'API-STICK-STYLE-RESTORE-OK' tests/api.log
+	@grep -qF '<use mahjongkit-sticks.pdf, page 10>' tests/api.log
+	@grep -qF '<use mahjongkit-sticks.pdf, page 18>' tests/api.log
 	@grep -qF 'API-TAB-EAST=East' tests/api.log
 	@grep -qF 'API-TAB-CONT=Cnt' tests/api.log
 	@grep -qF 'API-TAB-BET=Bet2' tests/api.log
@@ -234,18 +356,70 @@ test: sty
 	@grep -qF 'API-UNKNOWN-BAD-MARK=ABSENT' tests/api.log
 	@grep -qF 'API-UNKNOWN-BAD-TAB=ABSENT' tests/api.log
 	@grep -qF 'API-UNKNOWN-BAD-BARE=ABSENT' tests/api.log
-	@grep -qF "Unknown localisation key 'bogus' for record names" tests/api.log
-	@grep -qF "Unknown localisation key 'bogus' for record marks" tests/api.log
+	@grep -qF 'API-LOCAL-NO-LEAK-REC-DRAW=Drawn3' tests/api.log
+	@grep -qF 'API-LOCAL-NO-LEAK-MARK-TENPAI=T3' tests/api.log
+	@tr '\n' ' ' < tests/api.log | sed 's/(mahjongkit) *//g' | grep -qF "label/record/bogus"
+	@tr '\n' ' ' < tests/api.log | sed 's/(mahjongkit) *//g' | grep -qF "mark/record/bogus"
+	@tr '\n' ' ' < tests/api.log | sed 's/(mahjongkit) *//g' | grep -qF "for record labels"
+	@tr '\n' ' ' < tests/api.log | sed 's/(mahjongkit) *//g' | grep -qF "for record marks"
 	@grep -qF "Unknown localisation key 'bogus' for table names" tests/api.log
 	@grep -qF "Unknown localisation key 'barekey'" tests/api.log
 	@! grep -q 'Package mahjongkit Error' tests/api.log
 	@test -e tests/api.pdf
 	@echo "public API test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/i18n.tex
+	@! grep -q 'Package mahjongkit Error' tests/i18n.log
+	@! grep -q 'Package mahjongkit Warning' tests/i18n.log
+	@pdftotext tests/i18n.pdf - | grep -qF 'East 1'
+	@pdftotext -f 1 -l 1 tests/i18n.pdf - | grep -Eq '(^|[^A-Za-z])E([^A-Za-z]|$$)'
+	@pdftotext -f 1 -l 1 tests/i18n.pdf - | grep -Eq '(^|[^A-Za-z])S([^A-Za-z]|$$)'
+	@pdftotext -f 1 -l 1 tests/i18n.pdf - | grep -Eq '(^|[^A-Za-z])W([^A-Za-z]|$$)'
+	@pdftotext -f 1 -l 1 tests/i18n.pdf - | grep -Eq '(^|[^A-Za-z])N([^A-Za-z]|$$)'
+	@pdftotext tests/i18n.pdf - | grep -qF 'Rest 88'
+	@pdftotext tests/i18n.pdf - | grep -qF 'Cont. 0'
+	@pdftotext tests/i18n.pdf - | grep -qF 'Bet 0'
+	@pdftotext tests/i18n.pdf - | grep -qF 'WNDEONEKY'
+	@pdftotext tests/i18n.pdf - | grep -qF '[2:HON]'
+	@pdftotext tests/i18n.pdf - | grep -qF '<POT=3>'
+	@pdftotext tests/i18n.pdf - | grep -qF '/WALL'
+	@pdftotext tests/i18n.pdf - | grep -qF 'SEATE'
+	@pdftotext tests/i18n.pdf - | grep -qF 'SEATS'
+	@pdftotext tests/i18n.pdf - | grep -qF 'SEATW'
+	@pdftotext tests/i18n.pdf - | grep -qF 'SEATN'
+	@pdftotext tests/i18n.pdf - | grep -qF 'South 2'
+	@pdftotext tests/i18n.pdf - | grep -qF 'Honja 1'
+	@pdftotext tests/i18n.pdf - | grep -qF 'Pot0 2'
+	@pdftotext tests/i18n.pdf - | grep -qF 'Wall0'
+	@pdftotext tests/i18n.pdf - | grep -qF 'Ost 2'
+	@pdftotext tests/i18n.pdf - | grep -qF 'WNDE:ONE'
+	@pdftotext tests/i18n.pdf - | grep -qF 'Cont.:LATEB'
+	@pdftotext tests/i18n.pdf - | grep -qF 'WNDE/ONE'
+	@pdftotext tests/i18n.pdf - | grep -qF 'CTWINS:WNDE'
+	@! pdftotext tests/i18n.pdf - | grep -qF 'DEFAULT-ROUND'
+	@! pdftotext tests/i18n.pdf - | grep -qF 'RNAME-LOSES'
+	@pdftotext tests/i18n.pdf - | grep -qF 'WNDE:5'
+	@pdftotext tests/i18n.pdf - | grep -qF 'WNDE:0'
+	@pdftotext tests/i18n.pdf - | grep -qF 'EMPTYEND'
+	@! pdftotext tests/i18n.pdf - | grep -qF 'label/round'
+	@pdftotext tests/i18n.pdf - | grep -qF 'RAW=E-2'
+	@pdftotext tests/i18n.pdf - | grep -qF 'GETLOCALE=DEALX'
+	@pdftotext tests/i18n.pdf - | grep -qF 'GETLOCALE-MARK=TENX'
+	@pdftotext tests/i18n.pdf - | grep -qF 'DEALX'
+	@pdftotext tests/i18n.pdf - | grep -qF 'FINX'
+	@pdftotext tests/i18n.pdf - | grep -qF 'CHIUX'
+	@pdftotext tests/i18n.pdf - | grep -qF 'RIICHIX'
+	@pdftotext tests/i18n.pdf - | grep -qF 'PONX'
+	@pdftotext tests/i18n.pdf - | grep -qF 'TENX'
+	@test -e tests/i18n.pdf
+	@echo "i18n test: PASS"
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/moves-22.tex
 	@grep -qF 'MOVES-22-OK' tests/moves-22.log
 	@grep -qF 'MOVES-22-AUTO-OK' tests/moves-22.log
-	@grep -qF 'moves: maxcols 15 is too small; using 22 columns' tests/moves-22.log
+	@tr '\n' ' ' < tests/moves-22.log | sed 's/(mahjongkit) *//g' \
+	  | grep -qF 'columns 15 is too small; using 22 columns'
+	@! grep -qE 'Warning:.*maxcols' tests/moves-22.log
 	@! grep -q 'Extra alignment tab' tests/moves-22.log
 	@! grep -q 'Package mahjongkit Error' tests/moves-22.log
 	@test -e tests/moves-22.pdf
@@ -253,11 +427,81 @@ test: sty
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/moves-four.tex
 	@grep -qF 'MOVES-FOUR-OK' tests/moves-four.log
-	@! grep -q 'moves: maxcols' tests/moves-four.log
+	@! grep -q 'Package mahjongkit Warning' tests/moves-four.log
 	@! grep -q 'Extra alignment tab' tests/moves-four.log
 	@! grep -q 'Package mahjongkit Error' tests/moves-four.log
 	@test -e tests/moves-four.pdf
 	@echo "four-player moves test: PASS"
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/moves-notes.tex
+	@grep -qF 'MOVES-NOTES-MAIN-OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-AUTO-EMIT-OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-WIDTH=OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-HEIGHT=OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-LEADING-OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-INVALID-WIDTH=OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-INVALID-OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-AUTO-OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-LOCAL-OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-CANONICAL-OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-AFTER-MODE=VMODE' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-PARAGRAPH-OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-HYPERREF-OK' tests/moves-notes.log
+	@grep -qF 'MOVES-NOTES-OK' tests/moves-notes.log
+	@tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' \
+	  | grep -qF "notes key '99'"
+	@tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' \
+	  | grep -qF "notes key 'abc'"
+	@tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' \
+	  | grep -qF "notes key ''"
+	@tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' \
+	  | grep -qF "notes key '4'"
+	@tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' \
+	  | grep -qF "notes key '000'"
+	@tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' \
+	  | grep -qF "notes key '12345678901234567890'"
+	@tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' \
+	  | grep -qF "notes key '5'"
+	@test "$$(tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' | grep -oF 'record: notes key' | wc -l)" = "7"
+	@tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' \
+	  | grep -qF 'columns 2 is too small; using 4 columns'
+	@test "$$(tr '\n' ' ' < tests/moves-notes.log | sed 's/(mahjongkit) *//g' | grep -oF 'columns 2 is too small; using 4 columns' | wc -l)" = "1"
+	@! grep -qE 'Warning:.*maxcols' tests/moves-notes.log
+	@! grep -q "notes key '01'" tests/moves-notes.log
+	@! grep -q "notes key '03'" tests/moves-notes.log
+	@! grep -q 'Unknown localisation key' tests/moves-notes.log
+	@! grep -q 'Number too big' tests/moves-notes.log
+	@! grep -q 'Extra alignment tab' tests/moves-notes.log
+	@! grep -qF 'Overfull \hbox' tests/moves-notes.log
+	@! grep -q 'Package mahjongkit Error' tests/moves-notes.log
+	@test -e tests/moves-notes.pdf
+	@pdftotext tests/moves-notes.pdf - | grep -qF 'Note:'
+	@! pdftotext tests/moves-notes.pdf - | grep -qF 'unreleased note'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[1] riichi; raw & comma, here'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[2] dama; see the key discard'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[3] long prose with bold text and & ampersand'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[1] leading zero note'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[2] nested a, b = ok'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[1] third col'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[2] fourth col'
+	@pdftotext tests/moves-notes.pdf - | grep -qF 'LocalNote:'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[1] local heading'
+	@pdftotext tests/moves-notes.pdf - | grep -qF 'LTP!'
+	@pdftotext tests/moves-notes.pdf - | grep -qF 'CanonNote:'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[1] canonical heading'
+	@pdftotext tests/moves-notes.pdf - | grep -qF 'GTP!'
+	@pdftotext tests/moves-notes.pdf - | grep -qF 'BeforeParagraph'
+	@pdftotext tests/moves-notes.pdf - | grep -qF 'AfterParagraph'
+	@grep -qF 'MOVES-NOTES-COLLISION-OK' tests/moves-notes.log
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[1] canonical winner'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[2] seven note'
+	@! pdftotext tests/moves-notes.pdf - | grep -qF 'stale first'
+	@pdftotext tests/moves-notes.pdf - | grep -qF '[1] new note list'
+	@! pdftotext tests/moves-notes.pdf - | grep -qF 'old note list'
+	@last=$$(pdfinfo tests/moves-notes.pdf | sed -n 's/^Pages:[[:space:]]*//p'); \
+	  pdftotext -f $$last -l $$last tests/moves-notes.pdf - | grep -qF '[1]'; \
+	  ! pdftotext -f $$last -l $$last tests/moves-notes.pdf - | grep -qF '12'
+	@echo "moves notes test: PASS"
 	@bash tests/errors.sh
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/regression.tex
@@ -274,11 +518,17 @@ test: sty
 	@grep -qF 'OPT-DISPLAY=OK' tests/options.log
 	@grep -qF 'OPT-SKIP=OK' tests/options.log
 	@grep -qF 'OPT-GAP=OK' tests/options.log
+	@grep -qF 'OPT-RAISE=OK' tests/options.log
 	@grep -qF 'OPT-SET=OK' tests/options.log
+	@grep -qF 'OPT-ALIGN=OK' tests/options.log
+	@grep -qF 'OPT-DROP=OK' tests/options.log
+	@grep -qF 'OPT-STICK=OK' tests/options.log
+	@grep -qF '<use mahjongkit-sticks.pdf, page 10>' tests/options.log
+	@grep -qF '<use mahjongkit-sticks.pdf, page 16>' tests/options.log
 	@grep -qF 'OPT-OK' tests/options.log
 	@grep -q 'mahjongkit-tiles-cn.pdf' tests/options.log
-	@grep -q 'mahjongkit-bg.pdf' tests/options.log
-	@grep -q 'mahjongkit-back.pdf, page 1' tests/options.log
+	@grep -q 'mahjongkit-tile-bodies.pdf' tests/options.log
+	@grep -q 'mahjongkit-tile-bodies.pdf, page 2' tests/options.log
 	@! grep -q 'Package mahjongkit Error' tests/options.log
 	@test -e tests/options.pdf
 	@echo "package options test: PASS"
@@ -292,8 +542,15 @@ test: sty
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/record-marks.tex
 	@! grep -q 'Package mahjongkit Error' tests/record-marks.log
-	@pdftotext tests/record-marks.pdf - | grep -q 'ZZZ'
-	@pdftotext tests/record-marks.pdf - | grep -q 'QQQ'
+	@! grep -q 'Package mahjongkit Warning' tests/record-marks.log
+	@pdftotext -f 1 -l 1 tests/record-marks.pdf - | grep -q 'ZZZ'
+	@pdftotext -f 1 -l 1 tests/record-marks.pdf - | grep -q 'QQQ'
+	@pdftotext -f 2 -l 2 tests/record-marks.pdf - | grep -q 'LOCALV'
+	@pdftotext -f 2 -l 2 tests/record-marks.pdf - | grep -q 'LOCALB'
+	@! pdftotext -f 2 -l 2 tests/record-marks.pdf - | grep -q 'ZZZ'
+	@pdftotext -f 3 -l 3 tests/record-marks.pdf - | grep -q 'ZZZ'
+	@pdftotext -f 3 -l 3 tests/record-marks.pdf - | grep -q 'QQQ'
+	@! pdftotext -f 3 -l 3 tests/record-marks.pdf - | grep -q 'LOCALV'
 	@test -e tests/record-marks.pdf
 	@echo "record mark customisation test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -311,6 +568,13 @@ test: sty
 	@test "$$(pdftotext tests/rest.pdf - | grep -o '128' | wc -l)" = "2"
 	@test -e tests/rest.pdf
 	@echo "Rest count test: PASS"
+	@$(MAKE) --no-print-directory test-tabletop
+
+# Comprehensive tabletop (\texttt{mjtable} environment) coverage: grouped keys, boundaries,
+# warnings, removed-legacy-key rejection, and diagnostics.  Artifacts and
+# report are written to tests/tabletop-results/ (removed by `make clean`).
+test-tabletop: sty
+	bash tests/tabletop-comprehensive.sh
 
 # Cross-engine smoke test (pdfLaTeX, XeLaTeX, LuaLaTeX, latex DVI).
 test-engines: sty
@@ -340,6 +604,33 @@ tabletop-cjk: sty pdf-zh
 	@pdftotext mahjongkit-zh.pdf - | tr -d '\n ' | grep -qF '英文版为权威版本'
 	@pdftotext mahjongkit-zh.pdf - | grep -qF '键索引'
 	@test -e mahjongkit-zh.pdf
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/locale-cjk.tex
+	@! grep -q 'Package mahjongkit Error' tests/locale-cjk.log
+	@pdftotext tests/locale-cjk.pdf - | tr -d '\n ' | grep -qF '东一局'
+	@pdftotext tests/locale-cjk.pdf - | tr -d '\n ' | grep -qF '东风东'
+	@test -e tests/locale-cjk.pdf
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -jobname=i18n-zh -output-directory=tests mahjongkit-i18n-zh.tex
+	@! grep -q 'Package mahjongkit Error' tests/i18n-zh.log
+	@! grep -q 'Package mahjongkit Warning' tests/i18n-zh.log
+	@! grep -q 'Missing character' tests/i18n-zh.log
+	@pdftotext tests/i18n-zh.pdf - | grep -qF '东风东'
+	@pdftotext tests/i18n-zh.pdf - | grep -qF '东一局'
+	@pdftotext tests/i18n-zh.pdf - | grep -qF '南二局'
+	@pdftotext tests/i18n-zh.pdf - | grep -qF '配牌'
+	@test -e tests/i18n-zh.pdf
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -jobname=i18n-ja -output-directory=tests mahjongkit-i18n-ja.tex
+	@! grep -q 'Package mahjongkit Error' tests/i18n-ja.log
+	@! grep -q 'Package mahjongkit Warning' tests/i18n-ja.log
+	@! grep -q 'Missing character' tests/i18n-ja.log
+	@pdftotext tests/i18n-ja.pdf - | grep -qF '東風東'
+	@pdftotext tests/i18n-ja.pdf - | grep -qF '東一局'
+	@pdftotext tests/i18n-ja.pdf - | grep -qF '南二局'
+	@pdftotext tests/i18n-ja.pdf - | grep -qF '配牌'
+	@test -e tests/i18n-ja.pdf
+	@bash tests/tabletop-cjk.sh
 	@echo "CJK tabletop examples: PASS"
 	@echo "Simplified Chinese manual: PASS"
 
@@ -365,26 +656,40 @@ check-visual: sty
 
 tds: $(TDS)
 
-$(TDS): $(STY) $(PDF) $(ZH_PDF) $(ZH_DOC) $(DTX) $(INS) README.md THIRD-PARTY.md LICENSE $(TILE_JP) $(TILE_CN) $(SYMBOLS) $(IMGS)
+# TDS bundle: runtime, documentation, and sources only (no tests/tools/showcase).
+TDS_DOC_FILES = $(DOC_FILES) $(PDF) $(ZH_DOC) $(ZH_PDF) $(I18N_DOCS) $(DOC_IMAGES)
+
+$(TDS): $(STY) $(PDF) $(ZH_PDF) $(ZH_DOC) $(I18N_DOCS) $(RUNTIME_PDFS) $(DOC_IMAGES) $(DOC_FILES)
 	rm -f $(TDS)
 	rm -rf mahjongkit.tds
 	mkdir -p mahjongkit.tds/$(TEXDIR) mahjongkit.tds/$(DOCDIR) mahjongkit.tds/$(SRCDIR)
-	cp $(STY) $(TILE_JP) $(TILE_CN) $(SYMBOLS) mahjongkit.tds/$(TEXDIR)/
-	cp $(PDF) $(ZH_PDF) $(ZH_DOC) README.md THIRD-PARTY.md LICENSE $(IMGS) mahjongkit.tds/$(DOCDIR)/
-	cp $(DTX) $(INS) mahjongkitdoc.sty mahjongkit.tds/$(SRCDIR)/
+	cp $(STY) $(RUNTIME_PDFS) mahjongkit.tds/$(TEXDIR)/
+	cp $(TDS_DOC_FILES) mahjongkit.tds/$(DOCDIR)/
+	cp $(SOURCE_FILES) mahjongkit.tds/$(SRCDIR)/
 	cd mahjongkit.tds && zip -q -r ../$(TDS) .
 	rm -rf mahjongkit.tds
 
 dist: $(DIST)
 
-$(DIST): $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(TILE_JP) $(TILE_CN) $(SYMBOLS) README.md THIRD-PARTY.md LICENSE $(IMGS) $(TDS) Makefile build.lua
+# Source distribution: package, docs, tests (sources/helpers only), and the
+# social preview.  Generated test artefacts, caches, and build workspaces are
+# never copied.  tests/README.md (and any tests/*.md) are picked up by the
+# wildcard once present.
+DIST_TEST_FILES = $(wildcard tests/*.tex tests/*.sh tests/*.py tests/*.md) \
+                  tests/golden-expected.txt tests/cq-edge-expected.txt
+
+$(DIST): $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(RUNTIME_PDFS) \
+         $(DOC_FILES) $(DOC_IMAGES) $(I18N_DOCS) $(TDS) \
+         Makefile build.lua $(SOCIAL_PREVIEW) \
+         $(DIST_TEST_FILES) tests/golden/visual.png
 	rm -f $(DIST)
 	rm -rf mahjongkit
 	mkdir -p mahjongkit/tests/golden
-	cp $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(TILE_JP) $(TILE_CN) README.md THIRD-PARTY.md LICENSE mahjongkitdoc.sty mahjongkit/
+	cp $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(RUNTIME_PDFS) \
+	  $(DOC_FILES) $(DOC_IMAGES) $(I18N_DOCS) $(SOCIAL_PREVIEW) \
+	  mahjongkitdoc.sty mahjongkit/
 	cp Makefile build.lua mahjongkit/
-	cp $(SYMBOLS) $(IMGS) mahjongkit/
-	cp tests/*.tex tests/*.sh tests/*.py tests/golden-expected.txt tests/cq-edge-expected.txt mahjongkit/tests/
+	cp $(DIST_TEST_FILES) mahjongkit/tests/
 	cp tests/golden/visual.png mahjongkit/tests/golden/
 	cp $(TDS) mahjongkit/
 	zip -q -r $(DIST) mahjongkit
@@ -394,9 +699,17 @@ check-version:
 	@test -n "$(VERSION)" || { echo "ERROR: could not parse package version from $(DTX)"; exit 1; }
 	@test -n "$(DATE)" || { echo "ERROR: could not parse package date from $(DTX)"; exit 1; }
 	@grep -qF "{$(DATE)}{$(VERSION)}" mahjongkitdoc.sty || { echo "ERROR: mahjongkitdoc.sty version/date out of sync"; exit 1; }
-	@grep -qF "$(VERSION)" README.md || { echo "ERROR: README.md version out of sync"; exit 1; }
+	@grep -qF "![Version: $(VERSION)](https://img.shields.io/badge/version-$(VERSION)-blue.svg)" README.md || { echo "ERROR: README.md badge version out of sync"; exit 1; }
+	@grep -qF "**Version $(VERSION) " README.md || { echo "ERROR: README.md headline version out of sync"; exit 1; }
 	@grep -qF "$(DATE)" README.md || { echo "ERROR: README.md date out of sync"; exit 1; }
+	@grep -qF "the package version ($(VERSION))" README.md || { echo "ERROR: README.md contact version out of sync"; exit 1; }
 	@grep -qF "\\item[$(VERSION)]" $(DTX) || { echo "ERROR: Changes entry missing for $(VERSION)"; exit 1; }
+	@grep -qF "\\item[$(VERSION)]" $(ZH_DOC) || { echo "ERROR: Chinese Changes entry missing for $(VERSION)"; exit 1; }
+	@grep -qF "\\hfill $(DATE)" $(ZH_DOC) || { echo "ERROR: Chinese manual date out of sync"; exit 1; }
+	@grep -qF "\\date{$(DATE)}" mahjongkit-i18n-zh.tex || { echo "ERROR: Chinese i18n guide date out of sync"; exit 1; }
+	@grep -qF "\\date{$(DATE)}" mahjongkit-i18n-ja.tex || { echo "ERROR: Japanese i18n guide date out of sync"; exit 1; }
+	@grep -qF "\\pkg{mahjongkit} $(VERSION)" mahjongkit-i18n-zh.tex || { echo "ERROR: Chinese i18n guide version out of sync"; exit 1; }
+	@grep -qF "\\pkg{mahjongkit} $(VERSION)" mahjongkit-i18n-ja.tex || { echo "ERROR: Japanese i18n guide version out of sync"; exit 1; }
 	@if [ -n "$(TAG)" ]; then \
 	  case "$(TAG)" in \
 	    v$(VERSION)|$(VERSION)) echo "version OK: $(VERSION) ($(DATE))";; \
@@ -409,6 +722,8 @@ check-version:
 release: check-version
 	$(MAKE) clean
 	$(MAKE) all
+	rm -f $(I18N_PDFS)
+	$(MAKE) i18n-pdf
 	$(MAKE) test
 	$(MAKE) test-engines
 	$(MAKE) tabletop-cjk
@@ -428,7 +743,7 @@ l3build-unpack:
 l3build-doc:
 	$(L3BUILD) doc
 
-l3build-ctan: $(ZH_PDF)
+l3build-ctan: $(PDF) $(ZH_PDF) i18n-pdf
 	$(L3BUILD) ctan
 
 # Validate the CTAN upload archive (layout, forbidden files, install compile).
@@ -438,6 +753,8 @@ check-ctan: l3build-ctan
 release-l3build: check-version
 	$(MAKE) clean
 	$(MAKE) all
+	rm -f $(I18N_PDFS)
+	$(MAKE) i18n-pdf
 	$(MAKE) test
 	$(MAKE) test-engines
 	$(MAKE) tabletop-cjk
@@ -449,6 +766,16 @@ release-l3build: check-version
 	@ls -lh build/distrib/ctan/mahjongkit-ctan.zip build/distrib/tds/mahjongkit.tds.zip mahjongkit-ctan.zip
 
 clean:
-	rm -f $(STY) $(PDF) $(ZH_PDF) $(PDFFULL) $(CMDS) *.cmds *.aux *.glo *.gls *.hd *.idx *.ilg *.ind *.out *.toc *.log *.lpz mahjongkit.dvi mahjongkit.tds.zip mahjongkit.zip mahjongkit-ctan.zip
-	rm -f tests/*.aux tests/*.log tests/*.pdf tests/*.dvi tests/*.xdv tests/golden-actual.txt tests/cq-edge-actual.txt
-	rm -rf mahjongkit.tds mahjongkit tools/aka/__pycache__ symmetry-report symmetry-standalone build
+	rm -f $(STY) $(PDF) $(ZH_PDF) $(PDFFULL) $(CMDS) \
+	  mahjongkit.dvi mahjongkit.tds.zip mahjongkit.zip mahjongkit-ctan.zip \
+	  *.cmds *.aux *.glo *.gls *.hd *.idx *.ilg *.ind *.out *.toc *.log *.lpz \
+	  *.xdv *.lof *.lot *.fls *.fdb_latexmk *.synctex* *.nav *.snm *.vrb
+	rm -f tests/*.aux tests/*.log tests/*.pdf tests/*.dvi tests/*.xdv \
+	  tests/*.hd tests/*.out tests/*.toc tests/*.idx tests/*.ilg tests/*.ind \
+	  tests/*.lof tests/*.lot tests/*.fls tests/*.fdb_latexmk \
+	  tests/*.synctex* tests/*-actual.txt tests/i18n-zh.* tests/i18n-ja.*
+	rm -rf tests/tabletop-results tests/__pycache__ .ruff_cache
+	rm -rf mahjongkit.tds mahjongkit build symmetry-report symmetry-standalone
+	find tests -type d -name __pycache__ -prune -exec rm -rf {} +
+	find tests -type d -name .ruff_cache -prune -exec rm -rf {} +
+	find tests -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete

@@ -1,0 +1,267 @@
+% tests/tabletop-probes.tex
+% Shared expl3 probes for the tabletop test fixtures.  Input after loading
+% mahjongkit and before \begin{document}.
+\ExplSyntaxOn
+\box_new:N \g_probe_box
+\box_new:N \l_probe_dora_box
+\bool_new:N \g_probe_tiles_bool
+\bool_new:N \g_probe_collect_bool
+\int_new:N \g_probe_tile_count_int
+\int_new:N \g_probe_tile_x_int
+\tl_new:N \g_probe_seen_tl
+\tl_new:N \g_probe_case_tl
+
+% Observe the MPSZ tile renderer without changing its behaviour.
+\cs_set_eq:NN \__probe_orig_tiles:nn \__mahjongkit_tiles:nn
+\cs_set_protected:Npn \__mahjongkit_tiles:nn #1#2
+  {
+    \bool_if:NT \g_probe_tiles_bool
+      {
+        \int_gincr:N \g_probe_tile_count_int
+        \str_if_eq:nnT {#2} {X} { \int_gincr:N \g_probe_tile_x_int }
+      }
+    \bool_if:NT \g_probe_collect_bool
+      { \tl_gput_right:Nn \g_probe_seen_tl {#2|} }
+    \__probe_orig_tiles:nn {#1} {#2}
+  }
+
+% Observe evaluated counter lines (used for Rest values).
+\cs_set_eq:NN \__probe_orig_stat:nn \__mjtabletop_stat_text:nn
+\cs_set_protected:Npn \__mjtabletop_stat_text:nn #1#2
+  {
+    \iow_term:x
+      { PROBE-STAT-\tl_to_str:V \g_probe_case_tl -#1=#2 }
+    \__probe_orig_stat:nn {#1} {#2}
+  }
+
+\cs_new_protected:Npn \probe_bool:nnN #1#2#3
+  {
+    \bool_if:NTF #3
+      { \iow_term:n { #1-#2=T } }
+      { \iow_term:n { #1-#2=F } }
+  }
+\cs_new_protected:Npn \probe_tl:nnN #1#2#3
+  { \iow_term:x { #1-#2=\tl_to_str:V #3 } }
+
+\cs_new_protected:Npn \probesetup:nnn #1#2#3
+  {
+    \group_begin:
+    \__mjtabletop_setup:n {#2}
+    \iow_term:x { SETUP-#1-view=\tl_to_str:V \l__mjtabletop_view_tl }
+    \iow_term:x { SETUP-#1-roundwind=\tl_to_str:V \l__mjtabletop_round_wind_tl }
+    \iow_term:x { SETUP-#1-roundnum=\int_use:N \l__mjtabletop_round_int }
+    \iow_term:x { SETUP-#1-roundname=\tl_to_str:V \l__mjtabletop_round_name_tl }
+    \iow_term:x { SETUP-#1-honba=\int_use:N \l__mjtabletop_honba_int }
+    \iow_term:x { SETUP-#1-kyoutaku=\int_use:N \l__mjtabletop_kyoutaku_int }
+    \probe_bool:nnN {SETUP-#1}{restset}{\l__mjtabletop_rest_set_bool}
+    \iow_term:x { SETUP-#1-total=\int_use:N \l__mjtabletop_total_tiles_int }
+    \iow_term:x { SETUP-#1-dora=\tl_to_str:V \l__mjtabletop_dora_tl }
+    \iow_term:x { SETUP-#1-ura=\tl_to_str:V \l__mjtabletop_uradora_tl }
+    \iow_term:x { SETUP-#1-tablecolor=\tl_to_str:V \l__mjtabletop_table_color_tl }
+    \iow_term:x { SETUP-#1-panelbg=\tl_to_str:V \l__mjtabletop_wind_color_tl }
+    \iow_term:x { SETUP-#1-panelfg=\tl_to_str:V \l__mjtabletop_text_color_tl }
+    \iow_term:x { SETUP-#1-paneltext=\tl_to_str:V \l__mjtabletop_center_text_tl }
+    \iow_term:x { SETUP-#1-width=\tl_to_str:V \l__mjtabletop_width_tl }
+    \iow_term:x { SETUP-#1-scale=\tl_to_str:V \l__mjtabletop_scale_tl }
+    \iow_term:x { SETUP-#1-dealer=\tl_to_str:V \l__mjtabletop_dealer_tl }
+    \iow_term:x { SETUP-#1-tileset=\tl_to_str:V \l__mahjongkit_current_tile_set_tl }
+    \iow_term:x { SETUP-#1-backbg=\tl_to_str:V \l__mahjongkit_back_bg_tl }
+    \iow_term:x { SETUP-#1-backpage=\tl_to_str:V \l__mahjongkit_back_bg_page_tl }
+    \iow_term:x { SETUP-#1-players=\int_use:N \l__mjtabletop_players_int }
+    \probe_bool:nnN {SETUP-#1}{three}{\l__mjtabletop_three_bool}
+    \probe_bool:nnN {SETUP-#1}{tilebg}{\l__mahjongkit_tile_bg_bool}
+    \probe_bool:nnN {SETUP-#1}{outerband}{\l__mjtabletop_outer_band_bool}
+    \probe_bool:nnN {SETUP-#1}{sticks}{\l__mjtabletop_stick_deposits_bool}
+    \probe_bool:nnN {SETUP-#1}{row-round}{\l__mjtabletop_panel_row_round_bool}
+    \bool_if:nTF
+      {
+        \l__mjtabletop_panel_row_honba_bool
+        || \l__mjtabletop_panel_row_kyoutaku_bool
+      }
+      { \iow_term:n { SETUP-#1-row-counters=T } }
+      { \iow_term:n { SETUP-#1-row-counters=F } }
+    \probe_bool:nnN {SETUP-#1}{row-rest}{\l__mjtabletop_panel_row_rest_bool}
+    \probe_bool:nnN {SETUP-#1}{row-dora}{\l__mjtabletop_panel_row_dora_bool}
+    \probe_bool:nnN {SETUP-#1}{row-ura}{\l__mjtabletop_panel_row_ura_bool}
+    \probe_bool:nnN {SETUP-#1}{row-text}{\l__mjtabletop_panel_row_text_bool}
+    \probe_bool:nnN {SETUP-#1}{rows-set}{\l__mjtabletop_panel_rows_set_bool}
+    \dim_compare:nNnTF { \l__mjtabletop_tile_h_dim } = {#3}
+      { \iow_term:n { SETUP-#1-tileheight=OK } }
+      { \iow_term:n { SETUP-#1-tileheight=FAIL } }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \probe_player_field:nnn #1#2#3
+  {
+    \prop_get:NnN \l__mjtabletop_players_prop {#2-#3} \l_tmpa_tl
+    \iow_term:x { PLAYER-#1-#2-#3=\tl_to_str:V \l_tmpa_tl }
+  }
+\cs_new_protected:Npn \probelogseat:nn #1#2
+  {
+    \clist_map_inline:nn
+      {hand,melds,river,score,seat-label,outer,flowers,cover,count,reveal,riichi}
+      { \probe_player_field:nnn {#1}{#2}{##1} }
+  }
+\cs_new_protected:Npn \probeplayersetup:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n {#2}
+    \clist_map_inline:nn {east,south,west,north}
+      { \probelogseat:nn {#1}{##1} }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \proberender:nn #1#2
+  {
+    \group_begin:
+    \tl_gset:Nn \g_probe_case_tl {#1}
+    \__mjtabletop_setup:n {#2}
+    \hbox_set:Nn \g_probe_box { \__mjtabletop_make: }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \probegeom:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n {#2}
+    \hbox_set:Nn \g_probe_box { \__mjtabletop_make: }
+    \iow_term:x
+      {
+        GEOM-#1=\dim_to_decimal_in_unit:nn { \box_wd:N \g_probe_box } { 1pt },
+        \dim_to_decimal_in_unit:nn { \box_ht:N \g_probe_box } { 1pt },
+        \dim_to_decimal_in_unit:nn { \box_dp:N \g_probe_box } { 1pt }
+      }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \proberiver:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n { self-wind=east, players=4, self={river={#2}} }
+    \hbox_set:Nn \g_probe_box
+      {
+        \__mjtabletop_river_box:nn {east}{0}
+        \iow_term:x
+          { RIVERPROBE-#1-rows=\seq_count:N \l__mjtabletop_rows_seq }
+      }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \probehandbox:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n { self-wind=east, players=4, next={#2} }
+    \tl_gclear:N \g_probe_seen_tl
+    \bool_set_true:N \g_probe_collect_bool
+    \hbox_set:Nn \g_probe_box
+      { \__mjtabletop_hand_only_box:nn {south} {\c_false_bool} }
+    \bool_set_false:N \g_probe_collect_bool
+    \iow_term:x { HANDBOX-#1=\tl_to_str:V \g_probe_seen_tl }
+    \group_end:
+  }
+\cs_new_protected:Npn \probehandself:n #1
+  {
+    \group_begin:
+    \__mjtabletop_setup:n
+      { self-wind=east, players=4, self={hand=123m, hand-state=hidden} }
+    \tl_gclear:N \g_probe_seen_tl
+    \bool_set_true:N \g_probe_collect_bool
+    \hbox_set:Nn \g_probe_box
+      { \__mjtabletop_hand_only_box:nn {east} {\c_false_bool} }
+    \bool_set_false:N \g_probe_collect_bool
+    \iow_term:x { HANDBOX-#1=\tl_to_str:V \g_probe_seen_tl }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \probedora:nn #1#2
+  {
+    \group_begin:
+    \dim_set:Nn \l__mjtabletop_tile_h_dim {1cm}
+    \int_gzero:N \g_probe_tile_count_int
+    \int_gzero:N \g_probe_tile_x_int
+    \box_clear:N \l_probe_dora_box
+    \bool_set_true:N \g_probe_tiles_bool
+    \__mjtabletop_dora_row_box:nn {#2} \l_probe_dora_box
+    \bool_set_false:N \g_probe_tiles_bool
+    \iow_term:x { DORAROW-#1-total=\int_use:N \g_probe_tile_count_int }
+    \iow_term:x { DORAROW-#1-backs=\int_use:N \g_probe_tile_x_int }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \probedealer:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n {#2}
+    \iow_term:x { DEALER-#1-tl=\tl_to_str:V \l__mjtabletop_dealer_tl }
+    \tl_clear:N \l__mjtabletop_dealer_seat_tl
+    \bool_set_false:N \l__mjtabletop_dealer_skip_bool
+    \tl_if_empty:NTF \l__mjtabletop_dealer_tl
+      { \iow_term:n { DEALER-#1=nomarker } }
+      {
+        \__mjtabletop_set_size:
+        \__mjtabletop_order_seats:
+        \tl_set:Nx \l__mjtabletop_bottom_tl
+          { \clist_item:Nn \l__mjtabletop_seats_clist {1} }
+        \tl_set:Nx \l__mjtabletop_right_tl
+          { \clist_item:Nn \l__mjtabletop_seats_clist {2} }
+        \tl_set:Nx \l__mjtabletop_top_tl
+          { \clist_item:Nn \l__mjtabletop_seats_clist {3} }
+        \tl_set:Nx \l__mjtabletop_left_tl
+          { \clist_item:Nn \l__mjtabletop_seats_clist {4} }
+        \hbox_set:Nn \l__mjtabletop_body_box { \rule{2cm}{2cm} }
+        \hbox_set:Nn \g_probe_box
+          {
+            \__mjtabletop_dealer_marker:
+            \iow_term:x
+              { DEALER-#1-seat=\tl_to_str:V \l__mjtabletop_dealer_seat_tl }
+            \probe_bool:nnN {DEALER-#1}{skip}{\l__mjtabletop_dealer_skip_bool}
+          }
+      }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \probebackcolor:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n { tiles={back-color=#2} }
+    \iow_term:x
+      {
+        BACKCOLOR-#1=bg:\tl_to_str:V \l__mahjongkit_back_bg_tl,
+        page:\tl_to_str:V \l__mahjongkit_back_bg_page_tl
+      }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \probeglobalstate:
+  {
+    \iow_term:x
+      {
+        GLOBAL-tileset=\tl_to_str:V \l__mahjongkit_current_tile_set_tl
+        ~backbg=\tl_to_str:V \l__mahjongkit_back_bg_tl
+      }
+    \probe_bool:nnN {GLOBAL}{tilebg}{\l__mahjongkit_tile_bg_bool}
+  }
+
+\NewDocumentCommand \probesetup { m m m }
+  { \probesetup:nnn {#1}{#2}{#3} }
+\NewDocumentCommand \probeplayers { m m }
+  { \probeplayersetup:nn {#1}{#2} }
+\NewDocumentCommand \proberender { m m }
+  { \proberender:nn {#1}{#2} }
+\NewDocumentCommand \probegeom { m m }
+  { \probegeom:nn {#1}{#2} }
+\NewDocumentCommand \proberiver { m m }
+  { \proberiver:nn {#1}{#2} }
+\NewDocumentCommand \probehand { m m }
+  { \probehandbox:nn {#1}{#2} }
+\NewDocumentCommand \probehandself { m }
+  { \probehandself:n {#1} }
+\NewDocumentCommand \probedora { m m }
+  { \probedora:nn {#1}{#2} }
+\NewDocumentCommand \probedealer { m m }
+  { \probedealer:nn {#1}{#2} }
+\NewDocumentCommand \probebackcolor { m m }
+  { \probebackcolor:nn {#1}{#2} }
+\NewDocumentCommand \probeglobalstate {}
+  { \probeglobalstate: }
+\ExplSyntaxOff

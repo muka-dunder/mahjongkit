@@ -1,0 +1,10 @@
+% tests/tabletop-legacy-off.tex
+%
+% The removed deprecation-warnings setup key is rejected as an unknown
+% configuration key.  The shell driver compiles this fixture expecting a
+% diagnostic, not a PDF.
+\documentclass{article}
+\usepackage{mahjongkit}
+\begin{document}
+\mjsetup{deprecation-warnings=false}
+\end{document}

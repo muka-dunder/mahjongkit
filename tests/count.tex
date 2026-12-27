@@ -1,27 +1,27 @@
 % tests/count.tex
 %
-% Regression test for the tabletop tile counter (\mjtabletop count-tiles).
+% Regression test for the tabletop tile counter (used by the rest row).
 % A run of uppercase honour literals must count one tile per letter; the
 % counter used to add exactly one for the whole run, so ESWN counted as 1.
 %
 % The probe deliberately does NOT reset the parser flags between calls:
-% \__mjtopview_count_tiles:n must isolate every field (an unclosed quote or
+% \__mjtabletop_count_tiles:n must isolate every field (an unclosed quote or
 % a digit without a suit used to corrupt the following hand/meld/river).
 \documentclass{article}
 \usepackage{mahjongkit}
 \ExplSyntaxOn
 \cs_new_protected:Npn \probecount:n #1
   {
-    \int_zero:N \l__mjtopview_count_int
-    \__mjtopview_count_tiles:n {#1}
-    \iow_term:x { COUNT-#1=\int_use:N \l__mjtopview_count_int }
+    \int_zero:N \l__mjtabletop_count_int
+    \__mjtabletop_count_tiles:n {#1}
+    \iow_term:x { COUNT-#1=\int_use:N \l__mjtabletop_count_int }
   }
 \cs_new_protected:Npn \probeleak:nnn #1#2#3
   {
-    \int_zero:N \l__mjtopview_count_int
-    \__mjtopview_count_tiles:n {#2}
-    \__mjtopview_count_tiles:n {#3}
-    \iow_term:x { COUNT-LEAK-#1=\int_use:N \l__mjtopview_count_int }
+    \int_zero:N \l__mjtabletop_count_int
+    \__mjtabletop_count_tiles:n {#2}
+    \__mjtabletop_count_tiles:n {#3}
+    \iow_term:x { COUNT-LEAK-#1=\int_use:N \l__mjtabletop_count_int }
   }
 \ExplSyntaxOff
 \begin{document}
@@ -31,6 +31,10 @@
 \probecount:n {Spr}
 \probecount:n {Wh}
 \probecount:n {Win}
+\probecount:n {?}
+\probecount:n {??}
+\probecount:n {Cq?}
+\probecount:n {=?}
 \probecount:n {Cq5p}
 \probecount:n {ECq5p}
 \probecount:n {XCq5p}
@@ -38,6 +42,12 @@
 \probecount:n {ECqE}
 \probecount:n {123m\mjesc{A}}
 \probecount:n {123m\mjesc{A}\mjesc{B}}
+\probecount:n {c[joker]}
+\probecount:n {=c[joker]}
+\probecount:n {Cqc[joker]}
+\probecount:n {c[joker]c[red]}
+\probecount:n {c[joker]123m}
+\probecount:n {Ec[joker]}
 \probeleak:nnn {QUOTE} {"x 1m} {2m}
 \probeleak:nnn {DIGIT} {5} {3p}
 \ExplSyntaxOff

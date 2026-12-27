@@ -1,5 +1,5 @@
 #!/bin/sh
-# Symmetry regression check for \mjtabletop.
+# Symmetry regression check for the \texttt{mjtable} environment.
 #
 # Renders the symmetry fixtures, trims each page to the table, rotates
 # it by 90 degrees and reports squareness plus raster and structural
@@ -16,7 +16,9 @@ cd "$ROOT"
 mkdir -p "$OUT"
 failed=0
 
-latex -interaction=nonstopmode -halt-on-error mahjongkit.ins >/dev/null 2>&1
+if [ ! -f "$ROOT/mahjongkit.sty" ]; then
+  latex -interaction=nonstopmode -halt-on-error mahjongkit.ins >/dev/null 2>&1
+fi
 
 label() {
   case "$1:$2" in
@@ -37,7 +39,7 @@ label() {
 }
 
 cat > "$OUT/REPORT.md" <<'HEADER'
-# `\mjtabletop` rotational-symmetry report
+# `mjtable` environment rotational-symmetry report
 
 Each fixture repeats the same hand, melds, river, score and name on all
 four seats.  The page is rendered at 1200 dpi, trimmed to the table, and
@@ -110,7 +112,7 @@ cat >> "$OUT/REPORT.md" <<'FOOTER'
 ## Conclusion
 
 All fixtures (including Chinese and Japanese seat names and centre game
-info) are square and show an arms difference of 0.0% at 600 dpi.  The
+info) are square and show an arms difference of 0.0% at 1200 dpi.  The
 full-resolution residual is one-pixel anti-aliasing on rotated tile
 artwork and glyphs (see the `*-diff.png` files).  The centre panel (game
 info and seat wind names) is the only asymmetric element, as permitted,

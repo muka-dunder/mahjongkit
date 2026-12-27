@@ -1,0 +1,182 @@
+% tests/i18n.tex
+%
+% Localisation registry and tabletop formatter integration test.  Uses ASCII
+% surrogate labels so the test does not depend on CJK fonts.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\begin{document}
+
+% Page 0: default format templates reproduce the original output.
+\begin{mjtable}
+  round={wind=E, number=1},
+  counters={honba=0, kyoutaku=0},
+  rest={base=136},
+  tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={round,honba,kyoutaku,rest}},
+  self={hand=123m456p789s, score=25000},
+\end{mjtable}
+\newpage
+
+% Page 1: unified keys, round/table formats, and default seat labels.
+\mjsetlocale{
+  label/round/wind/east=WNDE,
+  label/round/number/1=ONE,
+  label/table/cont=HON, label/table/bet=POT, label/table/rest=WALL,
+  label/table/seat/east=SEATE, label/table/seat/south=SEATS,
+  label/table/seat/west=SEATW, label/table/seat/north=SEATN,
+  format/round={\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}KY},
+  format/table/cont={[\mjgetcontext{stat-number}:\mjgetcontext{stat-label}]},
+  format/table/bet={<\mjgetcontext{stat-label}=\mjgetcontext{stat-number}>},
+  format/table/rest={\mjgetcontext{stat-number}/\mjgetcontext{stat-label}},
+}
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=1},
+  counters={honba=2, kyoutaku=3},
+  rest={base=auto},
+  tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={round,honba,kyoutaku,rest}},
+  self={hand=123m456p789s, score=25000},
+  next={hand=123m456p789s, score=25000},
+  opposite={hand=123m456p789s, score=25000},
+  prev={hand=123m456p789s, score=25000},
+\end{mjtable}
+\newpage
+
+% Page 2: legacy \mjsettablenames updates labels only, not seat labels or
+% format templates.  East maps positively to the round wind label.
+\mjsetlocale{
+  label/round/wind/east=WNDE,
+  label/round/number/1=ONE,
+  label/table/cont=Cont., label/table/bet=Bet, label/table/rest=Rest,
+  label/table/seat/east=SEATE, label/table/seat/south=SEATS,
+  label/table/seat/west=SEATW, label/table/seat/north=SEATN,
+  format/round={\mjgetcontext{round-wind-label}\nobreakspace\mjgetcontext{round-number-label}},
+  format/table/cont={\mjgetcontext{stat-label}\nobreakspace\mjgetcontext{stat-number}},
+  format/table/bet={\mjgetcontext{stat-label}\nobreakspace\mjgetcontext{stat-number}},
+  format/table/rest={\mjgetcontext{stat-label}\nobreakspace\mjgetcontext{stat-number}},
+}
+\mjsettablenames{cont=Honja, bet=Pot0, rest=Wall0, east=Ost}
+\begin{mjtable}
+  self-wind=east, round={wind=S, number=2},
+  counters={honba=1, kyoutaku=2},
+  rest={base=auto},
+  tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={round,honba,kyoutaku,rest}},
+  self={hand=123m456p789s, score=25000},
+  next={hand=123m456p789s, score=25000},
+  opposite={hand=123m456p789s, score=25000},
+  prev={hand=123m456p789s, score=25000},
+\end{mjtable}
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=2},
+  counters={honba=0, kyoutaku=0},
+  tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={round,honba,kyoutaku}},
+  self={hand=123m456p789s, score=25000},
+\end{mjtable}
+\newpage
+
+% Page 3: getters inside panel.round-text and panel.text; delayed template
+% evaluation (the macro changes after configuration but before typesetting).
+% format/round is a sentinel to prove round-text and panel.text win.
+\newcommand{\lateword}{LATEA}
+\mjsetlocale{
+  label/round/wind/east=WNDE,
+  label/round/number/1=ONE,
+  label/table/cont=Cont.,
+  format/round={DEFAULT-ROUND},
+  format/table/cont={\mjgetcontext{stat-label}:\lateword},
+}
+\renewcommand{\lateword}{LATEB}
+\begin{mjtable}
+  round={wind=E, number=1}, counters={honba=0, kyoutaku=0},
+  tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={round,honba,kyoutaku},
+         round-text={\mjgetcontext{round-wind-label}:\mjgetcontext{round-number-label}}},
+  self={hand=123m456p789s, score=25000},
+\end{mjtable}
+\begin{mjtable}
+  round={wind=E, number=1},
+  tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={text},
+         text={\mjgetcontext{round-wind-label}/\mjgetcontext{round-number-label}}},
+  self={hand=123m456p789s, score=25000},
+\end{mjtable}
+\begin{mjtable}
+  round={wind=E, number=1},
+  tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={text}, text={CTWINS:\mjgetcontext{round-wind-label}}},
+  self={hand=123m456p789s, score=25000},
+\end{mjtable}
+\newpage
+
+% Page 4: out-of-range round number fallback and explicit empty label.
+\mjsetlocale{
+  label/round/wind/east=WNDE,
+  format/round={\mjgetcontext{round-wind-label}:\mjgetcontext{round-number-label}},
+}
+\begin{mjtable}
+  round={wind=E, number=5}, tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={round}},
+  self={hand=123m456p789s, score=25000},
+\end{mjtable}
+\begin{mjtable}
+  round={wind=E, number=0}, tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={round}},
+  self={hand=123m456p789s, score=25000},
+\end{mjtable}
+\mjsetlocale{
+  label/round/wind/east={},
+  format/round={\mjgetcontext{round-wind-label}EMPTYEND},
+}
+\begin{mjtable}
+  round={wind=E, number=1}, tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  panel={rows={round}},
+  self={hand=123m456p789s, score=25000},
+\end{mjtable}
+\newpage
+
+% Page 5: raw round getters in a valid context and wind normalisation.
+\mjsetlocale{
+  format/round={\mbox{RAW=\mjgetcontext{round-wind}-\mjgetcontext{round-number}}},
+}
+\begin{mjtable}
+  round={wind=1z, number=2}, tiles={height=2.4ex},
+  table={fit={width=0.9\linewidth}},
+  panel={rows={round}},
+  self={hand=123m456p789s, score=25000},
+\end{mjtable}
+\newpage
+
+% Page 6: label/record/* and mark/record/* end-to-end through
+% \mjrecordmark and the mjrecord environment.
+\mjsetlocale{
+  label/record/deal=DEALX,
+  label/record/final=FINX,
+  mark/record/chii=CHIUX,
+  mark/record/pon=PONX,
+  mark/record/riichi=RIICHIX,
+  mark/record/tenpai={TENX}
+}
+\mjrecordmark{C}\quad\mjrecordmark{ri}\par
+\noindent GETLOCALE=\mjgetlocale{label/record/deal}\quad
+GETLOCALE-MARK=\mjgetlocale{mark/record/tenpai}\par
+\begin{mjrecord}
+  deal    = 123m,
+  draw    = {P@2m},
+  discard = {t@3m},
+  final   = 123m
+\end{mjrecord}
+\end{document}

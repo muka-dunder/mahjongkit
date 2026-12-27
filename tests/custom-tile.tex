@@ -1,0 +1,89 @@
+% tests/custom-tile.tex
+%
+% Feature test for user-defined tiles written with c[name].  The page
+% assertions live in tests/pages.sh; this fixture checks syntax equivalence,
+% all rendering contexts, annotations, and silence on the happy path.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+
+\mjdeftile{jp_page}{page=14}
+\mjdeftile{jp_alias}{alias=r5p}
+\mjdeftile{jp_chain}{alias=jp_alias}
+\mjdeftile{jp_literal}{alias=E}
+
+\mjdeftileset{custom}{
+  tile-pdf=mahjongkit-tiles-jp.pdf,
+  page-map={
+    1m=1,2m=2,3m=3,4m=4,5m=5,6m=6,7m=7,8m=8,9m=9,
+    1p=10,2p=11,3p=12,4p=13,5p=14,6p=15,7p=16,8p=17,9p=18,
+    1s=19,2s=20,3s=21,4s=22,5s=23,6s=24,7s=25,8s=26,9s=27,
+    1z=28,2z=29,3z=30,4z=31,5z=32,6z=33,7z=34,
+    Spr=35,Sum=36,Aut=37,Win=38,Plu=39,Orc=40,Bam=41,Chr=42,
+    X=43,
+    c[joker]=42, c[tinyjoker]=1
+  }
+}
+
+\newbox\mjctA
+\newbox\mjctB
+\newcommand\mjctcheck[3]{%
+  \setbox\mjctA=\hbox{\mjtiles[3ex]{#1}}%
+  \setbox\mjctB=\hbox{\mjtiles[3ex]{#2}}%
+  \ifdim\wd\mjctA=\wd\mjctB
+    \ifdim\wd\mjctA>0pt
+      \typeout{CUSTOM-#3=OK}%
+    \else
+      \typeout{CUSTOM-#3=FAIL-BLANK}%
+    \fi
+  \else
+    \typeout{CUSTOM-#3=FAIL-WIDTH}%
+  \fi}
+
+\begin{document}
+
+% Default JP set: alias, chain through alias, alias to a literal, page=.
+\mjctcheck{c[jp_alias]}{r5p}{ALIAS}
+\mjctcheck{c[jp_chain]}{r5p}{CHAIN}
+\mjctcheck{c[jp_literal]}{E}{LITERAL}
+\mjctcheck{c[jp_page]}{5p}{PAGE}
+
+\mjsetup{tile-set=custom}%
+% Custom page-map key and modifiers on a custom literal.
+\mjctcheck{c[joker]}{Chr}{PAGEMAP}
+\mjctcheck{c[tinyjoker]}{1m}{PAGEMAP-SECOND}
+\mjctcheck{-c[joker]}{-Chr}{LYING}
+\mjctcheck{=c[joker]}{=Chr}{STACK-DUP}
+\mjctcheck{<c[joker]>}{<Chr>}{VEIL}
+\mjctcheck{"A"c[joker]}{"A"Chr}{ANNOTATION}
+\mjctcheck{Cqc[joker]}{CqChr}{CQ}
+\mjctcheck{5[c[joker]]5p}{5[Chr]5p}{STACK-CUSTOM}
+\mjctcheck{c[joker]E}{ChrE}{ADJACENT}
+\mjctcheck{123mc[joker]}{123mChr}{AFTER-VALUE}
+
+% Annotation text containing c[...] stays literal text, not a tile.
+\mjtiles[3ex]{"c[joker]"1m}\par
+
+% Hands, rivers, records, and tables all use the same parser.
+\mjhand[3ex]{1m c[joker] 9p // -234s}\par
+\mjriver[cols=3,row-gap=1pt]{1m,c[joker],9p}\par
+\begin{mjrecord}
+  tiles   = {height=2ex},
+  deal    = 1m c[joker],
+  draw    = {C@c[joker], 4p},
+  discard = {9p, -c[joker]},
+  final   = 1m c[joker] 9p
+\end{mjrecord}
+
+\begin{mjtable}
+  self-wind=east,
+  tiles={height=2ex},
+  self={hand=1m c[joker] 9p, river={1m,c[joker]}, score=25000, hand-state=revealed},
+  next={hand=1m2m, river={1m}, score=25000, hand-state=revealed},
+  opposite={hand=1m2m, river={1m}, score=25000, hand-state=revealed},
+  prev={hand=1m2m, river={1m}, score=25000, hand-state=revealed},
+\end{mjtable}
+
+\typeout{CUSTOM-TILE-OK}
+\end{document}

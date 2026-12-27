@@ -11,9 +11,9 @@
 \ExplSyntaxOn
 \cs_new_protected:Npn \riverrows:nn #1#2
   {
-    \prop_put:Nnn \l__mjtopview_players_prop {east-river} {#2}
-    \__mjtopview_river_box:nn {east}{0}
-    \iow_term:x { RIVER-#1=\seq_count:N \l__mjtopview_rows_seq }
+    \prop_put:Nnn \l__mjtabletop_players_prop {east-river} {#2}
+    \__mjtabletop_river_box:nn {east}{0}
+    \iow_term:x { RIVER-#1=\seq_count:N \l__mjtabletop_rows_seq }
   }
 \riverrows:nn {GROUPS} {1m|2m|3m|4m}
 \riverrows:nn {TWO}    {1m,2m|3m,4m}

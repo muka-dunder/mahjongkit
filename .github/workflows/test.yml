@@ -13,13 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: texlive/texlive:latest
+      # Pinned to the frozen TeX Live 2025 historic image (immutable tag).
+      image: texlive/texlive:TL2025-historic
     defaults:
       run:
         shell: bash
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install test dependencies
         run: |
@@ -28,6 +29,11 @@ jobs:
           apt-get install -y --no-install-recommends \
             zip unzip make python3 poppler-utils imagemagick \
             python3-pil python3-numpy fonts-noto-cjk
+
+      - name: Check version consistency
+        run: |
+          set -euo pipefail
+          make check-version
 
       - name: Build package and manual
         run: |
@@ -41,6 +47,13 @@ jobs:
           make test
           make test-engines
           make tabletop-cjk
+
+      - name: Ensure l3build is available
+        run: |
+          set -euo pipefail
+          if ! command -v l3build >/dev/null 2>&1; then
+            tlmgr install l3build
+          fi
 
       - name: Run visual gates, packaging, and install smoke tests
         run: |

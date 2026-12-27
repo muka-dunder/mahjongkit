@@ -2,14 +2,14 @@
 """Guard the mahjongkit module namespace contract.
 
 `mahjongkit.dtx` is a single source file with three docstrip module regions:
-core (`%<@@=mahjongkit>`), record (`%<@@=mahjongkitrecord>`) and topview
-(`%<@@=mjtopview>`).  Module-local `\\@@_...` definitions therefore get the
-matching `\\__mahjongkit_...`, `\\__mahjongkitrecord_...` or `\\__mjtopview_...`
+core (`%<@@=mahjongkit>`), record (`%<@@=mahjongkitrecord>`) and tabletop
+(`%<@@=mjtabletop>`).  Module-local `\\@@_...` definitions therefore get the
+matching `\\__mahjongkit_...`, `\\__mahjongkitrecord_...` or `\\__mjtabletop_...`
 prefix in the generated `mahjongkit.sty`.
 
 This check fails if a module region defines an explicitly core-prefixed
 internal function/variable (a sign that the definition escaped its module),
-or if the core region defines a record/topview-prefixed symbol.  It also
+or if the core region defines a record/tabletop-prefixed symbol.  It also
 requires the generated `.sty` to contain all three prefixes, so a broken
 docstrip/module switch cannot silently flatten the namespaces.
 """
@@ -30,9 +30,35 @@ DEF = re.compile(
     r"prop_new|prop_const|prop_gset|clist_const|clist_new|seq_new|"
     r"box_new|dim_new|int_new|bool_new|str_const|fp_new)"
     r"[A-Za-z_]*(?::[A-Za-z]+)?\s+"
-    r"(\\(?:[lgc]_)?@@_[A-Za-z0-9_:]+|\\__[A-Za-z0-9_:]+)"
+    r"(\\(?:[lgc]_)?@@_[A-Za-z0-9_:]+|\\(?:[lgc]__|__)[A-Za-z0-9_:]+)"
 )
-PREFIX = re.compile(r"\\(__mahjongkit(?:record|topview)?_)")
+PREFIX = re.compile(
+    r"\\(?:[lgc]?__)(mahjongkit_|mahjongkitrecord_|mjtabletop_)"
+)
+
+
+def self_test() -> None:
+    """Guard the regexes against regressing to functions-only detection."""
+    samples = {
+        r"\cs_new_protected:Npn \__mahjongkit_foo:": "\\__mahjongkit_foo:",
+        r"\tl_new:N \l__mahjongkit_foo_tl": "\\l__mahjongkit_foo_tl",
+        r"\bool_new:N \g__mjtabletop_foo_bool": "\\g__mjtabletop_foo_bool",
+        r"\str_const:Nn \c__mahjongkitrecord_foo_str": "\\c__mahjongkitrecord_foo_str",
+        r"\tl_new:N \l_@@_local_tl": "\\l_@@_local_tl",
+    }
+    for line, want in samples.items():
+        m = DEF.match(line)
+        if not m or m.group(1) != want:
+            raise AssertionError(f"namespace regex self-test failed for {line!r}")
+    for name, want in (
+        (r"\__mahjongkit_foo:", "mahjongkit"),
+        (r"\l__mahjongkit_foo_tl", "mahjongkit"),
+        (r"\g__mjtabletop_foo_bool", "mjtabletop"),
+        (r"\c__mahjongkitrecord_foo_str", "mahjongkitrecord"),
+    ):
+        m = PREFIX.match(name)
+        if not m or m.group(1).strip("_") != want:
+            raise AssertionError(f"namespace prefix self-test failed for {name!r}")
 
 
 def regions():
@@ -53,8 +79,9 @@ def regions():
 
 
 def main() -> int:
+    self_test()
     failures: list[str] = []
-    counts = {"mahjongkit": 0, "mahjongkitrecord": 0, "mjtopview": 0}
+    counts = {"mahjongkit": 0, "mahjongkitrecord": 0, "mjtabletop": 0}
     module_regions = 0
     for module, start, end, body in regions():
         if module is None:
@@ -84,13 +111,13 @@ def main() -> int:
         failures.append(
             f"expected >=3 module regions, found {module_regions}"
         )
-    for module in ("mahjongkit", "mahjongkitrecord", "mjtopview"):
+    for module in ("mahjongkit", "mahjongkitrecord", "mjtabletop"):
         if counts.get(module, 0) == 0:
             failures.append(f"no explicit {module}-prefixed definitions found")
 
     if STY.exists():
         sty = STY.read_text(encoding="utf-8", errors="replace")
-        for module in ("mahjongkit", "mahjongkitrecord", "mjtopview"):
+        for module in ("mahjongkit", "mahjongkitrecord", "mjtabletop"):
             if f"\\__{module}_" not in sty:
                 failures.append(f"generated mahjongkit.sty lacks \\__{module}_ names")
         # A documentation-only command must never leak into the generated package.
@@ -107,7 +134,7 @@ def main() -> int:
     print(
         "namespace contract: OK "
         f"(core={counts['mahjongkit']} record={counts['mahjongkitrecord']} "
-        f"topview={counts['mjtopview']})"
+        f"tabletop={counts['mjtabletop']})"
     )
     return 0
 

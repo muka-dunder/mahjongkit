@@ -1,0 +1,1037 @@
+% mahjongkit-i18n-zh.tex -- Chinese localisation guide and showcase for mahjongkit.
+% Typeset with XeLaTeX (needs xeCJK, Noto CJK fonts, mahjongkit.sty, and
+% mahjongkitdoc.sty with its booktabs/trimclip/tcolorbox/tabularx dependencies).
+%
+% Copyright (C) 2025-2026 Muka Ngae
+%
+% This file may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either
+% version 1.3 of this license or (at your option) any later
+% version. The latest version of this license is in:
+%
+% https://www.latex-project.org/lppl.txt
+%
+% and version 1.3c or later is part of all distributions of
+% LaTeX version 2008-05-04 or later.
+%
+% This work has the LPPL maintenance status `maintained'.
+% The Current Maintainer of this work is Muka Ngae.
+\documentclass[onlydoc]{l3doc}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{listings}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\renewcommand{\contentsname}{目录}
+\PassOptionsToPackage{tile-set=cn}{mahjongkit}
+\usepackage{mahjongkitdoc}
+\renewcommand{\mjexamplename}{例}
+% l3doc sets fancyvrb's gobble to 2 for commented .dtx sources; this is a
+% standalone .tex file, so keep the source indentation in verbatim material.
+\fvset{gobble=0}
+% CJK-friendly inline tile recipe (1.1.0: font-metric alignment; default inline-drop=0.1em).
+\mjsetup{inline-height=3ex, inline-align=auto}
+\hypersetup{pdftitle={mahjongkit 中文本地化指南与示例},pdflang={zh-CN}}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  commentstyle=\ttfamily\small\color{black!55},
+  keywordstyle=\ttfamily\small,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!30},
+  backgroundcolor=\color{black!2},
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.8em,
+  belowskip=0.8em,
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\renewcommand{\arraystretch}{1.15}
+\emergencystretch=3em
+\newcommand{\zjcmd}[1]{\texttt{\textbackslash #1}}
+\newcommand{\mjsticksmall}[1]{\resizebox{!}{5.5pt}{\mjstick{#1}}}
+
+\title{mahjongkit 中文本地化指南\\[0.5ex]
+  \large 本地化 API 与显示示例}
+\author{Muka Ngae}
+\date{2026-12-27}
+
+\begin{document}
+\maketitle
+\begin{documentation}
+{\footnotesize\tableofcontents}
+\clearpage
+
+\section{引言}
+
+本指南对应 \pkg{mahjongkit} 1.1.0，介绍如何用它的本地化接口，把牌桌上的局名、计数和座位，以及
+对局记录里的行名与动作标记改成中文。文中所有牌桌和牌谱都由本文件实际执行
+\texttt{\textbackslash mjsetlocale} 后排出，既是配方，也是可以直接编译的展示。
+完整的键列表、默认值和全部命令见主手册
+\href{mahjongkit.pdf}{mahjongkit.pdf}，日文配方见
+\href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}。
+
+\section{快速开始与文档环境}
+
+\subsection{最小文档与字体}
+
+使用 XeLaTeX，并由文档字体提供中文标签（例如 xeCJK 与 Noto Serif CJK SC）；
+\pkg{mahjongkit} 不依赖 \texttt{ctex}。中文牌面用 \texttt{tile-set=cn}，可在宏包选项
+或 \texttt{\textbackslash mjsetup\{tile-set=cn\}} 中设置（默认是 \texttt{jp}）。
+
+\begin{lstlisting}[language=TeX]
+\documentclass{article}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\usepackage[tile-set=cn]{mahjongkit}
+\begin{document}
+\mjsetlocale{
+  label/round/wind/east=东风, label/round/number/1=东,
+  label/table/seat/east=东,
+  format/round={\mjgetcontext{round-wind-label}%
+                \mjgetcontext{round-number-label}},
+}
+\begin{mjtable}
+  self-wind=east,
+  tiles={set=cn},
+  table={fit={width=0.6\linewidth}},
+  round={wind=east, number=1},
+  self={hand=123m456p, score=0},
+\end{mjtable}
+\end{document}
+\end{lstlisting}
+
+\subsection{CJK 行内牌配方}
+
+牌面尺寸与主手册示例保持一致：行内牌 \texttt{inline-height=3ex}、手牌 5ex、牌桌 2.4ex（三麻 2.2ex）、牌谱 4ex、牌面总表 2.5em。正文若需要更紧凑的 CJK 行内牌，可改用主手册说明的 \texttt{inline-height=0.95em, inline-align=auto}。
+
+行内牌默认采用 \texttt{inline-align=math}，即 \pkg{graphbox} 的 \texttt{align=c}
+基线，在中文正文里位置偏低。1.1.0 中的 \texttt{inline-align=auto} 会在每次调用
+\texttt{\textbackslash mjtiles} 时按当前字体度量自动计算垂直位置，把牌底放在基线下方
+\texttt{inline-drop} 处（默认 0.1\,em；设为 \texttt{0pt} 时牌底贴基线，负值则高于基线）。
+本指南在导言区设置
+\texttt{\textbackslash mjsetup\{inline-height=3ex, inline-align=auto\}}，正文里直接写
+\texttt{\textbackslash mjtiles}，不再包一层自定义宏；\texttt{inline-drop} 使用默认的
+0.1\,em。\texttt{inline-height}、\texttt{inline-drop} 与 \texttt{inline-raise} 都在使用时
+求值，相对单位随当前字号与字体变化，所以改字号时行内牌会自动跟随。
+\texttt{inline-raise} 仍是可选的手动偏移：在 \texttt{math} 模式下它是唯一的上移量，
+在 \texttt{auto} 模式下叠加在自动位置之上做微调；\texttt{inline-drop} 在
+\texttt{math} 模式下被忽略。\texttt{inline-align}、\texttt{inline-drop} 与
+\texttt{inline-raise} 都可以用 \texttt{\textbackslash mjget\{...\}} 读回。
+
+\begin{tcolorbox}[colback=green!4, colframe=green!40!black,
+  title={\small 行内牌样例}]
+\small
+行内牌：\mjtiles{123m456p789s}\quad
+配牌示例：\mjtiles{234m567m789m34p22s}\quad
+副露示例：\mjtiles{-123s;5-55p}
+\end{tcolorbox}
+
+\begin{tcolorbox}[breakable, colback=blue!4, colframe=blue!50!black,
+  title={\small 行内牌对齐设置速查}]
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+键 & 取值与说明 \\
+\midrule
+\texttt{inline-align} &
+  \texttt{math}（默认，沿用 \pkg{graphbox} \texttt{align=c}）或 \texttt{auto}
+  （每次 \texttt{\textbackslash mjtiles} 按当前字体度量计算位置） \\
+\texttt{inline-drop} &
+  默认 \texttt{0.1em}；\texttt{auto} 模式下牌底在基线下方的深度，
+  \texttt{0pt} 牌底贴基线，负值则高于基线；\texttt{math} 模式下忽略 \\
+\texttt{inline-height} &
+  默认 \texttt{3ex}；行内牌高 \\
+\texttt{inline-raise} &
+  默认 \texttt{0pt}；手动偏移，\texttt{math} 模式下唯一平移，
+  \texttt{auto} 模式下叠加微调 \\
+求值时机 &
+  \texttt{inline-height}、\texttt{inline-drop}、\texttt{inline-raise} 在使用时求值，
+  相对单位随当前字号与字体变化 \\
+读回 &
+  \texttt{\textbackslash mjget} 可读 \texttt{inline-align}、\texttt{inline-drop}、
+  \texttt{inline-height}、\texttt{inline-raise} \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{推荐配方（本指南使用）：}
+\texttt{\textbackslash mjsetup\{inline-height=3ex, inline-align=auto\}}；
+\texttt{inline-drop} 用默认 \texttt{0.1em}。牌底贴基线可写
+\texttt{\textbackslash mjsetup\{inline-align=auto, inline-drop=0pt\}}。
+\end{tcolorbox}
+
+\section{本地化 API 总览}
+
+\subsection{本地化键族与默认值}
+
+\texttt{\textbackslash mjsetlocale\{key=value, \dots\}} 把标签、标记和格式模板写入文档共享的
+本地化注册表：省略的键保留当前值，重复调用会合并；未知键或没有 \texttt{=} 的裸键会给出
+警告并被忽略。设置对整个文档生效，不会在 TeX 分组或环境结束时自动恢复，也不会在
+\texttt{mjtable} 环境结束时回退。
+
+\begin{tcolorbox}[breakable, colback=blue!4, colframe=blue!50!black,
+  title={\small 本地化键一览}]
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}
+  >{\raggedright\arraybackslash}p{0.26\linewidth}X@{}}
+\toprule
+键族 & 默认值 & 用途 \\
+\midrule
+\texttt{label/\allowbreak record/*} &
+  \texttt{Deal}, \texttt{Draw}, \texttt{Discard}, \texttt{Final}, \texttt{Note:} &
+  对局记录的行名与列注标题（\texttt{deal}, \texttt{draw},
+  \texttt{discard}, \texttt{final}, \texttt{notes}） \\
+\texttt{mark/\allowbreak record/*} &
+  \texttt{Chii}, \texttt{Pon}, \texttt{Kan}, \texttt{Ron}, \texttt{Tsumo},
+  \texttt{Riichi}；其余为默认符号 &
+  对局记录的全部标记，文字与符号统一（\texttt{chii}, \texttt{pon},
+  \texttt{kan}, \texttt{ron}, \texttt{tsumo}, \texttt{riichi},
+  \texttt{dealt-in}, \texttt{tenpai}, \texttt{tenpai-declined},
+  \texttt{one-shanten}, \texttt{two-shanten}, \texttt{tsumogiri},
+  \texttt{blank}） \\
+\texttt{label/\allowbreak round/\allowbreak wind/*} &
+  \texttt{East}, \texttt{South}, \texttt{West}, \texttt{North} &
+  场风名（\texttt{east}, \texttt{south}, \texttt{west}, \texttt{north}）；
+  配合局数标签拼成局名 \\
+\texttt{label/\allowbreak round/\allowbreak number/*} &
+  \texttt{1}, \texttt{2}, \texttt{3}, \texttt{4} &
+  局数标签；超出 1--4 时显示阿拉伯数字 \\
+\texttt{label/\allowbreak table/\allowbreak seat/*} &
+  \mjmpsz{E}, \mjmpsz{S}, \mjmpsz{W}, \mjmpsz{N} &
+  四个座位的默认角标（\texttt{east}--\texttt{north}） \\
+\texttt{label/\allowbreak table/*} &
+  \texttt{Cont.}, \texttt{Bet}, \texttt{Rest} &
+  本场、供托、余牌的标签（\texttt{cont}, \texttt{bet}, \texttt{rest}） \\
+\texttt{format/\allowbreak round} &
+  场风标签、不断行空格、局数标签 &
+  自动局名行的模板；用 \texttt{\textbackslash mjgetcontext} 取局信息 \\
+\texttt{format/\allowbreak table/*} &
+  标签、不断行空格、数字 &
+  本场/供托/余牌文字的模板（\texttt{cont}, \texttt{bet}, \texttt{rest}）；
+  用 \texttt{\textbackslash mjgetcontext} 取 \texttt{stat-label} 与
+  \texttt{stat-number} \\
+\bottomrule
+\end{tabularx}
+\end{tcolorbox}
+
+下面几个配方都通过 \texttt{\textbackslash mjsetlocale} 设置这些键。
+
+\subsection{读取与上下文}
+
+\texttt{\textbackslash mjgetlocale\{key\}} 从共享注册表读回已存储的标签、标记或模板。
+标签和标记值按存储的 TeX 记号返回，可以直接排版（例如读取 \texttt{label/round/wind/east} 或 \texttt{mark/record/chii}）；
+格式键返回的是模板记号本身，不会在读取时求值，所以一般只用于检查，不要把
+\texttt{format/round} 的读回值直接排进正文——模板里的
+\texttt{\textbackslash mjgetcontext} 只有在牌桌上下文里才有效。未知键会报错。
+
+
+
+\texttt{\textbackslash mjgetcontext\{key\}} 读取当前牌桌求值上下文里的值。
+局信息键可用于 \texttt{format/round}、\texttt{panel.round-text} 和 \texttt{panel.text}；
+计数键只能用于 \texttt{format/table/*}；在不对的上下文使用键，或写了不认识的键，
+都会报错。
+
+\begin{tcolorbox}[colback=gray!5, colframe=gray!40!black,
+  title={\small 上下文键}]
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}
+  >{\raggedright\arraybackslash}p{0.27\linewidth}X@{}}
+\toprule
+键 & 可用上下文 & 含义 \\
+\midrule
+\texttt{round-wind} & 局上下文 & 原始场风值（\mjmpsz{E}/\mjmpsz{S}/\mjmpsz{W}/\mjmpsz{N}） \\
+\texttt{round-number} & 局上下文 & 原始局数（整数） \\
+\texttt{round-wind-label} & 局上下文 & 本地化后的场风标签 \\
+\texttt{round-number-label} & 局上下文 & 本地化后的局数标签 \\
+\texttt{stat-label} & \texttt{format/table/*} & 当前计数行的本地化标签 \\
+\texttt{stat-number} & \texttt{format/table/*} & 当前计数行算出的数字 \\
+\bottomrule
+\end{tabularx}
+\end{tcolorbox}
+
+例如，中文立直配方在 \texttt{format/round} 中依次取 \texttt{round-wind-label} 与
+\texttt{round-number-label}，末尾加“局”；余牌计数也可以用 \texttt{format/table/rest}
+把默认的“标签 + 不断行空格 + 数字”改成带冒号或带“枚”的格式。
+
+\subsection{速查卡}
+
+\begin{tcolorbox}[breakable, colback=blue!4, colframe=blue!50!black,
+  title={\small 命令与键速查卡}]
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}X@{}}
+\toprule
+命令 / 键 & 说明 \\
+\midrule
+\texttt{\textbackslash mjsetlocale} & 设置并合并标签、标记与格式模板；全局生效 \\
+\texttt{\textbackslash mjgetlocale} & 读回已存储的标签、标记或模板 \\
+\texttt{\textbackslash mjgetcontext} & 在牌桌模板/文字中读取局信息或计数信息 \\
+\texttt{\textbackslash mjsetup} &
+  运行时配置；CJK 行内牌用 \texttt{inline-height} 与 \texttt{inline-align=auto}
+  （\texttt{inline-drop} 默认 0.1\,em，\texttt{inline-raise} 为可选微调），
+  另有 \texttt{tile-set}, \texttt{back-color}, \texttt{back-bg} 等 \\
+\texttt{round} & 场风 \texttt{wind}、局数 \texttt{number}；自定义局名行用 \texttt{panel.round-text} \\
+\texttt{counters} & 本场 \texttt{honba} 与供托 \texttt{kyoutaku} 数据 \\
+\texttt{rest} & 余牌基数 \texttt{base}；\texttt{auto} 用 136（三麻 108） \\
+\texttt{panel} &
+  \texttt{rows}（\texttt{round}, \texttt{honba}, \texttt{kyoutaku},
+  \texttt{dora-indicators}, \texttt{uradora-indicators}, \texttt{rest},
+  \texttt{text}）、
+  \texttt{counter-display}、\texttt{text}、\texttt{round-text}、
+  \texttt{background}、\texttt{foreground} \\
+\texttt{tiles} &
+  \texttt{set}, \texttt{height}, \texttt{face-background},
+  \texttt{back-color}, \texttt{back-image} 等 \\
+\texttt{table} &
+  \texttt{background}, \texttt{fit}, \texttt{outer-label-layout} 等；
+  \texttt{fit} 只给 \texttt{width} 或 \texttt{scale} 之一 \\
+\texttt{first-dealer-marker} & \texttt{auto} 按局数追踪起家，画出起家标记 \\
+\texttt{panel-label} & 单个座位在中央面板中的文字；省略时取 \texttt{label/table/seat/*} \\
+\texttt{hand-state} & \texttt{hidden}/\texttt{revealed}；\texttt{self} 默认 \texttt{revealed}，其余默认 \texttt{hidden}；\texttt{hand-muted=true} 把亮明的手牌变灰 \\
+\texttt{mjtable} 环境 & 四人/三人俯视牌桌 \\
+\texttt{mjrecord} 环境 & 四行式对局记录；数据键 \texttt{deal}、\texttt{draw}、\texttt{discard}、\texttt{final}、\texttt{notes}，列注用 \texttt{notes}，注释块自动输出 \\
+\texttt{\textbackslash mjrecordmark} & 画一个记录标记（文字与图形标记均可用 \texttt{mark/record/*} 定制） \\
+\bottomrule
+\end{tabularx}
+\end{tcolorbox}
+
+\section{配方：立直牌桌（东一局、南二局）}
+
+\texttt{\textbackslash mjsetlocale} 对整个文档生效。MCR 的东风东和立直的东一局使用不同的
+场风、局数标签和局名格式，所以切换时再次调用
+\texttt{\textbackslash mjsetlocale} 覆盖改动过的键即可；没有列出的标签仍然沿用上一节的中文设置；
+本节同时设置了 \texttt{label/table/seat/*} 座位标签。
+立直牌桌在 \texttt{tiles} 组里用 \texttt{set=jp} 切换日式牌面，不必改动全局牌面。
+
+\begin{lstlisting}[language=TeX]
+\newcommand{\localeRiichi}{%
+  \mjsetlocale{
+    label/round/wind/east=东, label/round/wind/south=南,
+    label/round/wind/west=西, label/round/wind/north=北,
+    label/round/number/1=一, label/round/number/2=二,
+    label/round/number/3=三, label/round/number/4=四,
+    label/table/seat/east=东, label/table/seat/south=南,
+    label/table/seat/west=西, label/table/seat/north=北,
+    label/table/cont=本场, label/table/bet=供托, label/table/rest=余牌,
+    format/round={\mjgetcontext{round-wind-label}%
+                  \mjgetcontext{round-number-label}局},
+  }%
+}
+\end{lstlisting}
+
+\newcommand{\localeRiichi}{%
+  \mjsetlocale{
+    label/round/wind/east=东, label/round/wind/south=南,
+    label/round/wind/west=西, label/round/wind/north=北,
+    label/round/number/1=一, label/round/number/2=二,
+    label/round/number/3=三, label/round/number/4=四,
+    label/table/seat/east=东, label/table/seat/south=南,
+    label/table/seat/west=西, label/table/seat/north=北,
+    label/table/cont=本场, label/table/bet=供托, label/table/rest=余牌,
+    format/round={\mjgetcontext{round-wind-label}%
+                  \mjgetcontext{round-number-label}局},
+  }%
+}
+\localeRiichi
+
+下面的立直牌桌显示 \textbf{东一局}：自家为东家，2 本场、1 供托，余牌按 136 计算，
+\texttt{panel.counter-display=sticks} 把本场与供托画成点棒（100 点棒与 1000 点棒），并带有
+牌桌中央的宝牌、里宝牌指示牌和自家的立直棒：
+
+\begin{center}
+\begin{mjtable}
+  self-wind=east,
+  tiles={set=jp, height=2.4ex},
+  table={background=green!42!black, fit={width=0.95\linewidth}},
+  round={wind=east, number=1},
+  counters={honba=2, kyoutaku=1},
+  panel={rows={round,honba,kyoutaku,rest,dora-indicators,uradora-indicators},
+         counter-display=sticks},
+  rest={base=136}, dora-indicators={6p,9s,3z,7s}, uradora-indicators={1m,5p},
+  first-dealer-marker=auto,
+  self={hand=234m567m789m34p22s,
+        river={r5s,5p,-5s,<4s>,2z,1p,9s,4p},
+        score=34000, riichi=true},
+  next={hand=234m67m88p, melds={-123s,5-55p},
+        river={2p,6z,3s,4z,3p,8p,7z,8m},
+        score=25000, hand-state=revealed},
+  opposite={hand=234m56m34s, melds={=111m,7=77p},
+        river={7s,4p,8m,4s,1p,8p,1s,6p},
+        score=24000, hand-state=revealed},
+  prev={hand=234m678m123s4z, melds={Cq9p},
+        river={4p,1z,9s,6s,2p,2z,7s,5m},
+        score=17000, hand-state=revealed},
+\end{mjtable}
+\end{center}
+
+把 \texttt{round} 改为 \texttt{wind=south, number=2} 就显示 \textbf{南二局}。下面并排给出
+两个裁出的中央面板：左边用 \texttt{panel.counter-display=numbers} 显示本场、供托、余牌的文字行；
+右边用 \texttt{panel.counter-display=sticks} 显示供托棒与本场棒，余牌行仍然保留：
+
+\begin{center}
+\mjpanelonly{
+  self-wind=east,
+  tiles={set=jp, height=2ex},
+  table={background=green!42!black, fit={width=0.64\linewidth}},
+  round={wind=south, number=2},
+  counters={honba=2, kyoutaku=1},
+  panel={rows={round,honba,kyoutaku,rest,dora-indicators,uradora-indicators},
+         counter-display=numbers},
+  rest={base=136}, dora-indicators={5p}, uradora-indicators={3s},
+  self={hand=123m456p, river={1m,9p}, score=25000},
+  next={hand=123m456p, river={2m,6p}, score=25000},
+  opposite={hand=123m456p, river={3s,7s}, score=25000},
+  prev={hand=123m456p, river={4z,8m}, score=25000},
+}
+\hfill
+\mjpanelonly{
+  self-wind=east,
+  tiles={set=jp, height=2ex},
+  table={background=green!42!black, fit={width=0.64\linewidth}},
+  round={wind=south, number=2},
+  counters={honba=2, kyoutaku=1},
+  panel={rows={round,honba,kyoutaku,rest,dora-indicators,uradora-indicators},
+         counter-display=sticks},
+  rest={base=136}, dora-indicators={5p}, uradora-indicators={3s},
+  self={hand=123m456p, river={1m,9p}, score=25000},
+  next={hand=123m456p, river={2m,6p}, score=25000},
+  opposite={hand=123m456p, river={3s,7s}, score=25000},
+  prev={hand=123m456p, river={4z,8m}, score=25000},
+}
+\par\smallskip
+{\small 左：\texttt{panel.counter-display=numbers}，显示“本场/供托”；\quad
+ 右：\texttt{panel.counter-display=sticks}，显示供托棒与本场棒。}
+\end{center}
+
+\section{面板行与局名优先级}
+
+中央面板的行由 \texttt{panel.rows} 控制，文字模板和标签由 \texttt{\textbackslash mjsetlocale}
+配置。组合这些设置时，可以按下面的优先级理解：
+
+\subsection{panel.rows 与自动行}
+
+\begin{itemize}
+  \item \texttt{panel.rows=auto}（默认）是预置方案：显示局名行与本场/供托行，
+        按 \texttt{panel.counter-display} 决定计数行样式，给出
+        \texttt{dora-indicators}/\texttt{uradora-indicators}
+        时显示对应行，设置 \texttt{rest} 时显示余牌行，但不显示自定义文字。显式写出的
+        \texttt{panel.rows=\{...\}} 是纯粹的可见性开关：列表顺序会被忽略，面板仍按
+        规范的自上而下顺序排列。
+  \item \texttt{panel.text} 只有在 \texttt{panel.rows} 包含 \texttt{text} 时才会显示；
+        否则会给出警告并忽略该文字。\texttt{text} 行可以和其他行组合，也可以用
+        \texttt{\textbackslash newline} 与 \texttt{\textbackslash mjtiles}。
+  \item \texttt{panel.round-text} 只替换该桌的自动局名行（须显示 \texttt{round} 行，
+        否则会警告并忽略）；它在同一个局上下文中求值，所以
+        \texttt{\textbackslash mjgetcontext} 在这里和 \texttt{format/round} 中一样可用。
+        自动局名行使用 \texttt{format/round}。
+  \item 某个座位里写的 \texttt{panel-label=...} 只覆盖该座位在中央面板中的文字，是装饰性的，
+        不改变座位位置或风位；如果它写成了另一个已知风名会给出警告。
+        \texttt{label/table/seat/*} 是默认角标，逐桌的 \texttt{panel-label} 优先。
+  \item \texttt{panel.counter-display=sticks} 把本场/供托画成点棒（分别使用 100 点棒与
+        1000 点棒），不再打印计数文字；\texttt{numbers} 则通过 \texttt{format/table/*}
+        打印“标签、不断行空格、数字”。\texttt{format/table/*} 里只能用
+        \texttt{stat-label} 和 \texttt{stat-number}，不能放局信息键。
+\end{itemize}
+
+\subsection{显式局名与 panel.text}
+
+下面这个裁出的面板演示了 \texttt{panel.round-text}、\texttt{panel.rows=\{round,text\}}
+和 \texttt{\textbackslash mjgetcontext} 在 \texttt{panel.text} 中的用法：
+
+\begin{lstlisting}[language=TeX]
+\begin{mjtable}
+  self-wind=east,
+  tiles={set=jp, height=2ex},
+  table={background=green!42!black, fit={width=0.64\linewidth}},
+  round={wind=south, number=2},
+  panel={rows={round,text}, round-text={南二局},
+         text={{\bfseries 本场~2}\newline
+               供托~1\newline
+               \mjgetcontext{round-wind-label}%
+               \mjgetcontext{round-number-label}局
+               \mjtiles[3ex]{5p}}},
+  self={hand=123m456p, river={1m,9p}, score=34000, panel-label={东家}},
+  next={hand=123m456p, river={2m,6p}, score=25000},
+  opposite={hand=123m456p, river={3s,7s}, score=25000},
+  prev={hand=123m456p, river={4z,8m}, score=15000},
+\end{mjtable}
+\end{lstlisting}
+
+\begin{center}
+\mjpanelonly{
+  self-wind=east,
+  tiles={set=jp, height=2ex},
+  table={background=green!42!black, fit={width=0.64\linewidth}},
+  round={wind=south, number=2},
+  panel={rows={round,text}, round-text={南二局},
+         text={{\bfseries 本场~2}\newline
+               供托~1\newline
+               \mjgetcontext{round-wind-label}%
+               \mjgetcontext{round-number-label}局
+               \mjtiles[3ex]{5p}}},
+  self={hand=123m456p, river={1m,9p}, score=34000, panel-label={东家}},
+  next={hand=123m456p, river={2m,6p}, score=25000},
+  opposite={hand=123m456p, river={3s,7s}, score=25000},
+  prev={hand=123m456p, river={4z,8m}, score=15000},
+}
+\end{center}
+
+\subsection{format/table 自定义}
+
+再演示 \texttt{format/table/*} 中的 \texttt{stat-label} 与 \texttt{stat-number}：
+把余牌模板临时改成带全角冒号，然后再恢复默认的“标签 + 不断行空格 + 数字”。
+
+\begin{lstlisting}[language=TeX]
+\mjsetlocale{
+  format/table/rest={\mjgetcontext{stat-label}：\mjgetcontext{stat-number}},
+}
+...
+\mjsetlocale{
+  format/table/rest={\mjgetcontext{stat-label}\nobreakspace
+                     \mjgetcontext{stat-number}},
+}
+\end{lstlisting}
+
+\mjsetlocale{
+  format/table/rest={\mjgetcontext{stat-label}：\mjgetcontext{stat-number}},
+}
+\begin{center}
+\mjpanelonly{
+  self-wind=east,
+  tiles={set=jp, height=2ex},
+  table={background=green!42!black, fit={width=0.64\linewidth}},
+  round={wind=east, number=1}, rest={base=136},
+  panel={rows={round,rest}},
+  self={hand=123m456p, river={1m,9p}, score=25000},
+  next={hand=123m456p, river={2m,6p}, score=25000},
+  opposite={hand=123m456p, river={3s,7s}, score=25000},
+  prev={hand=123m456p, river={4z,8m}, score=25000},
+}
+\end{center}
+\mjsetlocale{
+  format/table/rest={\mjgetcontext{stat-label}\nobreakspace
+                     \mjgetcontext{stat-number}},
+}
+
+\section{三麻牌桌：南二局}
+
+\texttt{players=3} 切换为三麻，北家座位为空。以东家为视角时，相对座位
+\texttt{prev} 对应北家，所以不要指定 \texttt{prev}。
+\texttt{rest=\{base=auto\}} 在三麻中以 108 枚为基准；
+\texttt{first-dealer-marker=auto} 按三麻的有效风牌（东、西、南）追踪起家。
+
+\begin{center}
+\begin{mjtable}
+  self-wind=east, players=3,
+  tiles={set=jp, height=2.2ex},
+  table={background=green!42!black, fit={width=0.9\linewidth}},
+  round={wind=south, number=2},
+  counters={honba=1, kyoutaku=1},
+  panel={counter-display=sticks},
+  rest={base=auto}, dora-indicators={9p}, first-dealer-marker=auto,
+  self={hand=111m123p456p789s1z, river={9m,1p},
+        score=42000, panel-label={东}, hand-state=revealed},
+  next={hand=19m789p123s33z, melds={-456s}, river={1s,9p,2z},
+        score=33000, panel-label={南}, hand-state=revealed},
+  opposite={hand=19m99p789s44z, melds={Cq1p}, river={9s,2p,3z},
+        score=25000, panel-label={西}, hand-state=revealed},
+\end{mjtable}
+\end{center}
+
+\section{切换：MCR 东风东}
+
+下面的 \texttt{\textbackslash localeMCR} 把场风（东风、南风……）、局数（东、南……）、
+座位标签、牌桌计数标签和局名格式设成中文；\texttt{round=\{wind=east, number=1\}} 时，
+中央面板的局名拼成 \textbf{东风东}。牌桌用 \texttt{panel=\{rows=\{round,rest\}\}} 只显示
+局名和余牌行，\texttt{rest=\{base=144\}} 按含八张花牌的 144 张 MCR 牌数计算余牌；座位标签自动取
+\texttt{label/table/seat/*}，不必逐桌写 \texttt{panel-label}。
+
+\begin{lstlisting}[language=TeX]
+\newcommand{\localeMCR}{%
+  \mjsetlocale{
+    label/round/wind/east=东风, label/round/wind/south=南风,
+    label/round/wind/west=西风, label/round/wind/north=北风,
+    label/round/number/1=东,   label/round/number/2=南,
+    label/round/number/3=西,   label/round/number/4=北,
+    label/table/seat/east=东, label/table/seat/south=南,
+    label/table/seat/west=西, label/table/seat/north=北,
+    label/table/cont=本场, label/table/bet=供托, label/table/rest=余牌,
+    format/round={\mjgetcontext{round-wind-label}%
+                  \mjgetcontext{round-number-label}},
+  }%
+}
+\end{lstlisting}
+
+\newcommand{\localeMCR}{%
+  \mjsetlocale{
+    label/round/wind/east=东风, label/round/wind/south=南风,
+    label/round/wind/west=西风, label/round/wind/north=北风,
+    label/round/number/1=东,   label/round/number/2=南,
+    label/round/number/3=西,   label/round/number/4=北,
+    label/table/seat/east=东, label/table/seat/south=南,
+    label/table/seat/west=西, label/table/seat/north=北,
+    label/table/cont=本场, label/table/bet=供托, label/table/rest=余牌,
+    format/round={\mjgetcontext{round-wind-label}%
+                  \mjgetcontext{round-number-label}},
+  }%
+}
+\localeMCR
+
+按上述配置排出的完整 MCR 牌桌（中央显示 \textbf{东风东}，四家花牌各两张，余牌按 144 基数计算）：
+
+\begin{center}
+\begin{mjtable}
+  self-wind=east,
+  tiles={set=cn, height=2.4ex},
+  table={background=green!42!black, fit={width=0.95\linewidth}},
+  round={wind=east, number=1}, rest={base=144},
+  panel={rows={round,rest}},
+  first-dealer-marker=auto,
+  self={hand=234m567m789m34p22s,
+        river={5p,4s,2z,1p,9s,4p,1s,<4z>}, flowers={Spr,Sum},
+        score=0},
+  next={hand=234m67m88p, melds={-123s,5-55p},
+        river={2p,6z,3s,4z,3p,8p,7z,8m}, flowers={Aut,Win},
+        score=0, hand-state=revealed},
+  opposite={hand=234m56m34s, melds={=111m,7=77p},
+        river={7s,4p,8m,4s,1p,8p,1s,6p}, flowers={Plu,Orc},
+        score=0, hand-state=revealed},
+  prev={hand=234m678m123s4z, melds={Cq9p},
+        river={2p,1z,8s,4p,5m,7s,2z,3p}, flowers={Bam,Chr},
+        score=0, hand-state=revealed},
+\end{mjtable}
+\end{center}
+
+自家（\texttt{self}）默认翻开，所以上面没有给 \texttt{self} 写
+\texttt{hand-state=revealed}；其余三家用 \texttt{hand-state=revealed} 翻开手牌
+（\texttt{self} 也可以显式写 \texttt{hand-state=hidden}）。
+\texttt{first-dealer-marker=auto} 按 \texttt{round.number=1} 把起家标记放在东家。
+
+把同一配置的中央面板放大显示：
+
+\begin{center}
+\mjpanelonly{
+  self-wind=east,
+  tiles={set=cn, height=2ex},
+  table={background=green!42!black, fit={width=0.64\linewidth}},
+  round={wind=east, number=1}, rest={base=144},
+  panel={rows={round,rest}},
+  self={hand=123m456p, river={1m,9p}, score=0},
+  next={hand=123m456p, river={2m,6p}, score=0},
+  opposite={hand=123m456p, river={3s,7s}, score=0},
+  prev={hand=123m456p, river={4z,8m}, score=0},
+}
+\end{center}
+
+此时 \texttt{\textbackslash mjgetlocale\{label/round/wind/east\}} 读出
+\mjgetlocale{label/round/wind/east}。
+
+同样，\texttt{\textbackslash mjgetlocale\{label/table/seat/north\}} 读出
+\mjgetlocale{label/table/seat/north}。
+
+切回立直配方时，再次调用 \texttt{\textbackslash localeRiichi} 覆盖有变化的标签与格式即可；
+立直牌桌仍可在 \texttt{tiles} 组中用 \texttt{set=jp} 指定日式牌面，无需改动全局的
+\texttt{tile-set=cn}。
+
+\section{对局记录：标签、标记与列注}
+
+对局记录（\texttt{mjrecord} 环境）的行名和列注标题用
+\texttt{label/record/*} 设置：\texttt{deal}（配牌）、\texttt{draw}（摸牌）、
+\texttt{discard}（舍牌）、\texttt{final}（最终形）、\texttt{notes}
+（列注标题，默认 \texttt{Note:}，包含冒号）。所有记录标记（文字与图形统一）用
+\texttt{mark/record/*} 设置：\texttt{chii}、\texttt{pon}、\texttt{kan}、\texttt{ron}、
+\texttt{tsumo}、\texttt{riichi}、\texttt{dealt-in}、\texttt{tenpai}、
+\texttt{tenpai-declined}、\texttt{one-shanten}、\texttt{two-shanten}、
+\texttt{tsumogiri}、\texttt{blank}；值可以是任意 TeX。下面给出一组中文标签并执行：
+
+\begin{lstlisting}[language=TeX]
+\mjsetlocale{
+  label/record/deal=配牌, label/record/draw=摸牌,
+  label/record/discard=舍牌, label/record/final=最终形,
+  label/record/notes=注释:,
+  mark/record/chii=吃, mark/record/pon=碰,
+  mark/record/kan=杠, mark/record/ron=荣和,
+  mark/record/riichi=立直, mark/record/tsumo=自摸,
+}
+\end{lstlisting}
+
+\mjsetlocale{
+  label/record/deal=配牌, label/record/draw=摸牌,
+  label/record/discard=舍牌, label/record/final=最终形,
+  label/record/notes=注释:,
+  mark/record/chii=吃, mark/record/pon=碰,
+  mark/record/kan=杠, mark/record/ron=荣和,
+  mark/record/riichi=立直, mark/record/tsumo=自摸,
+}
+
+此时 \texttt{\textbackslash mjgetlocale\{label/record/deal\}} 读出
+\mjgetlocale{label/record/deal}。记录表实际输出如下：
+
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 7},
+  deal    = 1246m266p2237s1z3z,
+  draw    = {4m, 7p, C@3m, V, 6m, 2s, 5p},
+  discard = {1z, 3p, 2p, 1p, 9s, t1@6m, 9m},
+  final   = 34578m456p68s/-678m,
+  notes   = {3={吃 3m 后打 2p}, 7={最后打 9m}}
+\end{mjrecord}
+
+列的补充说明用 \texttt{notes} 数据键给出，键是 1 起始的列号，值是任意 TeX 文本：
+
+\begin{lstlisting}[language=TeX]
+\begin{mjrecord}
+  tiles  = {height = 4ex},
+  layout = {columns = 7},
+  deal = ..., draw = ..., discard = ..., final = ...,
+  notes = {3={吃 3m 后打 2p}, 7={最后打 9m}}
+\end{mjrecord}
+\end{lstlisting}
+
+\texttt{notes} 会在巡数标记行（默认 6/12/18 所在行）用 \texttt{[n]} 标出对应列；同一列有列注时不再显示该列的巡数数字，并按列号顺序自动输出对应注释块。标题取自 \texttt{label/record/notes}（本指南设为“注释:”，冒号包含在配置值中），标题和条目均左对齐。加载 \pkg{hyperref} 后，\texttt{[n]} 会链接到下方注释。它不改变表格宽度，也不改变 \texttt{layout.columns} 的列数；\texttt{draw}/\texttt{discard} 条目数超过 \texttt{layout.columns} 时列数会自动扩展并发出 \texttt{record/columns-expanded} 警告；\texttt{layout.columns} 不是正整数时发出 \texttt{record/columns-invalid} 警告并使用默认值 20；\texttt{notes} 的键不是数字、或不在 1 到最终列数范围内时，会给出 \texttt{record/note-out-of-range} 警告并被忽略。
+
+\subsection{自摸与荣和的记录}
+
+和牌牌放在 \texttt{draw} 行并带动作标记：自摸写 \texttt{T@}，荣和写 \texttt{R@}；
+放铳标记 \texttt{x@} 写在 discard 侧。
+
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 7},
+  deal    = 123m456p789s11z22z,
+  draw    = {9m, 9m, T@2z},
+  discard = {9m, 9m},
+  final   = 123m456p789s11z222z
+\end{mjrecord}
+
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 7},
+  deal    = 123m456p789s11z22z,
+  draw    = {9m, 9m, R@2z},
+  discard = {9m, 9m},
+  final   = 123m456p789s11z222z
+\end{mjrecord}
+
+\subsection{记录标记与设置键}
+
+记录标记（文字与图形统一）全部由 \texttt{mark/record/*} 配置，值可以是任意 TeX：全局用 \texttt{\textbackslash mjsetlocale}，只对当前记录生效的局部覆盖用 \texttt{marks=\{\dots\}}。数据条目里仍使用短代码；短代码与语义键的对应关系如下，表中同时给出当前/默认显示：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l l l X@{}}
+\toprule
+代码 & 语义键（\texttt{mark/record/*}） & 含义 & 当前/默认显示 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{摸牌/鸣牌标记}} \\
+\texttt{C}  & \texttt{chii} & 吃 & \mjrecordmark{C} \\
+\texttt{P}  & \texttt{pon} & 碰 & \mjrecordmark{P} \\
+\texttt{K}  & \texttt{kan} & 杠 & \mjrecordmark{K} \\
+\texttt{R}  & \texttt{ron} & 荣和 & \mjrecordmark{R} \\
+\texttt{T}  & \texttt{tsumo} & 自摸 & \mjrecordmark{T} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{舍牌标记}} \\
+\texttt{x}  & \texttt{dealt-in} & 放铳 & \mjrecordmark{x} \\
+\texttt{t}  & \texttt{tenpai} & 听牌 & \mjrecordmark{t} \\
+\texttt{td} & \texttt{tenpai-declined} & 拆听 & \mjrecordmark{td} \\
+\texttt{t1} & \texttt{one-shanten} & 一向听 & \mjrecordmark{t1} \\
+\texttt{t2} & \texttt{two-shanten} & 两向听 & \mjrecordmark{t2} \\
+\texttt{ri} & \texttt{riichi} & 立直 & \mjrecordmark{ri} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{特殊条目}} \\
+\texttt{V}  & \texttt{tsumogiri} & 摸切 & \mjrecordmark{V} \\
+\texttt{\_} & \texttt{blank} & 空白 & （空白） \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+表中短代码用于数据条目与 \texttt{\textbackslash mjrecordmark}；配置时统一使用语义键（即
+\texttt{mark/record/*} 中的键名）。未知短代码或 \texttt{\textbackslash mjrecordmark}
+参数会发出 \texttt{record/unknown-mark} 警告并忽略；局部 \texttt{marks} 里未知语义键
+会发出 \texttt{localisation/unknown-key}（类别 \texttt{record marks}）警告并忽略。
+在数据条目里，标记与牌之间用 \texttt{@} 分隔（如 \mjmpsz{C@3m}），但
+\texttt{\textbackslash mjrecordmark} 的参数只写代码本身（如 \texttt{C}）。
+
+\section{牌面、手牌与副露}
+
+\subsection{牌面与赤牌}
+
+本指南全局使用中文牌面（\texttt{tile-set=cn}）；默认牌面是 \texttt{jp}。
+切换方式是 \texttt{\textbackslash mjsetup\{tile-set=jp\}} 或
+\texttt{\textbackslash mjsetup\{tile-set=cn\}}，牌桌内用
+\texttt{tiles=\{set=jp\}} 指定。
+
+\begin{center}
+\mjtiles[2.5em]{123456789m}\\[2pt]
+\mjtiles[2.5em]{123456789p}\\[2pt]
+\mjtiles[2.5em]{123456789s}\\[2pt]
+\mjtiles[2.5em]{1234567z}\\[2pt]
+\mjtiles[2.5em]{r5m,r5p,r5s}
+\end{center}
+
+赤五除了写成 \mjmpsz{r5m}, \mjmpsz{r5p}, \mjmpsz{r5s}，也可以写标准省略形
+\mjmpsz{0m}, \mjmpsz{0p}, \mjmpsz{0s}。数牌和字牌都有赤牌，白板赤牌写作
+\mjmpsz{r5z} 或 \mjmpsz{rWh}；花牌和牌背没有赤牌。
+
+\begin{CodeExample}[牌面切换]
+  \result{{\mjsetup{tile-set=jp}\mjtiles{123m456p789s}}\quad
+    {\mjsetup{tile-set=cn}\mjtiles{123m456p789s}}}
+  \codesrc{\texttt{\string\mjsetup\{tile-set=jp\}\string\mjtiles\{\mjmpsz{123m456p789s}\}
+    \string\quad
+    \string\mjsetup\{tile-set=cn\}\string\mjtiles\{\mjmpsz{123m456p789s}\}}}
+\end{CodeExample}
+
+\subsection{手牌、副露与花牌}
+
+下面的速查表同时给出记法和实际牌面。当前全局牌面是中文牌面；牌桌内如果需要日式牌面，
+用 \texttt{tiles=\{set=jp, ...\}} 在那一张牌桌里切换即可。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}
+  >{\raggedright\arraybackslash}p{0.31\linewidth}X@{}}
+\toprule
+记法 & 显示 & 说明 \\
+\midrule
+\mjmpsz{123m456p} & \mjtiles[2.5em]{123m456p} & 数牌；同花色可省略花色字母 \\
+\mjmpsz{123m;456p} & \mjtiles[2.5em]{123m;456p} & 分隔符 \texttt{, : ; / //} 产生不同间距 \\
+\mjmpsz{-123s} & \mjtiles[2.5em]{-123s} & 横置（鸣牌）；整组横置 \\
+\mjmpsz{=111m} & \mjtiles[2.5em]{=111m} & 叠放（大明杠）；加杠写 \mjmpsz{7=77p} \\
+\mjmpsz{Cq5p} & \mjtiles[2.5em]{Cq5p} & 暗杠（等价于 \mjmpsz{X55pX}） \\
+\mjmpsz{<4r56p>} & \mjtiles[2.5em]{<4r56p>} & 灰色遮罩；用 \texttt{<...>} 包住牌 \\
+\mjmpsz{r5p} & \mjtiles[2.5em]{r5p} & 赤五；也可写 \mjmpsz{0p} \\
+\mjmpsz{?} & \mjtiles[2.5em]{?} & 未知牌（正面朝上的问号牌） \\
+\mjmpsz{"A"1m} & \mjtiles[2.5em]{"A"1m} & 牌面标注；任意 TeX 用 \texttt{\textbackslash mjesc} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+整手牌与副露可以用 \texttt{\textbackslash mjhand} 居中排版；手牌和副露之间用
+\mjmpsz{//} 分隔。这里的手牌是门清部分，后面的 \mjmpsz{-234s} 是横置的吃牌：
+
+\begin{center}
+\mjhand[5ex]{123m456p789s11z//-234s}
+\end{center}
+
+副露组之间用 \texttt{;} 分隔；下面依次是吃、碰、大明杠、加杠和暗杠：
+
+\begin{center}
+\mjtiles[2.5em]{-123s;5-55p;=111m;7=77p;Cq9p}
+\end{center}
+
+花牌用三字母名称（\mjmpsz{Spr, Sum, Aut, Win, Plu, Orc, Bam, Chr}）或紧凑的
+\suit{f} 花色（\mjmpsz{1f}--\mjmpsz{8f}）；牌桌里的 \texttt{flowers=\{\dots\}} 把它们画在
+座位侧方，MCR 的 \texttt{rest=\{base=144\}} 会把八张花牌计入总数：
+
+\begin{center}
+\mjtiles[2.5em]{Spr,Sum,Aut,Win,Plu,Orc,Bam,Chr}\qquad
+\mjtiles[2.5em]{1f,2f,3f,4f,5f,6f,7f,8f}
+\end{center}
+
+\section{场风板与点棒}
+
+点棒用 \texttt{\textbackslash mjstick\{value\}} 画一根，
+\texttt{\textbackslash mjsticks\{values\}} 按换行分隔并排多根：日式取值
+\texttt{100}, \texttt{500}, \texttt{1k}（\texttt{1000}）, \texttt{5k}（\texttt{5000}）,
+\texttt{10k}（\texttt{10000}），中式取值 \texttt{heaven}, \texttt{earth},
+\texttt{human}, \texttt{goose}。\texttt{\textbackslash mjsetup\{stick-style=ends\}} 可把日式和中式点棒都切换为两端点样式（默认 \texttt{center} 为居中样式）。场风板用 \texttt{\textbackslash mjwind\{E\}} 等绘制，
+\texttt{first-dealer-marker=auto} 的起家标记也使用它。
+
+点棒和场风板（起家标记）是独立于牌面的辅助记号：
+
+\begin{center}
+\small
+\textbf{点棒（日式）}\\[3pt]
+\mjsticksmall{10k}\quad\mjsticksmall{5k}\quad\mjsticksmall{1k}\quad
+\mjsticksmall{500}\quad\mjsticksmall{100}\\[5pt]
+\textbf{点棒（中式）}\\[3pt]
+\mjsticksmall{heaven}\quad\mjsticksmall{earth}\quad
+\mjsticksmall{human}\quad\mjsticksmall{goose}\\[6pt]
+\textbf{场风板}\\[3pt]
+\mjwind{E}\quad\mjwind{S}\quad\mjwind{W}\quad\mjwind{N}
+\end{center}
+
+\section{牌背颜色}
+
+牌背 \mjmpsz{X} 可以用 \texttt{\textbackslash mjsetup\{back-color=...\}} 换成内置颜色
+（\texttt{red}, \texttt{green}, \texttt{blue}, \texttt{yellow}, \texttt{purple},
+\texttt{orange}, \texttt{black}, \texttt{white}, \texttt{none}），或用
+\texttt{back-bg=\{file\}} 指定自己的牌背图；牌桌里对应的规范键是
+\texttt{tiles=\{back-color=...\}} 与 \texttt{tiles=\{back-image=...\}}，
+两者只能给一个。下面在一个分组里临时换色：
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+值 & 示例 \\
+\midrule
+\texttt{none}   & {\mjsetup{back-color=none}\mjtiles{X}} \\
+\texttt{red}    & {\mjsetup{back-color=red}\mjtiles{X}} \\
+\texttt{green}  & {\mjsetup{back-color=green}\mjtiles{X}} \\
+\texttt{blue}   & {\mjsetup{back-color=blue}\mjtiles{X}} \\
+\texttt{yellow} & {\mjsetup{back-color=yellow}\mjtiles{X}} \\
+\texttt{purple} & {\mjsetup{back-color=purple}\mjtiles{X}} \\
+\texttt{orange} & {\mjsetup{back-color=orange}\mjtiles{X}} \\
+\texttt{black}  & {\mjsetup{back-color=black}\mjtiles{X}} \\
+\texttt{white}  & {\mjsetup{back-color=white}\mjtiles{X}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{术语速查}
+
+\begin{tcolorbox}[breakable, colback=blue!4, colframe=blue!50!black,
+  title={\small 术语速查卡（麻将与本地化键）}]
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}
+  >{\raggedright\arraybackslash}p{0.21\linewidth}X@{}}
+\toprule
+术语 & 记法 / 键 & 说明 \\
+\midrule
+牌 & \texttt{\textbackslash mjtiles} & 行内排牌；\texttt{\textbackslash mjhand} 居中排整手牌 \\
+手牌 & \texttt{hand=...} & 牌桌座位里的门清手牌（MPSZ 记号） \\
+副露 & \texttt{melds=...} & 吃、碰、杠；组间用 \texttt{;} 或 \texttt{,} 分隔 \\
+牌河 & \texttt{river=...} & 舍牌列表；每行 6 项，\texttt{\textbar} 可强制换行 \\
+花牌 & \texttt{flowers=...} & \mjmpsz{Spr}--\mjmpsz{Chr} 或 \mjmpsz{1f}--\mjmpsz{8f}；MCR 共 8 张 \\
+牌背 & \mjmpsz{X} & 牌背；用 \texttt{tiles} 组的 \texttt{back-color}/\texttt{back-image} 或
+  \texttt{\textbackslash mjsetup\{back-color=...\}} 换色 \\
+遮罩 & \texttt{<...>} & 灰色半透明遮罩，表示可能摸到、打出或未定的牌 \\
+横置 & \mjmpsz{-5p} & 表示从别家鸣来的牌；整组如 \mjmpsz{-123s} \\
+叠放 & \mjmpsz{=111p} & 大明杠或加杠的叠牌；加杠如 \mjmpsz{7=77p} \\
+暗杠 & \mjmpsz{Cq5p} & 四张暗杠；也可手写 \mjmpsz{X55pX} \\
+赤牌 & \mjmpsz{r5p} / \mjmpsz{0p} & 赤五；字牌赤牌 \mjmpsz{r5z}（\mjmpsz{rWh}） \\
+场风 & \texttt{round.wind} & 东/南/西/北；标签 \texttt{label/round/wind/*} \\
+局数 & \texttt{round.number} & 1--4；标签 \texttt{label/round/number/*} \\
+自风 & \texttt{self-wind} & 下方自家的风；其余座位按逆时针依次为下家、对家、上家 \\
+本场 & \texttt{counters.honba} & 面板标签 \texttt{label/table/cont} \\
+供托 & \texttt{counters.\allowbreak kyoutaku} & 面板标签 \texttt{label/table/bet} \\
+余牌 & \texttt{rest.base} & 自动基数 136（三麻 108）；MCR 用 144 \\
+起家标记 & \texttt{first-dealer-marker} & \texttt{auto} 按局数追踪起家，\texttt{none} 或留空不画 \\
+对局记录 & \texttt{mjrecord} 环境 & 四行式牌谱；行名与列注标题用 \texttt{label/record/*}，标记用 \texttt{mark/record/*} \\
+\bottomrule
+\end{tabularx}
+\end{tcolorbox}
+
+\section{常见问题与易错点}
+
+\begin{itemize}
+  \item \textbf{切换 MCR 与立直后标签混在一起？}
+        \texttt{\textbackslash mjsetlocale} 是文档全局的，不会自动恢复。把两套配方写成
+        宏（如 \texttt{\textbackslash localeMCR} 与 \texttt{\textbackslash localeRiichi}），
+        切换时再次调用并覆盖有变化的键；省略的键保留旧值。
+  \item \textbf{日志里出现本地化警告？}
+        未知键、没有 \texttt{=} 的裸键都会警告并被忽略。检查键名是否在
+        \texttt{label/*} 或 \texttt{format/*} 列表中；在不对的上下文使用
+        \texttt{\textbackslash mjgetcontext} 键则是错误。
+  \item \textbf{局名行没有显示？}
+        检查 \texttt{panel.rows} 是否包含 \texttt{round}；如果用了
+        \texttt{panel.round-text}，该行会被临时替换（但必须显示 \texttt{round} 行，
+        否则会被忽略）。\texttt{panel.text} 则需要
+        \texttt{panel.rows} 里有 \texttt{text}，否则会警告并被忽略。
+  \item \textbf{计数器文字与预期不同？}
+        \texttt{panel.counter-display=sticks} 不打印“本场/供托”文字，而画点棒；
+        需要文字时用 \texttt{numbers}，并通过 \texttt{format/table/*} 调整标签与数字的
+        连接方式。MCR 只显示局名和余牌时，明确写
+        \texttt{panel=\{rows=\{round,rest\}\}}。
+  \item \textbf{余牌数不对？}
+        MCR 带八张花牌时写 \texttt{rest=\{base=144\}}；立直用 \texttt{rest=\{base=136\}}
+        或 \texttt{auto}（三麻为 108）。余牌会扣除所有座位的手牌（翻开的手牌按实际牌数，
+        隐藏手牌按 \texttt{hand-count} 计（默认 \texttt{auto}，基数 13 张、每副露减 3 张）、
+        副露、牌河、花牌，以及前五张宝牌/里宝牌指示牌。
+  \item \textbf{为什么自己没写 \texttt{hand-state=revealed} 也是翻开的？}
+        \texttt{self} 默认翻开，其余座位默认隐藏；\texttt{self} 也可以显式写
+        \texttt{hand-state=hidden}。\texttt{hand-muted=true} 可以把翻开的
+        手牌变灰。隐藏手牌的牌背数用 \texttt{hand-count=auto}（默认）或整数。
+  \item \textbf{中文字体行内牌偏低？}
+        行内牌默认 \texttt{inline-align=math}（\pkg{graphbox} \texttt{align=c}）对齐，
+        中文基线看起来偏低。用 \texttt{\textbackslash mjsetup} 设置
+        \texttt{inline-height=3ex} 与 \texttt{inline-align=auto}，即可按当前字体度量
+        自动对齐（牌底位于基线下方 \texttt{inline-drop}，默认 0.1\,em）；需要时再用
+        \texttt{inline-raise} 微调，或调整 \texttt{inline-drop}。字号变化时设置会自动跟随。
+        把 \texttt{\textbackslash mjtiles} 直接写在正文里即可；更高的牌可以用
+        \texttt{\textbackslash mjhand}。
+  \item \textbf{记录标记如何本地化？}
+        文字和图形标记统一用 \texttt{mark/record/*} 设置，键为 \texttt{chii},
+        \texttt{pon}, \texttt{kan}, \texttt{ron}, \texttt{tsumo}, \texttt{riichi},
+        \texttt{dealt-in}, \texttt{tenpai}, \texttt{tenpai-declined},
+        \texttt{one-shanten}, \texttt{two-shanten}, \texttt{tsumogiri}, \texttt{blank}；
+        值可为任意 TeX。全局用 \texttt{\textbackslash mjsetlocale}，单条记录用
+        \texttt{marks=\{\dots\}} 覆盖；行名与列注标题仍用 \texttt{label/record/*}。
+  \item \textbf{旧文档还在用旧式标签设置命令？}
+        旧式 \texttt{\textbackslash mjsettablenames} 只改场风与计数标签，不改
+        \texttt{format/*} 与座位标签；请迁移到 \texttt{\textbackslash mjsetlocale}
+        的 \texttt{label/round/wind/*}、\texttt{label/table/*} 和
+        \texttt{label/table/seat/*}。记录行名与标记另用 \texttt{label/record/*}
+        与 \texttt{mark/record/*}。旧平铺键已移除，不再接受；牌桌与对局记录请按新的分组键改写。
+  \item \textbf{编译时缺字或字体不对？}
+        使用 XeLaTeX 和 \texttt{xeCJK}，并同时设置 \texttt{CJKmainfont}、
+        \texttt{CJKsansfont}、\texttt{CJKmonofont}；本指南使用 Noto CJK SC 的三套字体。
+  \item \textbf{牌谱注释块没有出现？}
+        先确认 \texttt{notes} 键写在 \texttt{mjrecord} 环境体内；只要给出了列注，注释块就会自动排在牌谱下方。
+        \texttt{notes} 的列号必须落在 1--\texttt{layout.columns}
+        范围内，否则发出 \texttt{record/note-out-of-range} 警告并忽略。
+  \item \textbf{日志出现 \texttt{record/columns-expanded} 或 \texttt{record/columns-invalid}？}
+        \texttt{draw}/\texttt{discard} 条目数超过 \texttt{layout.columns} 时会自动扩展列数并
+        提示；把 \texttt{layout.columns} 写成正整数即可避免。写错值时使用默认 20 列。
+        列注在自动扩展之后按最终列数校验。
+  \item \textbf{本地化标签没有生效，或出现 unknown key 警告？}
+        确认在牌桌/\texttt{mjrecord} 之前调用 \texttt{\textbackslash mjsetlocale}，键名拼写
+        在 \texttt{label/*}、\texttt{mark/*}、\texttt{format/*} 中；列注标题的冒号要写在
+        值里，例如 \texttt{label/record/notes=注释:}。单条记录的 \texttt{labels}/\texttt{marks}
+        只影响当前记录；未知键会发出 \texttt{localisation/unknown-key} 警告并忽略。
+        \texttt{\textbackslash mjgetlocale} 可读出当前值；未知键则会报错。
+  \item \textbf{牌面太大、太小或牌桌超出页面？}
+        行内牌用 \texttt{inline-height}（默认 3ex）和 \texttt{inline-align=auto} 调整，
+        手牌用 \texttt{display-height}（默认 5ex）；牌桌用
+        \texttt{tiles=\{height=...\}}。\texttt{table.fit} 的 \texttt{width} 与
+        \texttt{scale} 只能给一个；\texttt{tiles.back-color} 与
+        \texttt{tiles.back-image} 也只能给一个，否则会报错。
+  \item \textbf{中央面板的文字行或自定义局名不显示？}
+        \texttt{panel.text} 需要 \texttt{panel.rows} 包含 \texttt{text}，
+        \texttt{panel.round-text} 需要显示 \texttt{round} 行；否则会警告并忽略。
+        三麻写 \texttt{players=3} 时不要把解析到空北位的座位（东家视角为 \texttt{prev}）填入数据。
+  \item \textbf{需要完整的中文/日文键表或更多示例？}
+        见本指南与主手册 \href{mahjongkit.pdf}{mahjongkit.pdf}；主手册的
+        \emph{Localisation guides} 一节也汇总了中文本地化指南、日文本地化指南和
+        中文版手册的入口。
+\end{itemize}
+
+\section{兼容接口}
+
+旧文档里可能见到兼容设置命令 \texttt{\textbackslash mjsettablenames}；新文档请统一使用
+\texttt{\textbackslash mjsetlocale}。本文件只在这里提到它，不实际调用。
+
+\begin{itemize}
+  \item \texttt{\textbackslash mjsettablenames} 是面板标签的兼容包装，只改场风标签
+        （\texttt{label/round/wind/*}）和计数标签（\texttt{label/table/*}），
+        不改 \texttt{format/*}，也不改座位标签 \texttt{label/table/seat/*}；
+        逐座位的座位标签用 \texttt{panel-label} 设置。要一次设置标签、格式和座位，
+        请用 \texttt{\textbackslash mjsetlocale}。
+  \item {\sloppy
+    \verb|\mjgetcontext| 的局信息键可用于 \texttt{format/round}、\allowbreak
+    \texttt{panel.round-text}、\allowbreak\texttt{panel.text}，计数键
+    \texttt{stat-label} / \allowbreak\texttt{stat-number} 只能用于
+    \texttt{format/table/*}；局编号超出 1--4 时回退为十进制数字。
+    \par}
+  \item 日文配方见《日本語ローカライズガイド》
+        \href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}；
+        完整键族、默认值、记录标记和错误说明见主手册
+        \href{mahjongkit.pdf}{mahjongkit.pdf} 与 \href{README.md}{README.md}。
+\end{itemize}
+
+\end{documentation}
+\end{document}

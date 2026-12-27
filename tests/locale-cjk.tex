@@ -1,0 +1,40 @@
+% tests/locale-cjk.tex
+%
+% Real CJK localisation smoke test (requires xeCJK and Noto CJK fonts).
+% Verifies the riichi "东一局" and MCR "东风东" round formats plus default
+% corner seat labels configured through \mjsetlocale.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\begin{document}
+
+\mjsetlocale{
+  label/round/wind/east=东, label/round/wind/south=南,
+  label/round/number/1=一, label/round/number/2=二,
+  format/round=
+    {\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}局},
+  label/table/seat/east=东, label/table/seat/south=南,
+  label/table/seat/west=西, label/table/seat/north=北,
+}
+\begin{mjtable}
+  round={wind=E, number=1}, tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  self={hand=123m, score=25000},
+\end{mjtable}
+\newpage
+
+\mjsetlocale{
+  label/round/wind/east=东风, label/round/wind/south=南风,
+  label/round/number/1=东, label/round/number/2=南,
+  format/round=
+    {\mjgetcontext{round-wind-label}\mjgetcontext{round-number-label}},
+}
+\begin{mjtable}
+  round={wind=E, number=1}, tiles={height=2.4ex},
+  table={fit={width=0.45\linewidth}},
+  self={hand=123m, score=25000},
+\end{mjtable}
+\end{document}

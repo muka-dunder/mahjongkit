@@ -1,0 +1,479 @@
+% tests/tabletop-comprehensive.tex
+%
+% Comprehensive positive/boundary coverage for the \texttt{mjtable} environment: canonical grouped
+% keys, panel row selection, dora padding, rest accounting, hand counts, wind
+% spellings, seat mapping, starter markers, river row wrapping, geometry
+% stability, and visible rendering.  Intentional warnings live in
+% tests/tabletop-warnings.tex; expected errors live in the shell driver.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+
+\input{tabletop-probes}
+
+\begin{document}
+
+\ExplSyntaxOn
+\bool_set_true:N \l__mjtabletop_panel_measure_bool
+\ExplSyntaxOff
+
+% ---------------------------------------------------------------------------
+% Visible renders: one table per page for page-specific text assertions.
+% ---------------------------------------------------------------------------
+
+% Page 1: full canonical grouped-key table.
+\begin{mjtable}
+  self-wind=east, players=4,
+  round={wind=S, number=2},
+  counters={honba=1, kyoutaku=2},
+  dora-indicators={5p}, uradora-indicators={1m},
+  rest={base=144},
+  tiles={set=jp, height=2.4ex, face-background=true, back-color=red},
+  table={background=green!42!black, outer-label-layout=band,
+         fit={width=0.78\linewidth}},
+  panel={background=yellow!10, foreground=black, counter-display=numbers,
+         rows={round,honba,kyoutaku,dora-indicators,uradora-indicators,rest},
+         round-text={CANONROUND}},
+  first-dealer-marker=self,
+  self={hand=123m456p7s, melds={-123m,5-55p}, river={1m,9p},
+        flowers={Spr,Sum}, score=11111, panel-label={ALICE},
+        outer-label={OUTERALPHA}, hand-state=revealed, riichi=true},
+  next={hand=123m456p789s, melds={-789s}, river={1p,2p}, score=22222,
+        panel-label={BRAVO}, outer-label={OUTERBRAVO},
+        hand-state=revealed, hand-muted=true},
+  opposite={hand=123m456p, river={9m,9m}, score=33333,
+            panel-label={CHARLIE}, outer-label={OUTERCHARLIE},
+            hand-state=hidden},
+  prev={hand=123m, river={1s,1s}, score=44444, panel-label={DELTA},
+        outer-label={OUTERDELTA}, hand-state=hidden, hand-count=7},
+\end{mjtable}
+\clearpage
+
+% Page 2: text-only panel; explicit rows suppress all automatic rows even
+% though round/counters/dora/rest data are set.
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=1},
+  counters={honba=2, kyoutaku=3}, dora-indicators={1m}, rest={base=136},
+  tiles={height=2.4ex},
+  panel={background=black!80, foreground=white, rows={text},
+         text={ONLYTEXTPANEL\newline\mjtiles{5p}}},
+  self={hand=123m, river={1m}, score=10000, outer-label={TEXTONLY}},
+  next={hand=123m, score=10000}, opposite={hand=123m, score=10000},
+  prev={hand=123m, score=10000},
+\end{mjtable}
+\clearpage
+
+% Page 3: combined text + round + rest rows; round keys via \mjgetcontext
+% are available in panel.text.
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=1},
+  counters={honba=2, kyoutaku=3}, dora-indicators={1m}, rest={base=136},
+  tiles={height=2.4ex},
+  panel={rows={text,rest,round},
+         text={COMBINEDTEXT-\mjgetcontext{round-wind-label}-%
+               \mjgetcontext{round-number}\newline\mjtiles{5p}}},
+  self={hand=123m, river={1m}, score=10000, outer-label={COMBINEDSEAT}},
+  next={hand=123m, score=10000, hand-count=0},
+  opposite={hand=123m, score=10000, hand-count=0},
+  prev={hand=123m, score=10000, hand-count=0},
+\end{mjtable}
+\clearpage
+
+% Page 4: stick counter style (visual rows, no numeric Cont./Bet text).
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=1},
+  counters={honba=2, kyoutaku=1},
+  panel={counter-display=sticks, rows={round,honba,kyoutaku}},
+  tiles={height=1.2ex},
+  self={hand=123m, score=10000}, next={hand-count=0},
+  opposite={hand-count=0}, prev={hand-count=0},
+\end{mjtable}
+\clearpage
+
+% Page 5: long round label wraps within the panel width/band.
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=1},
+  panel={rows={round}, round-text={East Wind East}},
+  tiles={height=1.2ex},
+  self={hand=123m, score=10000}, next={hand-count=0},
+  opposite={hand-count=0}, prev={hand-count=0},
+\end{mjtable}
+\clearpage
+
+% Page 6: out-of-range round number 0 renders as decimal 0.
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=0},
+  panel={rows={round}},
+  tiles={height=1.2ex},
+  self={hand=123m, score=10000},
+\end{mjtable}
+\clearpage
+
+% Page 7: out-of-range round number 5 renders as decimal 5.
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=5},
+  panel={rows={round}},
+  tiles={height=1.2ex},
+  self={hand=123m, score=10000},
+\end{mjtable}
+\clearpage
+
+% Page 8: outer-label-layout=natural plus hfill outer labels.
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=1},
+  tiles={height=1.2ex},
+  table={outer-label-layout=natural},
+  panel={rows={round}},
+  self={hand=123m, score=10000,
+        outer-label={\hfill OUTERFALSEA\hfill}},
+  next={hand=123m, score=10000,
+        outer-label={\hfill OUTERFALSEB\hfill}},
+  opposite={hand=123m, score=10000,
+            outer-label={\hfill OUTERFALSEC\hfill}},
+  prev={hand=123m, score=10000,
+        outer-label={\hfill OUTERFALSED\hfill}},
+\end{mjtable}
+\clearpage
+
+% Page 9: outer-label-layout=band plus hfill outer labels.
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=1},
+  tiles={height=1.2ex},
+  table={outer-label-layout=band, background=green!42!black},
+  panel={rows={round}},
+  self={hand=123m, score=10000,
+        outer-label={\hfill OUTERTRUEA\hfill}},
+  next={hand=123m, score=10000,
+        outer-label={\hfill OUTERTRUEB\hfill}},
+  opposite={hand=123m, score=10000,
+            outer-label={\hfill OUTERTRUEC\hfill}},
+  prev={hand=123m, score=10000,
+        outer-label={\hfill OUTERTRUED\hfill}},
+\end{mjtable}
+\clearpage
+
+% Page 10: Chinese tile set + scale fit + flowers + MCR panel rows.
+\begin{mjtable}
+  self-wind=east, players=4,
+  round={wind=E, number=1}, rest={base=144},
+  tiles={set=cn, height=1.2ex},
+  table={background=green!42!black, fit={scale=0.72}},
+  panel={rows={round,rest}},
+  self={hand=234m567m789m34p22s, river={5p,4s,2z},
+        flowers={Spr,Sum}, score=0, panel-label={E}, hand-state=revealed},
+  next={hand=234m67m88p, melds={-123s,5-55p}, river={2p,6z},
+        flowers={Aut,Win}, score=0, panel-label={S}, hand-state=revealed},
+  opposite={hand=234m56m34s, melds={=111m,7=77p}, river={7s,4p},
+            flowers={Plu,Orc}, score=0, panel-label={W}, hand-state=revealed},
+  prev={hand=234m678m123s4z, melds={Cq9p}, river={2p,1z},
+        flowers={Bam,Chr}, score=0, panel-label={N}, hand-state=revealed},
+\end{mjtable}
+\clearpage
+
+% Page 11: over-long river, hand and melds render without crashing.
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=1},
+  tiles={height=1.1ex},
+  panel={rows={round}},
+  self={hand=123m456p789s123p456s789m11z22z,
+        melds={-123m,5-55p,789s,=111p,Cq9s},
+        river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,
+               1s,2s,3s,4s,5s,6s|7s|8s|9s},
+        score=10000, outer-label={LONGVISC}},
+  next={hand=123m456p789s123m456p789s1z1z, outer-label={LONGNEXT}},
+  opposite={outer-label={LONGOPP}}, prev={outer-label={LONGPREV}},
+\end{mjtable}
+\clearpage
+
+% ---------------------------------------------------------------------------
+% Internal state probes (no page output).
+% ---------------------------------------------------------------------------
+
+\probesetup{defaults}{}{1.7ex}
+\probesetup{canonical}{
+  self-wind=south, players=4,
+  round={wind=W, number=3},
+  counters={honba=4, kyoutaku=5},
+  dora-indicators={5p}, uradora-indicators={1m},
+  rest={base=120},
+  tiles={set=cn, height=2ex, face-background=false, back-color=blue},
+  table={background=green!42!black, outer-label-layout=band,
+         fit={width=0.75\linewidth}},
+  panel={background=yellow!20, foreground=blue!50!black,
+         rows={rest,text,round,dora-indicators,uradora-indicators,honba,kyoutaku},
+         text={PANELTEXT}, counter-display=sticks, round-text={ROUNDLABEL}},
+  first-dealer-marker=opposite,
+}{2ex}
+\probesetup{explicitrows}{
+  counters={honba=1, kyoutaku=2},
+  dora-indicators={5p}, uradora-indicators={1m},
+  rest={base=120}, panel={rows={round}},
+}{1.7ex}
+\probesetup{unorderedrows}{
+  panel={rows={text,rest,honba,kyoutaku,uradora-indicators,dora-indicators,round},
+         text={UNORDER}},
+}{1.7ex}
+\probesetup{autorows}{
+  dora-indicators={5p}, uradora-indicators={1m},
+  rest={base=auto}, panel={rows=auto},
+}{1.7ex}
+\probesetup{paneltextonly}{
+  panel={rows={text}, text={ONLYPROBE}},
+}{1.7ex}
+\probesetup{paneltextcombined}{
+  dora-indicators={5p}, rest={base=136},
+  panel={rows={text,round}, text={COMBINEPROBE}},
+}{1.7ex}
+\probesetup{countersticks}{
+  panel={counter-display=sticks, rows={honba,kyoutaku}},
+}{1.7ex}
+\probesetup{counternumbers}{
+  panel={counter-display=numbers, rows={honba,kyoutaku}},
+}{1.7ex}
+\probesetup{fitwidth}{
+  table={fit={width=0.6\linewidth}},
+}{1.7ex}
+\probesetup{fitscale}{
+  table={fit={scale=0.75}},
+}{1.7ex}
+\probesetup{tablestyles}{
+  tiles={set=cn, height=2.5ex, face-background=false,
+         back-image=mahjongkit-tile-bodies.pdf},
+  table={background=none, outer-label-layout=natural},
+}{2.5ex}
+\probesetup{colorblack}{
+  tiles={face-background=true},
+  table={background=black, outer-label-layout=band},
+}{1.7ex}
+
+% Table wind spellings: full lowercase words, letters, and 1z..4z.
+\probesetup{wind-east}{self-wind=east, round={wind=east}}{1.7ex}
+\probesetup{wind-E}{self-wind=E, round={wind=E}}{1.7ex}
+\probesetup{wind-1z}{self-wind=1z, round={wind=1z}}{1.7ex}
+\probesetup{wind-south}{self-wind=south, round={wind=south}}{1.7ex}
+\probesetup{wind-S}{self-wind=S, round={wind=S}}{1.7ex}
+\probesetup{wind-2z}{self-wind=2z, round={wind=2z}}{1.7ex}
+\probesetup{wind-west}{self-wind=west, round={wind=west}}{1.7ex}
+\probesetup{wind-W}{self-wind=W, round={wind=W}}{1.7ex}
+\probesetup{wind-3z}{self-wind=3z, round={wind=3z}}{1.7ex}
+\probesetup{wind-north}{self-wind=north, round={wind=north}}{1.7ex}
+\probesetup{wind-N}{self-wind=N, round={wind=N}}{1.7ex}
+\probesetup{wind-4z}{self-wind=4z, round={wind=4z}}{1.7ex}
+\probesetup{round0}{round={number=0}}{1.7ex}
+\probesetup{round5}{round={number=5}}{1.7ex}
+
+% All valid back colours map to a body file/page; none/default clear it.
+\probebackcolor{none}{none}
+\probebackcolor{default}{default}
+\probebackcolor{red}{red}
+\probebackcolor{green}{green}
+\probebackcolor{blue}{blue}
+\probebackcolor{yellow}{yellow}
+\probebackcolor{purple}{purple}
+\probebackcolor{orange}{orange}
+\probebackcolor{black}{black}
+\probebackcolor{white}{white}
+
+% Player property probes: every per-seat key, defaults, hand states,
+% hand-count auto/value, labels, outer labels, riichi.
+\probeplayers{p_defaults}{}
+\probeplayers{p_values}{
+  self={hand=123m456p, melds={-123m,5-55p}, river={1m,9p},
+        flowers={Spr,Sum}, score=25000, panel-label=Alice,
+        outer-label=ALPHA, hand-state=revealed, hand-count=7, riichi=true},
+  next={hand=123m, hand-state=hidden, hand-count=auto},
+  opposite={hand=123m, hand-state=revealed, hand-muted=true},
+  prev={hand=123m, hand-state=hidden, outer-label=DELTA},
+}
+\probeplayers{p_meldcounts}{
+  self={melds={}, hand-count=auto},
+  next={melds={-123m}, hand-count=auto},
+  opposite={melds={-123m,5-55p}, hand-count=auto},
+  prev={melds={-123m;5-55p;=111s}, hand-count=auto},
+}
+\probeplayers{p_meldcounts2}{
+  self={melds={=111m}, hand-count=auto},
+  next={melds={-123m,5-55p;=111s,Cq9p}, hand-count=auto},
+  opposite={hand=123m, melds={-456m}, hand-count=auto},
+  prev={hand=123m456p, hand-count=7},
+}
+\probeplayers{p_labels}{
+  self={panel-label=E},
+  next={panel-label=auto},
+  opposite={panel-label=default},
+  prev={panel-label=Carol},
+}
+\probeplayers{p_view_east}{
+  self={outer-label=SELF}, next={outer-label=NEXT},
+  opposite={outer-label=OPP}, prev={outer-label=PREV},
+}
+\probeplayers{p_view_south}{
+  self-wind=south,
+  self={outer-label=SELF}, next={outer-label=NEXT},
+  opposite={outer-label=OPP}, prev={outer-label=PREV},
+}
+\probeplayers{p_view_west}{
+  self-wind=west,
+  self={outer-label=SELF}, next={outer-label=NEXT},
+  opposite={outer-label=OPP}, prev={outer-label=PREV},
+}
+\probeplayers{p_view_north}{
+  self-wind=north,
+  self={outer-label=SELF}, next={outer-label=NEXT},
+  opposite={outer-label=OPP}, prev={outer-label=PREV},
+}
+\probeplayers{p_sanma_east}{
+  players=3, self-wind=east,
+  self={outer-label=SELF}, next={outer-label=NEXT},
+  opposite={outer-label=OPP},
+}
+\probeplayers{p_sanma_south}{
+  players=3, self-wind=south,
+  self={outer-label=SELF}, next={outer-label=NEXT},
+  prev={outer-label=PREV},
+}
+\probeplayers{p_sanma_west}{
+  players=3, self-wind=west,
+  self={outer-label=SELF}, opposite={outer-label=OPP},
+  prev={outer-label=PREV},
+}
+\probeplayers{p_handcount}{
+  next={hand=123m456p, hand-state=hidden, hand-count=auto},
+  opposite={hand=123m456p, hand-state=revealed, hand-count=auto},
+  prev={hand=123m456p, hand-state=revealed, hand-muted=true,
+        hand-count=auto},
+}
+
+% First-dealer-marker spellings and auto cycles.
+\probedealer{d_self}{self-wind=east, first-dealer-marker=self}
+\probedealer{d_next}{self-wind=east, first-dealer-marker=next}
+\probedealer{d_opposite}{self-wind=east, first-dealer-marker=opposite}
+\probedealer{d_prev}{self-wind=east, first-dealer-marker=prev}
+\probedealer{d_none}{self-wind=east, first-dealer-marker=none}
+\probedealer{d_empty}{self-wind=east, first-dealer-marker={}}
+\probedealer{d_auto1}{self-wind=east, round={number=1}, first-dealer-marker=auto}
+\probedealer{d_auto2}{self-wind=east, round={number=2}, first-dealer-marker=auto}
+\probedealer{d_auto3}{self-wind=east, round={number=3}, first-dealer-marker=auto}
+\probedealer{d_auto4}{self-wind=east, round={number=4}, first-dealer-marker=auto}
+\probedealer{d_sanma_auto1}{players=3, self-wind=east, round={number=1}, first-dealer-marker=auto}
+\probedealer{d_sanma_auto2}{players=3, self-wind=east, round={number=2}, first-dealer-marker=auto}
+\probedealer{d_sanma_auto3}{players=3, self-wind=east, round={number=3}, first-dealer-marker=auto}
+\probedealer{d_sanma_auto4}{players=3, self-wind=east, round={number=4}, first-dealer-marker=auto}
+\probedealer{d_sanma_next}{players=3, self-wind=east, first-dealer-marker=next}
+
+% Dora/ura-dora padding to five slots (indicator count, backs added).
+\probedora{one}{5p}
+\probedora{two}{5p,6p}
+\probedora{emptyentry}{5p,,6p}
+\probedora{five}{5p,6p,7p,8p,9p}
+\probedora{six}{5p,6p,7p,8p,9p,1m}
+
+% River wrapping, forced breaks, empty entries and >18 merges.
+\proberiver{six}{1m,2m,3m,4m,5m,6m}
+\proberiver{seven}{1m,2m,3m,4m,5m,6m,7m}
+\proberiver{twelve}{1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p}
+\proberiver{thirteen}{1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p}
+\proberiver{empty}{ , , }
+\proberiver{trailing}{1m,,2m,}
+\proberiver{pipes}{1m|2m|3m|4m|5m}
+\proberiver{multi}{1m2m,3m4m,5m6m}
+\proberiver{long24}{1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,1s,2s,3s,4s,5s,6s}
+\proberiver{longpipes}{1m,2m,3m,4m,5m,6m|7m,8m,9m,1p,2p,3p|4p,5p,6p,7p,8p,9p|1s,2s|3s,4s}
+% Active | as row break (l3doc-style) must still split rows.
+\ExplSyntaxOn
+\group_begin:
+\char_set_catcode_active:n { 124 }
+\def | { \char124 }
+\proberiver{activebar}{1m,2m|3m,4m}
+\group_end:
+\ExplSyntaxOff
+
+% Hand box state probes: hidden backs, revealed, muted (<...>), count.
+\probehand{hidden}{hand=123m456p, hand-state=hidden}
+\probehand{revealed}{hand=123m456p, hand-state=revealed}
+\probehand{muted}{hand=123m456p, hand-state=revealed, hand-muted=true}
+\probehand{count7}{hand=123m456p, hand-state=hidden, hand-count=7}
+\probehand{auto1}{hand=123m456p, melds={-123m}, hand-state=hidden}
+\probehand{auto4}{hand=123m456p, melds={-123m,5-55p;=111s,Cq9p}, hand-state=hidden}
+\probehandself{selfhidden}
+
+% Geometry must not depend on river/hand/meld content length.
+\probegeom{base}{
+  self-wind=east, round={wind=E, number=1},
+  self={hand=123m, river={1m,2m,3m}, score=10000},
+  next={hand=123m, river={1p}, score=10000},
+  opposite={hand=123m, score=10000}, prev={hand=123m, score=10000},
+}
+\probegeom{longriver}{
+  self-wind=east, round={wind=E, number=1},
+  self={hand=123m,
+        river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,
+               1s,2s,3s,4s,5s,6s,7s|8s|9s|1z|2z},
+        score=10000},
+  next={hand=123m, river={1p}, score=10000},
+  opposite={hand=123m, score=10000}, prev={hand=123m, score=10000},
+}
+\probegeom{longhand}{
+  self-wind=east, round={wind=E, number=1},
+  self={hand=123m456p789s123p456s789m11z22z, river={1m,2m,3m},
+        score=10000},
+  next={hand=123m, river={1p}, score=10000},
+  opposite={hand=123m, score=10000}, prev={hand=123m, score=10000},
+}
+\probegeom{longmelds}{
+  self-wind=east, round={wind=E, number=1},
+  self={hand=123m, melds={-123m,5-55p,789s,=111p,Cq9s},
+        river={1m,2m,3m}, score=10000},
+  next={hand=123m, river={1p}, score=10000},
+  opposite={hand=123m, score=10000}, prev={hand=123m, score=10000},
+}
+
+% Rest accounting.
+\proberender{restA}{
+  rest={base=auto}, panel={rows={rest}},
+  self={hand=123m, hand-state=revealed},
+  next={hand-count=10}, opposite={hand-count=0}, prev={hand-count=0},
+  dora-indicators={5p}, uradora-indicators={1m},
+}
+\proberender{restB}{
+  players=3, self-wind=east, rest={base=auto}, panel={rows={rest}},
+  self={hand=123m, hand-state=revealed},
+  next={hand-count=10}, opposite={hand-count=0},
+}
+\proberender{restC}{
+  rest={base=144}, panel={rows={rest}},
+  dora-indicators={5p}, uradora-indicators={1m,2m},
+  self={hand=123m?, melds={-123m,5-55p}, river={1m,,9p,},
+        flowers={Spr,Sum,Aut,Win}, hand-state=revealed},
+  next={hand=123m456p, melds={-789s}, river={1p,?}, flowers={Aut},
+        hand-state=revealed},
+  opposite={hand=123m, melds={=111m}, river={1z}, hand-state=hidden,
+            hand-count=10},
+  prev={hand=123m, melds={Cq5p}, river={9p,9p},
+        hand-state=revealed, hand-muted=true},
+}
+\proberender{restD}{
+  rest={base=100}, panel={rows={rest}},
+  self={hand=?, hand-state=revealed, river={}, melds={}, flowers={}},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0},
+}
+\proberender{restE}{
+  rest={base=144}, panel={rows={rest}},
+  dora-indicators={1m,2m,3m,4m,5m},
+  uradora-indicators={1p,2p,3p,4p,5p},
+  self={hand=123m, hand-state=revealed},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0},
+}
+
+% Panel counter lines must still be evaluated when selected (stat wrapper).
+\proberender{statlines}{
+  round={wind=E, number=1}, counters={honba=3, kyoutaku=4},
+  panel={rows={round,honba,kyoutaku}}, rest={base=136},
+  self={hand=123m}, next={hand-count=0}, opposite={hand-count=0},
+  prev={hand-count=0},
+}
+
+\probeglobalstate
+\end{document}

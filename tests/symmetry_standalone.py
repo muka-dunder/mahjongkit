@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone single-figure rotational-symmetry check for \\mjtabletop.
+"""Standalone single-figure rotational-symmetry check for \\texttt{mjtable}.
 
 For every scenario this writes a `standalone` document (so the PDF is
 exactly the table's bounding box), renders it at 600 dpi, rotates the
@@ -43,7 +43,7 @@ H2 = "22z"
 
 
 def player(hand, extra, name, river=FULL, handcount=None):
-    fields = f"hand={hand}, river={{{river}}}, score=25000, seat-wind={{{name}}}, reveal=true"
+    fields = f"hand={hand}, river={{{river}}}, score=25000, panel-label={{{name}}}, hand-state=revealed"
     if handcount is not None:
         fields += f", hand-count={handcount}"
     if extra:
@@ -66,15 +66,16 @@ INFO_JP = r"{\ja 東1局~0本場\newline 供託なし\newline ドラ}"
 def scenario(name, hand=H13, extra="", labels=WIND_SC, river=FULL,
              centre=INFO_SC, strict_center=False, visual=False):
     tex = PREAMBLE
-    tex += "\\mjtabletop[\n"
-    tex += "  view=east, tile-height=2ex, table-color=green!42!black,\n"
-    tex += f"  center-text={centre},\n"
+    tex += "\\begin{mjtable}\n"
+    tex += "  self-wind=east, tiles={height=2ex},\n"
+    tex += "  table={background=green!42!black},\n"
+    tex += "  panel={rows={text}, text=" + centre + "},\n"
     seamap = {"east": "self", "south": "next",
               "west": "opposite", "north": "prev"}
     for seat in ("east", "south", "west", "north"):
         p = player(hand, extra, labels[seat], river)
         tex += f"  {seamap[seat]}={p},\n"
-    tex += "]\n\\end{document}\n"
+    tex += "\\end{mjtable}\n\\end{document}\n"
     return {"name": name, "tex": tex, "strict_center": strict_center,
             "visual": visual}
 
@@ -84,7 +85,7 @@ SCENARIOS = [
     scenario("centerframe", labels={s: "X" for s in ("east", "south", "west", "north")},
              centre=r"{\phantom{0}}", strict_center=True),
     scenario("outerframe", labels={s: "X" for s in ("east", "south", "west", "north")},
-             centre=r"{\phantom{0}}", extra="outer={+}", strict_center=True, visual=True),
+             centre=r"{\phantom{0}}", extra="outer-label={+}", strict_center=True, visual=True),
     scenario("melds", hand=H7, extra="melds={-123m,555p}"),
     scenario("riichi", extra="riichi=true"),
     scenario("full", hand=H7, extra="melds={-123m,555p}, riichi=true"),
@@ -155,7 +156,7 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     report = [
-        "# `\\mjtabletop` standalone 90-degree symmetry",
+        "# `mjtable` environment standalone 90-degree symmetry",
         "",
         "Each scenario is a single `standalone` figure (the PDF is exactly the",
         "table bounding box), rendered at 1200 dpi and compared with its own",
@@ -164,7 +165,7 @@ def main():
         "verdict uses squareness plus the `arms` layout difference; the",
         "`centerframe` scenario has identical labels and blank centre text and",
         "requires the full `struct` test, i.e. the panel frame and its four",
-        "seat-label positions must themselves be 90-degree symmetric.",
+        "panel-label positions must themselves be 90-degree symmetric.",
         "",
         "| scenario | size | square | rotation | shift | struct | arms | raster | verdict |",
         "|---|---|---|---|---|---|---|---|---|",

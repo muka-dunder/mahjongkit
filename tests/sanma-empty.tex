@@ -11,12 +11,13 @@
 \usepackage{xcolor}
 \usepackage{mahjongkit}
 \begin{document}
-\mjtabletop[
-  view=east, tile-height=2.2ex, width=0.9\linewidth,
-  players=3, round-wind=E, round=1, honba=0,
-  self    ={hand=19m123p456p789s11z, reveal=true, river={1m,9m}},
-  next    ={hand=19m789p123s456s22z, reveal=true, river={1p,9p}},
-  opposite={hand=19m111p999p123s33z, reveal=true, river={1s,9s}},
+\begin{mjtable}
+  self-wind=east, tiles={height=2.2ex},
+  table={fit={width=0.9\linewidth}},
+  players=3, round={wind=E, number=1}, counters={honba=0},
+  self    ={hand=19m123p456p789s11z, hand-state=revealed, river={1m,9m}},
+  next    ={hand=19m789p123s456s22z, hand-state=revealed, river={1p,9p}},
+  opposite={hand=19m111p999p123s33z, hand-state=revealed, river={1s,9s}},
   prev    ={riichi=true, outer-label={GhostSeat}, score=99000},
-]
+\end{mjtable}
 \end{document}

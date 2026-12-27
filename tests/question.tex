@@ -1,0 +1,62 @@
+% tests/question.tex
+%
+% Regression fixture for the question-mark tile "?" in the JP and CN tile
+% sets, including modifiers and tabletop/moves integration.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\begin{document}
+
+\section*{Question-mark tile: JP and CN}
+
+\noindent JP:
+\mjtiles[4ex]{1m?9m}\quad
+\mjtiles[4ex]{123m?}\quad
+\mjtiles[4ex]{<?>}\quad
+\mjtiles[4ex]{-?}\quad
+\mjtiles[4ex]{=?}\quad
+\mjtiles[4ex]{Cq?}\quad
+\mjtiles[4ex]{X}
+
+\medskip
+\noindent CN:
+{\mjsetup{tile-set=cn}%
+\mjtiles[4ex]{1m?9m}\quad
+\mjtiles[4ex]{123m?}\quad
+\mjtiles[4ex]{<?>}\quad
+\mjtiles[4ex]{-?}\quad
+\mjtiles[4ex]{=?}\quad
+\mjtiles[4ex]{Cq?}\quad
+\mjtiles[4ex]{X}}
+
+\medskip
+\noindent Custom page-map override:
+\mjdeftileset{qcustom}{tile-pdf=mahjongkit-tiles-jp.pdf,
+  page-map={?=1, 1m=1}}
+{\mjsetup{tile-set=qcustom}\mjtiles[4ex]{?}}
+
+\medskip
+\begin{mjtable}
+  self-wind=east,
+  round={wind=E, number=1},
+  rest={base=auto},
+  panel={rows={round,rest}},
+  self={hand=123m?, river={1m,?}, score=25000, hand-state=revealed},
+  next={hand=123m456p, river={?}, score=25000},
+  opposite={melds={-123m,?}, river={9m,?}, score=25000},
+  prev={hand=123m, river={?}, score=25000},
+\end{mjtable}
+
+\medskip
+\begin{mjrecord}
+  tiles   = {height=2ex},
+  deal    = 123m?,
+  draw    = {C@?,4p},
+  discard = {?,-?},
+  final   = 123m?
+\end{mjrecord}
+
+\typeout{QUESTION-OK}
+\end{document}

@@ -13,9 +13,9 @@
 % This file is part of the mahjongkit documentation build; see mahjongkit.dtx,
 % mahjongkit.ins, and THIRD-PARTY.md for the full work and attribution.
 \RequirePackage{expl3}
-\RequirePackage{booktabs,mahjongkit,xparse}
+\RequirePackage{booktabs,mahjongkit,xparse,trimclip}
 \RequirePackage[skins,breakable]{tcolorbox}\RequirePackage{tabularx}
-\ProvidesExplPackage{mahjongkitdoc}{2026-12-18}{1.0.0}{mahjongkit documentation style}
+\ProvidesExplPackage{mahjongkitdoc}{2026-12-27}{1.1.0}{mahjongkit documentation style}
 
 %<@@=mahjongkitdoc>
 
@@ -36,13 +36,16 @@
 % --- Colors for syntax-highlighted code ---
 % Spread across spectrum for maximum distinctness:
 %   val  (1-9)       = number literals          blue
-%   suit (m,p,s,z)   = type/namespace           orange
+%   suit (m,p,s,z,f) = type/namespace           orange
 %   aka  (r5)        = special (must be red)    RED
 %   hon  (E,S,W,...) = constants/keywords       purple
 %   ann  ("text")    = string literals          green
-%   csym (-,=,[,],<>) = operators               teal
+%   csym (-,=,[,])   = operators / MPSZ escapes teal
 %   sep  (;,:/,//)   = punctuation              gray
-%   act  (C,P,K,+,X,T,*) = action-mark prefixes magenta
+% Anything that is not part of the documented ex-mpsz grammar is left
+% black, including record marks such as |C@6m|, |t1@9p|, |V| and |_|.
+% The \act command remains for the manual's prose markup, but the
+% highlighter does not colour record-only tokens.
 \definecolor{mjval}{HTML}{0055CC}
 \definecolor{mjsuit}{HTML}{CC7711}
 \definecolor{mjaka}{HTML}{CC2222}
@@ -74,13 +77,24 @@
 %   0 = NORMAL     classify single chars
 %   1 = LITERAL    accumulate multi-char names (Spr, Sum, ...)
 %   2 = ANNOT      accumulate annotation text ("...")
+%   3 = WAIT-ARG   after \mjesc, \hspace or \hspace*, wait for its brace
 %   4 = CS-NAME    accumulate a backslash-prefixed command name
-%       (3 is reserved/unused; CQ literals need no separate state now)
+%   5 = RAW-ARG    non-ex-mpsz raw TeX argument, print in black
+%
+% Only documented ex-mpsz syntax is coloured.  Text outside ex-mpsz
+% grammar (raw TeX arguments, record marks, unknown characters) is black.
 
 \tl_new:N \l__mahjongkitdoc_hl_out_tl
 \tl_new:N \l__mahjongkitdoc_hl_buf_tl
 \tl_new:N \l__mahjongkitdoc_hl_prev_tl
 \int_new:N \l__mahjongkitdoc_hl_state_int
+\int_new:N \l__mahjongkitdoc_hl_brace_int
+
+\tl_const:Nx \c__mahjongkitdoc_hl_mjesc_tl { \c_backslash_str mjesc }
+\tl_const:Nx \c__mahjongkitdoc_hl_hspace_tl { \c_backslash_str hspace }
+\tl_const:Nx \c__mahjongkitdoc_hl_hspace_star_tl { \c_backslash_str hspace* }
+\tl_const:Nx \c__mahjongkitdoc_hl_quad_tl { \c_backslash_str quad }
+\tl_const:Nx \c__mahjongkitdoc_hl_qquad_tl { \c_backslash_str qquad }
 
 \cs_new:Npn \__mahjongkitdoc_hl_flush: {
   \int_compare:nNnTF \l__mahjongkitdoc_hl_state_int = {4}
@@ -91,16 +105,45 @@
     }
 }
 
-% Flush pending CS name (state 4) with \csym{} formatting
-\cs_new:Npn \__mahjongkitdoc_hl_cs_flush: {
+% Flush pending CS name (state 4).  Only the documented ex-mpsz control
+% words are highlighted; \mjesc and \hspace*{} arguments are raw TeX and
+% stay black.  Unknown control words also stay black.
+\cs_new_protected:Npn \__mahjongkitdoc_hl_cs_emit: {
   \tl_put_right:Nx \l__mahjongkitdoc_hl_out_tl
     { \exp_not:N \csym { \exp_not:V \l__mahjongkitdoc_hl_buf_tl } }
-  \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
+}
+\cs_new_protected:Npn \__mahjongkitdoc_hl_cs_flush: {
   \int_zero:N \l__mahjongkitdoc_hl_state_int
+  \str_if_eq:VVTF \l__mahjongkitdoc_hl_buf_tl \c__mahjongkitdoc_hl_mjesc_tl
+    { \__mahjongkitdoc_hl_cs_emit:
+      \int_set:Nn \l__mahjongkitdoc_hl_state_int {3} }
+    {
+      \str_if_eq:VVTF \l__mahjongkitdoc_hl_buf_tl \c__mahjongkitdoc_hl_hspace_tl
+        { \__mahjongkitdoc_hl_cs_emit:
+          \int_set:Nn \l__mahjongkitdoc_hl_state_int {3} }
+        {
+          \str_if_eq:VVTF \l__mahjongkitdoc_hl_buf_tl \c__mahjongkitdoc_hl_hspace_star_tl
+            { \__mahjongkitdoc_hl_cs_emit:
+              \int_set:Nn \l__mahjongkitdoc_hl_state_int {3} }
+            {
+              \str_if_eq:VVTF \l__mahjongkitdoc_hl_buf_tl \c__mahjongkitdoc_hl_quad_tl
+                { \__mahjongkitdoc_hl_cs_emit: }
+                {
+                  \str_if_eq:VVTF \l__mahjongkitdoc_hl_buf_tl \c__mahjongkitdoc_hl_qquad_tl
+                    { \__mahjongkitdoc_hl_cs_emit: }
+                    { \tl_put_right:Nx \l__mahjongkitdoc_hl_out_tl
+                        { \exp_not:V \l__mahjongkitdoc_hl_buf_tl } }
+                }
+            }
+        }
+    }
+  \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
 }
 
 
-% Is the buffer one of the record action marks?
+% Is the buffer one of the record action marks?  These are not ex-mpsz,
+% so they are kept as one black token to avoid colouring their digits
+% or the leading |r| of |ri|.
 \cs_new:Npn \__mahjongkitdoc_hl_if_action:nTF #1#2#3 {
   \str_case:nnF {#1}
     {
@@ -129,9 +172,13 @@
         }
     }
     {
-      \__mahjongkitdoc_hl_if_action:nTF {#1}
-        { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{#1} } }
-        { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
+      \str_if_eq:nnTF {#1} {r}
+        { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \aka{r} } }
+        {
+          \__mahjongkitdoc_hl_if_action:nTF {#1}
+            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
+            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
+        }
     }
 }
 \cs_generate_variant:Nn \__mahjongkitdoc_hl_emit_token:n { V }
@@ -164,7 +211,57 @@
       {0} { \__mahjongkitdoc_hl_char_normal:n {#1} }
       {1} { \__mahjongkitdoc_hl_char_literal:n {#1} }
       {2} { \__mahjongkitdoc_hl_char_annot:n {#1} }
+      {3} { \__mahjongkitdoc_hl_char_waitarg:n {#1} }
       {4} { \__mahjongkitdoc_hl_char_cs:n {#1} }
+      {5} { \__mahjongkitdoc_hl_char_raw:n {#1} }
+    }
+}
+
+% State 3: WAIT-ARG --- after \mjesc, \hspace or \hspace*, find the
+% opening brace of its raw TeX argument.  The synthetic space that the
+% string form of a control word carries is skipped.
+\cs_new:Npn \__mahjongkitdoc_hl_char_waitarg:n #1 {
+  \tl_if_blank:nTF {#1}
+    { }
+    {
+      \str_if_eq:nnTF {#1} {*}
+        { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \csym{*} } }
+        {
+          \str_if_eq:eeTF {#1} {\c_left_brace_str}
+            {
+              \int_set:Nn \l__mahjongkitdoc_hl_state_int {5}
+              \int_set:Nn \l__mahjongkitdoc_hl_brace_int {1}
+              \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \texttt{\{} }
+            }
+            {
+              \int_zero:N \l__mahjongkitdoc_hl_state_int
+              \__mahjongkitdoc_hl_char_normal:n {#1}
+            }
+        }
+    }
+}
+
+% State 5: RAW-ARG --- raw TeX inside \mjesc{...} or \hspace{...} is not
+% ex-mpsz, so print it in black (counting nested braces) until it closes.
+\cs_new:Npn \__mahjongkitdoc_hl_char_raw:n #1 {
+  \tl_if_blank:nTF {#1}
+    { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { ~ } }
+    {
+      \str_if_eq:eeTF {#1} {\c_left_brace_str}
+        {
+          \int_incr:N \l__mahjongkitdoc_hl_brace_int
+          \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \texttt{\{} }
+        }
+        {
+          \str_if_eq:eeTF {#1} {\c_right_brace_str}
+            {
+              \int_decr:N \l__mahjongkitdoc_hl_brace_int
+              \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \texttt{\}} }
+              \int_compare:nNnT \l__mahjongkitdoc_hl_brace_int = {0}
+                { \int_zero:N \l__mahjongkitdoc_hl_state_int }
+            }
+            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
+        }
     }
 }
 
@@ -191,20 +288,13 @@
       {>} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{>} } }
       {(} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{(} } }
       {)} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{)} } }
-      {*} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \csym{*} } }
       {"} { \int_set:Nn \l__mahjongkitdoc_hl_state_int {2}
             \tl_clear:N \l__mahjongkitdoc_hl_buf_tl }
-      {_} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{\_} } }
-      {V} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{V} } }
+      {?} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \hon{?} } }
       {t} { \int_set:Nn \l__mahjongkitdoc_hl_state_int {1}
             \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
-      {x} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{x} } }
-      {@} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{@} } }
       {\c_backslash_str} { \int_set:Nn \l__mahjongkitdoc_hl_state_int {4}
             \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
-      {\c_begin_group_str} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \texttt{\{} } }
-      {\c_end_group_str} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \texttt{\}} } }
-      {\c_space_str} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { ~ } }
     }
     {
       \exp_args:NV \str_if_in:nnTF \c__mahjongkit_digit_str {#1}
@@ -217,7 +307,7 @@
             { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \suit{#1} } }
             { \exp_args:NV \str_if_in:nnTF \c__mahjongkit_upper_str {#1}
                 {
-                  \str_if_in:nnTF {EGRNX} {#1}
+                  \str_if_in:nnTF {EGNX} {#1}
                     { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \hon{#1} } }
                     { \int_set:Nn \l__mahjongkitdoc_hl_state_int {1}
                       \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
@@ -270,8 +360,25 @@
         }
     }
     {
-      \__mahjongkitdoc_hl_finish_token:
-      \__mahjongkitdoc_hl_char_normal:n {#1}
+      % |R@| is the record Ron mark, not the red-dragon literal |R|.
+      \str_if_eq:VnTF \l__mahjongkitdoc_hl_buf_tl {R}
+        {
+          \str_if_eq:nnTF {#1} {@}
+            {
+              \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {R}
+              \int_zero:N \l__mahjongkitdoc_hl_state_int
+              \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
+              \__mahjongkitdoc_hl_char_normal:n {#1}
+            }
+            {
+              \__mahjongkitdoc_hl_finish_token:
+              \__mahjongkitdoc_hl_char_normal:n {#1}
+            }
+        }
+        {
+          \__mahjongkitdoc_hl_finish_token:
+          \__mahjongkitdoc_hl_char_normal:n {#1}
+        }
     }
 }
 
@@ -297,9 +404,11 @@
         {
           \__mahjongkitdoc_hl_cs_flush:
           % The string form of a control word carries a trailing space;
-          % do not print it as source.
+          % do not print it as source.  Reprocess the breaking character
+          % through the state machine so digits after |\quad| still get
+          % their normal colour.
           \tl_if_blank:nTF {#1} { }
-            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
+            { \__mahjongkitdoc_hl_char:n {#1} }
         }
     }
 }
@@ -328,6 +437,7 @@
 \NewDocumentCommand { \bnfmeta } { m } { \textnormal{#1} }
 
 % --- CodeExample environment: result (top) + colored code (bottom) ---
+\providecommand{\mjexamplename}{Example}
 \NewDocumentEnvironment { CodeExample } { o }
   {
     \refstepcounter{eg}
@@ -338,7 +448,7 @@
         interior~style={white},
         attach~boxed~title~to~top~center={yshift=-\tcboxedtitleheight/2},
         boxed~title~style={size=normal,colframe=white,boxrule=0pt},
-        title={Example~
+        title={\mjexamplename\hspace{0.3333em}
           \arabic{section}.\arabic{subsection}.\arabic{eg}
           \IfValueTF{ #1 }{:~#1}{}},
       ]
@@ -351,6 +461,18 @@
   {
     #1
   }
+
+% Crop the centre panel of a rendered tabletop figure.
+\newsavebox{\mjpanelbox}
+\newlength{\mjpanelcrop}
+\NewDocumentCommand{\mjpanelonly}{ m }{%
+  \sbox{\mjpanelbox}{\begin{mjtable}#1\end{mjtable}}%
+  \setlength{\mjpanelcrop}{\dimexpr 0.36\wd\mjpanelbox\relax}%
+  \leavevmode
+  \resizebox{0.42\linewidth}{!}{%
+    \clipbox{\mjpanelcrop \mjpanelcrop \mjpanelcrop \mjpanelcrop}{\usebox{\mjpanelbox}}%
+  }%
+}
 
 \NewDocumentCommand { \codesrc } { m }
   {
@@ -373,7 +495,7 @@
 			interior~style={white},
 			attach~boxed~title~to~top~center={yshift=-\tcboxedtitleheight/2},
 			boxed~title~style={size=normal,colframe=white,boxrule=0pt},
-			title={Example~\arabic{section}.\arabic{subsection}.\arabic{eg}\IfValueTF{ #1 }{:~#1}{}},
+			title={\mjexamplename\hspace{0.3333em}\arabic{section}.\arabic{subsection}.\arabic{eg}\IfValueTF{ #1 }{:~#1}{}},
 		]
 		\mjhand{#2}
 	\tcblower
@@ -396,7 +518,7 @@
 			interior~style={white},
 			attach~boxed~title~to~top~center={yshift=-\tcboxedtitleheight/2},
 			boxed~title~style={size=normal,colframe=white,boxrule=0pt},
-			title={Example~\arabic{section}.\arabic{subsection}.\arabic{eg}\IfValueTF{ #1 }{:~#1}{}},
+			title={\mjexamplename\hspace{0.3333em}\arabic{section}.\arabic{subsection}.\arabic{eg}\IfValueTF{ #1 }{:~#1}{}},
 		]
 		\seq_map_function:NN \l_tmpa_seq \mjhand
 	\tcblower
@@ -421,7 +543,7 @@
 			interior~style={white},
 			attach~boxed~title~to~top~center={yshift=-\tcboxedtitleheight/2},
 			boxed~title~style={size=normal,colframe=white,boxrule=0pt},
-			title={Example~\arabic{section}.\arabic{subsection}.\arabic{eg}\IfValueTF{ #1 }{:~#1}{}},
+			title={\mjexamplename\hspace{0.3333em}\arabic{section}.\arabic{subsection}.\arabic{eg}\IfValueTF{ #1 }{:~#1}{}},
 		]
 		\mjhand{#2}
 	\tcblower
@@ -457,7 +579,7 @@
 			interior~style={white},
 			attach~boxed~title~to~top~center={yshift=-\tcboxedtitleheight/2},
 			boxed~title~style={size=normal,colframe=white,boxrule=0pt},
-			title={Example~\arabic{section}.\arabic{subsection}.\arabic{eg}\IfValueTF{ #1 }{:~#1}{}},
+			title={\mjexamplename\hspace{0.3333em}\arabic{section}.\arabic{subsection}.\arabic{eg}\IfValueTF{ #1 }{:~#1}{}},
 		]
 		#2
 	\tcblower

@@ -3,9 +3,18 @@
 -- l3build handles DocStrip unpacking, documentation typesetting and CTAN/TDS
 -- packaging.  The Makefile remains the source of truth for the custom
 -- shell/PDF/pixel tests (`make test`, `make check-visual`, `make tabletop-cjk`).
+--
+-- CTAN upload layout: a flat package tree is used deliberately for this
+-- single small package, following CTAN guidance (small packages may be
+-- submitted flat rather than in a TDS directory tree).  The CTAN upload
+-- archive contains only the flat files under mahjongkit/.  The TDS bundle
+-- (mahjongkit.tds.zip) is a separate release artifact and is never embedded
+-- inside the CTAN upload archive (`packtdszip = false`).
 
 module = "mahjongkit"
 ctanzip = "mahjongkit-ctan"
+flatten = true
+packtdszip = false
 
 -- Keep the version in sync with the single source of truth (mahjongkit.dtx).
 local dtx = assert(io.open("mahjongkit.dtx", "r"), "cannot open mahjongkit.dtx")
@@ -53,13 +62,10 @@ end
 local runtime_pdfs = {
   "mahjongkit-tiles-jp.pdf",
   "mahjongkit-tiles-cn.pdf",
-  "mahjongkit-bg.pdf",
-  "mahjongkit-symbols.pdf",
+  "mahjongkit-tile-bodies.pdf",
+  "mahjongkit-face-overlays.pdf",
   "mahjongkit-sticks.pdf",
-  "mahjongkit-wind-markers.pdf",
-  "mahjongkit-veil.pdf",
-  "mahjongkit-veil-face.pdf",
-  "mahjongkit-back.pdf",
+  "mahjongkit-auxiliary-symbols.pdf",
 }
 
 -- Assets needed while typesetting in l3build's sandbox.  l3build copies
@@ -88,15 +94,20 @@ for _, f in ipairs(runtime_pdfs) do
   installfiles[#installfiles + 1] = f
 end
 
--- Documentation files copied into doc/latex/mahjongkit.  The README image
--- links are flat, so the same image files sit beside README.md there and in
--- the CTAN root.
+-- Documentation files copied into doc/latex/mahjongkit and to the flat CTAN
+-- root.  The README image links are flat, so the same image files sit beside
+-- README.md there and in the CTAN root.  No tests, tools, showcase, social
+-- preview, Makefile, or build.lua belong in the CTAN archive.
 docfiles = {
   "README.md",
   "THIRD-PARTY.md",
   "LICENSE",
   "mahjongkit-zh.tex",
   "mahjongkit-zh.pdf",
+  "mahjongkit-i18n-zh.tex",
+  "mahjongkit-i18n-ja.tex",
+  "mahjongkit-i18n-zh.pdf",
+  "mahjongkit-i18n-ja.pdf",
   "mahjongkit-banner.png",
   "mahjongkit-gallery-tiles.png",
   "mahjongkit-gallery-notation.png",
@@ -105,14 +116,23 @@ docfiles = {
   "mahjongkit-gallery-symbols.png",
 }
 
--- Files copied to the CTAN root.  The archive is a flat package tree.
+-- Documentation text files copied into the TDS documentation directory
+-- (doc/latex/mahjongkit); in the flat CTAN upload they sit at archive root.
 textfiles = {
   "README.md",
   "THIRD-PARTY.md",
   "LICENSE",
 }
 
--- Keep test/visual output out of a CTAN archive.
+-- Binary assets (PDF tile/symbol sheets and README images) must be stored
+-- uncompressed-by-text-tools in both the CTAN and TDS archives.
+binaryfiles = {
+  "*.pdf",
+  "*.png",
+  "*.zip",
+}
+
+-- Keep test/visual output and build tooling out of the archives.
 excludefiles = {
   "*.aux",
   "*.log",
@@ -123,10 +143,26 @@ excludefiles = {
   "*.ilg",
   "*.lpz",
   "*.cmds",
+  "*.hd",
+  "*.glo",
+  "*.gls",
+  "*.fls",
+  "*.fdb_latexmk",
+  "*.synctex*",
+  "*.nav",
+  "*.snm",
+  "*.vrb",
+  "*.lof",
+  "*.lot",
+  "*.dvi",
+  "*.xdv",
   "*.zip",
+  "build.lua",
+  "Makefile",
 }
 
--- Only generated artefacts: never match the tracked tile/symbol PDFs.
+-- Only generated artefacts: never match the tracked tile/symbol PDFs or
+-- other source/doc assets (sourcefiles are protected by l3build as well).
 cleanfiles = {
   "mahjongkit.sty",
   "mahjongkit.pdf",
@@ -142,6 +178,19 @@ cleanfiles = {
   "tests/*-actual.txt",
   "tests/*.dvi",
   "tests/*.xdv",
+  "tests/*.hd",
+  "tests/*.out",
+  "tests/*.toc",
+  "tests/*.idx",
+  "tests/*.ilg",
+  "tests/*.ind",
+  "tests/*.lof",
+  "tests/*.lot",
+  "tests/*.fls",
+  "tests/*.fdb_latexmk",
+  "tests/*.synctex*",
+  "tests/i18n-zh.*",
+  "tests/i18n-ja.*",
   "*.aux",
   "*.log",
   "*.out",
@@ -152,6 +201,16 @@ cleanfiles = {
   "*.glo",
   "*.gls",
   "*.hd",
+  "*.fls",
+  "*.fdb_latexmk",
+  "*.synctex*",
+  "*.nav",
+  "*.snm",
+  "*.vrb",
+  "*.lof",
+  "*.lot",
+  "*.cmds",
+  "*.lpz",
 }
 
 -- The custom test/visual harness stays in the Makefile.  Expose it as an
@@ -165,5 +224,16 @@ target_list["test-legacy"] = {
 
 -- CTAN does not accept generated files (CTAN upload addendum, "Low
 -- redundancy"): mahjongkit.sty is generated from mahjongkit.dtx by
--- mahjongkit.ins, so it belongs in installfiles for the TDS bundle only and
--- must not be copied into the CTAN archive.
+-- mahjongkit.ins, so it belongs in installfiles for the TDS bundle only.
+-- The flat CTAN archive is populated from sourcefiles/docfiles/textfiles
+-- (copyctan does not copy installfiles), so the generated mahjongkit.sty is
+-- never present in the CTAN upload archive.
+--
+-- Flat CTAN allowlist (mahjongkit/):
+--   source:    mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
+--   docs:      mahjongkit.pdf, mahjongkit-zh.tex, mahjongkit-zh.pdf,
+--              mahjongkit-i18n-{zh,ja}.tex, mahjongkit-i18n-{zh,ja}.pdf,
+--              mahjongkit-banner.png, mahjongkit-gallery-*.png
+--   metadata:  README.md, THIRD-PARTY.md, LICENSE
+--   runtime:   runtime_pdfs (tiles/bg/symbols/sticks/panel-sticks/
+--              wind-markers/dice/veil/veil-face/back/question PDFs)

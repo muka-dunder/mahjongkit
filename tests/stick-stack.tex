@@ -1,0 +1,110 @@
+% tests/stick-stack.tex
+%
+% Point-stick stack defaults, clamping, explicit counts, per-kind disable,
+% and whole-stack off.  A wrapper on the internal dealer-marker routine
+% reports the computed counts in round order:
+%   page 1: kyoutaku 1 - riichi 1 = 0 riichi sticks; honba 2 -> 2 honba
+%   page 2: kyoutaku 1 - riichi 2 < 0 -> 0 riichi sticks; honba 1 -> 1 honba
+%   page 3: custom riichi=3, honba=2 -> 3 + 2
+%   page 4: stick-stack=none -> 0 + 0
+%   page 5: riichi-sticks=auto (kyoutaku 1) and honba-sticks=none -> 1 + 0
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+
+\ExplSyntaxOn
+\tl_new:N \g_stickstack_case_tl
+\cs_new_eq:NN \__stickstack_orig_dealer: \__mjtabletop_dealer_marker:
+\cs_set_protected:Npn \__mjtabletop_dealer_marker:
+  {
+    \__stickstack_orig_dealer:
+    \iow_term:x
+      {
+        STACK-\tl_to_str:V \g_stickstack_case_tl
+        -riichi=\int_use:N \l__mjtabletop_riichi_sticks_int
+        -honba=\int_use:N \l__mjtabletop_honba_sticks_int
+        -len=\dim_to_decimal_in_unit:nn
+          { \l__mjtabletop_stick_len_dim }
+          { \l__mjtabletop_tile_h_dim }
+      }
+  }
+\NewDocumentCommand \stackcase { m }
+  { \tl_gset:Nn \g_stickstack_case_tl {#1} }
+\ExplSyntaxOff
+
+\begin{document}
+
+\section*{Page 1: default, clamped -- 0 riichi sticks, 2 honba sticks}
+\stackcase{p1}
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=2, kyoutaku=1},
+  first-dealer-marker=auto, dice={3,4},
+  self={hand=123m456p, score=34000, hand-state=revealed, riichi=true},
+  next={hand-count=13, score=25000},
+  opposite={hand-count=13, score=25000},
+  prev={hand-count=13, score=25000},
+\end{mjtable}
+\clearpage
+
+\section*{Page 2: negative difference clamps to 0 -- 1 honba stick}
+\stackcase{p2}
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=1, kyoutaku=1},
+  first-dealer-marker=auto, dice={3,4},
+  self={hand=123m456p, score=34000, hand-state=revealed, riichi=true},
+  next={hand-count=13, score=25000, riichi=true},
+  opposite={hand-count=13, score=25000},
+  prev={hand-count=13, score=25000},
+\end{mjtable}
+\clearpage
+
+\section*{Page 3: explicit counts -- 3 riichi sticks + 2 honba sticks}
+\stackcase{p3}
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=2},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=0, kyoutaku=0},
+  first-dealer-marker=auto, dice={1,2},
+  stick-stack={riichi-sticks=3, honba-sticks=2},
+  self={hand=123m456p, score=34000},
+  next={hand-count=13, score=25000},
+  opposite={hand-count=13, score=25000},
+  prev={hand-count=13, score=25000},
+\end{mjtable}
+\clearpage
+
+\section*{Page 4: whole stack disabled}
+\stackcase{p4}
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=5, kyoutaku=5}, stick-stack=none,
+  first-dealer-marker=auto, dice={1,2},
+  self={hand=123m456p, score=34000},
+  next={hand-count=13, score=25000},
+  opposite={hand-count=13, score=25000},
+  prev={hand-count=13, score=25000},
+\end{mjtable}
+\clearpage
+
+\section*{Page 5: per-kind control -- riichi auto, honba off}
+\stackcase{p5}
+\begin{mjtable}
+  self-wind=east, round={wind=east, number=1},
+  tiles={height=2ex}, table={fit={width=0.5\linewidth}},
+  counters={honba=5, kyoutaku=1},
+  stick-stack={riichi-sticks=auto, honba-sticks=none},
+  first-dealer-marker=auto, dice={1,2},
+  self={hand=123m456p, score=34000},
+  next={hand-count=13, score=25000},
+  opposite={hand-count=13, score=25000},
+  prev={hand-count=13, score=25000},
+\end{mjtable}
+\typeout{STICKSTACK-OK}
+\end{document}

@@ -1,0 +1,138 @@
+% tests/tabletop-warnings.tex
+%
+% Intentional-warning coverage for the tabletop API: invalid/case-sensitive
+% winds, invalid players, >5 indicators (including hidden rows/custom panel
+% text), bad panel rows/counter display/hand state, panel-label mismatch,
+% hand-muted on a hidden hand, sanma empty-seat/first-dealer-marker handling,
+% self-wind=north in sanma, bad first-dealer markers/outer-label layout,
+% unknown back colour, hidden panel text/round text, and fallback/ignore
+% behaviour.  The shell driver asserts the exact warning messages, counts,
+% probe log lines and PDF text.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+
+\input{tabletop-probes}
+
+\begin{document}
+
+\ExplSyntaxOn
+\bool_set_true:N \l__mjtabletop_panel_measure_bool
+\ExplSyntaxOff
+
+% --- visible fallback / ignored-data renders ---------------------------------
+
+% Page 1: panel.text set without selecting the text row -> warned and ignored.
+\begin{mjtable}
+  self-wind=east, round={wind=E, number=1},
+  panel={text={HIDDENTEXT}},
+  self={hand=123m, score=10000, outer-label={VISIBLEA}},
+  next={hand=123m, score=10000},
+\end{mjtable}
+\clearpage
+
+% Page 2: self-wind=north falls back to east in sanma; the relative seat
+% that now resolves to North (prev) is ignored.
+\begin{mjtable}
+  players=3, self-wind=north, round={wind=E, number=1},
+  tiles={height=1.4ex},
+  panel={rows={round}},
+  self={hand=123m, outer-label={GHOSTSELF}, score=99999},
+  next={hand=123m, outer-label={NEXTEAST}, score=10000},
+  opposite={hand=123m, outer-label={OPPSOUTH}, score=10000},
+  prev={hand=123m, outer-label={PREVWEST}, score=10000},
+\end{mjtable}
+\clearpage
+
+% --- setup / probe warnings ---------------------------------------------------
+
+\probesetup{view-bogus}{self-wind=bogus}{1.7ex}
+\probesetup{view-East}{self-wind=East}{1.7ex}
+\probesetup{round-bogus}{round={wind=bogus}}{1.7ex}
+\probesetup{round-East}{round={wind=East}}{1.7ex}
+\probesetup{players5}{players=5}{1.7ex}
+\probesetup{badint}{players=abc, round={number=abc}, counters={honba=abc, kyoutaku=abc}, rest={base=abc}, self={hand-count=abc}}{1.7ex}
+\probeplayers{badhandcount}{self={hand-count=abc}}
+\probesetup{panelrow-bad}{panel={rows={round,bogus}}}{1.7ex}
+\probesetup{counter-bad}{panel={counter-display=bogus, rows={honba,kyoutaku}}}{1.7ex}
+\probesetup{outerlayout-bad}{table={outer-label-layout=bogus}}{1.7ex}
+\probesetup{roundtext-hidden}{panel={rows={rest}, round-text={ROUNDHIDDEN}}}{1.7ex}
+\probesetup{sanma-north}{players=3, self-wind=north}{1.7ex}
+
+% >5 indicators must warn even when the indicator rows are not shown.
+\proberender{toomany-dora-hidden}{
+  dora-indicators={1m,2m,3m,4m,5m,6m}, panel={rows={round}},
+  self={hand=123m, hand-state=revealed},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0},
+}
+\proberender{toomany-dora-paneltext}{
+  panel={rows={text}, text={X}},
+  dora-indicators={1m,2m,3m,4m,5m,6m},
+  self={hand=123m, hand-state=revealed},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0},
+}
+\proberender{toomany-dora-textround}{
+  panel={rows={text,round}, text={X}},
+  dora-indicators={1m,2m,3m,4m,5m,6m},
+  self={hand=123m, hand-state=revealed},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0},
+}
+\proberender{toomany-dora-rest}{
+  rest={base=100}, panel={rows={rest}},
+  dora-indicators={1m,2m,3m,4m,5m,6m},
+  self={hand=123m, hand-state=revealed},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0},
+}
+\proberender{toomany-ura-hidden}{
+  uradora-indicators={1m,2m,3m,4m,5m,6m,7m}, panel={rows={round}},
+  self={hand=123m, hand-state=revealed},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0},
+}
+\proberender{toomany-ura-rest}{
+  rest={base=100}, panel={rows={rest}},
+  uradora-indicators={1m,2m,3m,4m,5m,6m},
+  self={hand=123m, hand-state=revealed},
+  next={hand-count=0}, opposite={hand-count=0}, prev={hand-count=0},
+}
+
+\probeplayers{handstate-bad}{next={hand-state=bogus, hand=123m}}
+\probeplayers{label-conflict}{self-wind=east, self={panel-label=S}}
+\probeplayers{muted-hidden}{
+  next={hand=123m, hand-state=hidden, hand-muted=true}
+}
+\proberender{explicit-text-hidden}{
+  panel={rows={round}, text={IGNOREDTEXT2}},
+  self={hand=123m},
+}
+
+% Sanma: data on the empty North position warns and is ignored for all views.
+\probeplayers{sanma-east-empty}{
+  players=3, self-wind=east,
+  self={hand=123m}, next={hand=123m}, opposite={hand=123m},
+  prev={outer-label=GHOSTEAST, riichi=true, score=99999},
+}
+\probeplayers{sanma-south-empty}{
+  players=3, self-wind=south,
+  self={hand=123m}, next={hand=123m}, prev={hand=123m},
+  opposite={outer-label=GHOSTSOUTH, riichi=true, score=99999},
+}
+\probeplayers{sanma-west-empty}{
+  players=3, self-wind=west,
+  self={hand=123m}, opposite={hand=123m}, prev={hand=123m},
+  next={outer-label=GHOSTWEST, riichi=true, score=99999},
+}
+
+% Explicit first-dealer marker resolving to the empty North position.
+\probedealer{sanma-dealer-prev}{
+  players=3, self-wind=east, first-dealer-marker=prev
+}
+
+% Unknown / wrong-case / absolute first-dealer markers and back colour.
+\probedealer{dealer-bogus}{first-dealer-marker=bogus}
+\probedealer{dealer-East}{first-dealer-marker=East}
+\probedealer{dealer-N}{first-dealer-marker=N}
+\probebackcolor{chartreuse}{chartreuse}
+
+\end{document}

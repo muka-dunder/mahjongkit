@@ -24,18 +24,26 @@ for f in \
   tex/latex/mahjongkit/mahjongkit.sty \
   tex/latex/mahjongkit/mahjongkit-tiles-jp.pdf \
   tex/latex/mahjongkit/mahjongkit-tiles-cn.pdf \
-  tex/latex/mahjongkit/mahjongkit-bg.pdf \
-  tex/latex/mahjongkit/mahjongkit-symbols.pdf \
+  tex/latex/mahjongkit/mahjongkit-tile-bodies.pdf \
+  tex/latex/mahjongkit/mahjongkit-face-overlays.pdf \
   tex/latex/mahjongkit/mahjongkit-sticks.pdf \
-  tex/latex/mahjongkit/mahjongkit-wind-markers.pdf \
-  tex/latex/mahjongkit/mahjongkit-veil.pdf \
-  tex/latex/mahjongkit/mahjongkit-veil-face.pdf \
-  tex/latex/mahjongkit/mahjongkit-back.pdf \
+  tex/latex/mahjongkit/mahjongkit-auxiliary-symbols.pdf \
   doc/latex/mahjongkit/mahjongkit.pdf \
+  doc/latex/mahjongkit/mahjongkit-zh.tex \
+  doc/latex/mahjongkit/mahjongkit-zh.pdf \
   doc/latex/mahjongkit/README.md \
+  doc/latex/mahjongkit/mahjongkit-i18n-zh.tex \
+  doc/latex/mahjongkit/mahjongkit-i18n-ja.tex \
+  doc/latex/mahjongkit/mahjongkit-i18n-zh.pdf \
+  doc/latex/mahjongkit/mahjongkit-i18n-ja.pdf \
   doc/latex/mahjongkit/THIRD-PARTY.md \
   doc/latex/mahjongkit/LICENSE \
   doc/latex/mahjongkit/mahjongkit-banner.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tiles.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-notation.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tabletop.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-record.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-symbols.png \
   source/latex/mahjongkit/mahjongkit.dtx \
   source/latex/mahjongkit/mahjongkit.ins \
   source/latex/mahjongkit/mahjongkitdoc.sty
@@ -51,9 +59,8 @@ nested_assets="$(find "$TMP/texmf/tex/latex/mahjongkit" -mindepth 1 -type d -pri
 
 for f in \
   mahjongkit.sty mahjongkit-tiles-jp.pdf mahjongkit-tiles-cn.pdf \
-  mahjongkit-bg.pdf mahjongkit-symbols.pdf mahjongkit-sticks.pdf \
-  mahjongkit-wind-markers.pdf mahjongkit-veil.pdf mahjongkit-veil-face.pdf \
-  mahjongkit-back.pdf
+  mahjongkit-tile-bodies.pdf mahjongkit-face-overlays.pdf \
+  mahjongkit-sticks.pdf mahjongkit-auxiliary-symbols.pdf
 do
   found="$( cd "$TMP/doc" && TEXMFHOME="$TMP/texmf" TEXINPUTS="$TMP/doc:" \
     kpsewhich "$f" )"
@@ -63,17 +70,40 @@ do
   esac
 done
 
+for f in \
+  mahjongkit-i18n-zh.tex mahjongkit-i18n-ja.tex \
+  mahjongkit-i18n-zh.pdf mahjongkit-i18n-ja.pdf
+do
+  found="$( cd "$TMP/doc" && TEXMFHOME="$TMP/texmf" \
+    TEXINPUTS="$TMP/doc:$TMP/texmf//:" kpsewhich "$f" )"
+  case "$found" in
+    "$TMP/texmf/doc/latex/mahjongkit/"*) ;;
+    *) echo "FAIL: kpathsea did not resolve doc file $f from TDS doc tree (got '$found')"; exit 1 ;;
+  esac
+done
+python3 "$ROOT/tests/check-pdf-links.py" \
+  "$TMP/texmf/doc/latex/mahjongkit" \
+  mahjongkit.pdf mahjongkit-zh.pdf \
+  mahjongkit-i18n-zh.pdf mahjongkit-i18n-ja.pdf
+
 cat > "$TMP/smoke.tex" <<'SMOKE'
 \documentclass{article}
 \usepackage{mahjongkit}
 \pagestyle{empty}
 \begin{document}
-\mjtiles{123m<456p>}\quad\mjstick{1k}\quad\mjwind{E}\quad\mjcircnum{1}\quad\mjminus\par
+\mjtiles{123m<456p>?}\quad\mjstick{1k}\quad\mjwind{E}\quad\mjdie{3}\quad\mjdice{1,4}\quad\mjcircnum{1}\quad\mjminus\par
 \mjhand{123m456p789s11z; -234s}\par
 \mjdeftileset{smoke}{tile-pdf=mahjongkit-tiles-jp.pdf}%
 \mjsetup{tile-set=smoke, back-color=red}\mjtiles{X}\mjsetup{tile-set=jp}\par
-\mjtabletop[view=east, tile-bg=true, self={hand=123m, cover=true},
-  next={river={1m,2m}}, opposite={river={3m}}, prev={river={4m}}]
+\begin{mjrecord}deal=123m, draw={1m,V}, discard={2m,_}, final=123m\end{mjrecord}\par
+\begin{mjrecord}
+  deal=123m,
+  layout={columns=4},
+  final=123m
+\end{mjrecord}\par
+\begin{mjtable}self-wind=east, tiles={face-background=true},
+  self={hand=123m, hand-muted=true},
+  next={river={1m,2m}}, opposite={river={3m}}, prev={river={4m}}\end{mjtable}
 \end{document}
 SMOKE
 
