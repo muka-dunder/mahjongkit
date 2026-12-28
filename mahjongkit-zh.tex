@@ -285,7 +285,7 @@ mahjongkit 与这些宏包建立在相同的基础上，功能有不少重叠，
     \caption{牌面记号总表}\label{tab:tiles}
     \setlength{\tabcolsep}{3pt}
     \renewcommand{\arraystretch}{1.35}
-    \begin{tabular}{@{} l l *{9}{c} @{}}
+    \begin{tabular}{@{} c c *{9}{>{\centering\arraybackslash}p{20pt}} @{}}
         \toprule
         \multicolumn{11}{@{}l}{\emph{数牌}} \\
         \addlinespace[2pt]
@@ -324,23 +324,19 @@ mahjongkit 与这些宏包建立在相同的基础上，功能有不少重叠，
           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{7s}} & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{8s}}
           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{9s}} \\
         \midrule
-        \multicolumn{11}{@{}l}{\emph{风牌}} \\
+        \multicolumn{11}{@{}l}{\emph{字牌}} \\
         \addlinespace[2pt]
-         & 名称 & 东风 & 南风 & 西风 & 北风 \\
-         & 记号 & \hon{E} & \hon{S} & \hon{W} & \hon{N} \\
-         & 编号 & \mjmpsz{1z} & \mjmpsz{2z} & \mjmpsz{3z} & \mjmpsz{4z} \\
-         & JP & \mjtiles[2.5em]{1z} & \mjtiles[2.5em]{2z} & \mjtiles[2.5em]{3z} & \mjtiles[2.5em]{4z} \\
+         & 名称 & 东风 & 南风 & 西风 & 北风 & 白板 & 发财 & 红中 \\
+         & 记号 & \hon{E} & \hon{S} & \hon{W} & \hon{N}
+           & \hon{Wh} & \hon{G} & \hon{R} \\
+         & 编号 & \mjmpsz{1z} & \mjmpsz{2z} & \mjmpsz{3z} & \mjmpsz{4z}
+           & \mjmpsz{5z} & \mjmpsz{6z} & \mjmpsz{7z} \\
+         & JP & \mjtiles[2.5em]{1z} & \mjtiles[2.5em]{2z} & \mjtiles[2.5em]{3z}
+           & \mjtiles[2.5em]{4z} & \mjtiles[2.5em]{5z} & \mjtiles[2.5em]{6z}
+           & \mjtiles[2.5em]{7z} \\
          & CN
            & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{1z}} & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{2z}}
-           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{3z}} & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{4z}} \\
-        \midrule
-        \multicolumn{11}{@{}l}{\emph{三元牌}} \\
-        \addlinespace[2pt]
-         & 名称 & 白板 & 发财 & 红中 \\
-         & 记号 & \hon{Wh} & \hon{G} & \hon{R} \\
-         & 编号 & \mjmpsz{5z} & \mjmpsz{6z} & \mjmpsz{7z} \\
-         & JP & \mjtiles[2.5em]{5z} & \mjtiles[2.5em]{6z} & \mjtiles[2.5em]{7z} \\
-         & CN
+           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{3z}} & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{4z}}
            & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{5z}} & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{6z}}
            & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{7z}} \\
         \midrule
@@ -362,13 +358,14 @@ mahjongkit 与这些宏包建立在相同的基础上，功能有不少重叠，
         \midrule
         \multicolumn{11}{@{}l}{\emph{特殊牌}} \\
         \addlinespace[2pt]
-         & 名称 & 牌背 & 问号牌 & 自定义牌 \\
-         & 记号 & \hon{X} & \mjmpsz{?} & \mjmpsz{c[...]} \\
-         & JP & \mjtiles[2.5em]{X} & \mjtiles[2.5em]{?} & （自定义牌） \\
+         & 名称 & 牌背 & \shortstack{问号\\牌} & \multicolumn{7}{c}{自定义牌} \\
+         & 记号 & \hon{X} & \mjmpsz{?} & \multicolumn{7}{c}{\mjmpsz{c[...]}} \\
+         & JP & \mjtiles[2.5em]{X} & \mjtiles[2.5em]{?}
+           & \multicolumn{7}{c}{（自定义牌）} \\
          & CN
            & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{X}}
            & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{?}}
-           & （自定义牌） \\
+           & \multicolumn{7}{c}{（自定义牌）} \\
         \bottomrule
     \end{tabular}
     \mjsetup{tile-set=jp}
@@ -384,7 +381,7 @@ mahjongkit 与这些宏包建立在相同的基础上，功能有不少重叠，
     \caption{赤牌记号}\label{tab:red-tiles}
     \setlength{\tabcolsep}{3pt}
     \renewcommand{\arraystretch}{1.35}
-    \begin{tabular}{@{} l l *{9}{c} @{}}
+    \begin{tabular}{@{} c c *{9}{>{\centering\arraybackslash}p{28pt}} @{}}
         \toprule
         \multicolumn{11}{@{}l}{\emph{数牌赤牌}} \\
         \addlinespace[2pt]
@@ -703,6 +700,10 @@ Cq 后面也能接字牌这类字面记号：
                        &    \bnfmeta{$\vert$} \hon{Plu} \bnfmeta{$\vert$} \hon{Orc} \bnfmeta{$\vert$} \hon{Bam} \bnfmeta{$\vert$} \hon{Chr} \\
                        &    \bnfmeta{$\vert$} \aka{rE} \bnfmeta{$\vert$} \aka{rS} \bnfmeta{$\vert$} \aka{rW} \bnfmeta{$\vert$} \aka{rN}
                               \bnfmeta{$\vert$} \aka{rWh} \bnfmeta{$\vert$} \aka{rG} \bnfmeta{$\vert$} \aka{rR} \\
+                       &    \bnfmeta{$\vert$} \meta{custom-literal} \\
+\meta{custom-literal}  & \bnfmeta{::=} \texttt{c[}\meta{name}\texttt{]} \\
+\meta{name}            & \bnfmeta{::=} \texttt{[A-Za-z]}
+                              \bnfmeta{\{} \texttt{[A-Za-z0-9_]} \bnfmeta{\}}* \\
 \meta{cq}              & \bnfmeta{::=} \csym{Cq} \meta{value} \meta{suit}
                               \bnfmeta{$\vert$} \csym{Cq} \meta{literal} \\
 \meta{escape}         & \bnfmeta{::=} \texttt{\string\mjesc}\{\meta{tex}\} \\
@@ -1256,6 +1257,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
   \item |tiles={height=\meta{dimension}}| --- 牌高，默认 \texttt{5ex}
   \item |layout={columns=\meta{integer}}| --- 初始列数，默认 20；\texttt{draw} 或 \texttt{discard} 的条目超过这个数时，列数会自动扩展并发出 |record/columns-expanded| 警告；值不是正整数时发出 |record/columns-invalid| 警告并使用默认值 20
   \item |layout={turn-markers={...}}| --- 摸牌行下方巡数标记的位置；有多个位置时用逗号分隔，默认 |{6, 12, 18}|
+  \item |layout={row-stretch=\meta{factor}}| --- 当前记录表的纵向行距因子，赋给表格的 |\arraystretch|（默认 |0.8|）；须为正数。设置只作用于当前 \texttt{mjrecord} 环境，结束后恢复外层行距；非正数或非数字会发出 |record/row-stretch-invalid| 警告并回退到 |0.8|
 \end{itemize}
 
 \noindent\textbf{局部覆盖键}（只对当前记录生效；省略的项继承全局注册表）：
@@ -1265,7 +1267,8 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
   \begin{verbatim}
     marks = {chii=..., pon=..., kan=..., ron=..., tsumo=..., riichi=...,
              dealt-in=..., tenpai=..., tenpai-declined=...,
-             one-shanten=..., two-shanten=..., tsumogiri=..., blank=...}
+             one-shanten=..., two-shanten=..., tsumogiri=..., blank=...,
+             flower=..., nuki=...}
   \end{verbatim}
   值可以是任意 \TeX{} 代码
 \end{itemize}
@@ -1273,21 +1276,28 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
 |deal| 和 |final| 都写完整的扩展 MPSZ 手牌；|draw| 和 |discard| 写一组用逗号分隔的条目，每条对应一次动作或一个特殊条目：
 
 \begin{tabular}{@{} r @{\ } p{0.78\linewidth} @{}}
-   \meta{entry}    & \bnfmeta{::=} \bnfmeta{[}\meta{action}\sep{@}\bnfmeta{]}\meta{tile}
-                   \bnfmeta{$\vert$} \act{V} \bnfmeta{$\vert$} \act{\_} \\
-   \meta{action}  & \bnfmeta{::=}
+   \meta{entry}    & \bnfmeta{::=} \meta{prefix}\bnfmeta{*} \meta{tile}
+                   \bnfmeta{$\vert$} \meta{prefix}\bnfmeta{*} \act{V}
+                   \bnfmeta{$\vert$} \meta{prefix}\bnfmeta{*} \act{\_} \\
+   \meta{prefix}   & \bnfmeta{::=} \meta{action}\sep{@} \\
+   \meta{action}   & \bnfmeta{::=}
      \act{C} \bnfmeta{$\vert$} \act{P}
      \bnfmeta{$\vert$} \act{K} \bnfmeta{$\vert$} \act{R}
-     \bnfmeta{$\vert$} \act{T} \qquad\text{（摸牌/鸣牌）}
+     \bnfmeta{$\vert$} \act{T}
+     \qquad\text{（摸牌/鸣牌）}
+     \bnfmeta{$\vert$} \act{K} \bnfmeta{$\vert$} \act{f}
+     \bnfmeta{$\vert$} \act{n}
      \bnfmeta{$\vert$} \act{x}
      \bnfmeta{$\vert$} \act{t} \bnfmeta{$\vert$} \act{td}
      \bnfmeta{$\vert$} \act{t1} \bnfmeta{$\vert$} \act{t2}
      \bnfmeta{$\vert$} \act{ri} \qquad\text{（舍牌）} \\
-   \meta{tile}    & \bnfmeta{::=} 牌面字符串：数值加花色、字面名、
+   \meta{tile}     & \bnfmeta{::=} 牌面字符串：数值加花色、字面名、
      连写形式，或带样式、遮罩的牌 \\
 \end{tabular}
 
-标记写在 |draw| 或 |discard| 里都行：摸牌/鸣牌标记通常写在 |draw|，舍牌标记通常写在 |discard|。\act{V} 和 \act{\_} 不算动作，属于特殊条目：\act{V} 表示摸切，\act{\_} 表示这一格留空。
+标记写在 |draw| 或 |discard| 里都行：摸牌/鸣牌标记通常写在 |draw|，舍牌标记通常写在 |discard|。同一条目可以串联多个标记前缀（例如 |C@t1@6m|），所有识别出的前缀都显示在对应的标记行。\act{V} 和 \act{\_} 不算动作，属于特殊条目：\act{V} 表示摸切，\act{\_} 表示这一格留空。
+
+摸到花牌后立即补掉的，不单独加标记：在普通列的 Draw 格直接写最终补上的牌即可。小写裸形式 \act{f}|@| 表示把手牌（立牌）中已有的花牌亮出补花，只允许出现在舍牌标记中，标记显示本地化的 |mark/record/flower| 文字；摸牌处单写 |f@| 会发出 |record/flower-mark-position| 警告并忽略该标记。小写 \act{n}|@| 表示拔北；两者都写在 \texttt{discard} 条目中并各自单独占一列（Draw 行写 \texttt{\_}，被亮出的牌写在 Discard 行，标记显示在舍牌标记行），下一列记录补到的牌以及随后打出的牌。K@ 也可写在 \texttt{discard} 条目中表示暗杠或加杠（与 Draw 侧的明杠相对），同样单独占一列。
 
 |notes| 数据键给指定列加列注：键是从 1 开始的列号（接受前导零并会规范化），值是原始 \TeX{} 文本。列注在巡数标记行（默认显示 6、12、18 的那一行）以居中的 \texttt{[n]} 形式标出；同一列若有列注，则不再显示该列的巡数数字。只要给出了列注，注释块就会自动排在牌谱下方。注释块标题和条目均左对齐并按列号顺序排列；标题文本由 |label/record/notes|（默认 \emph{Note:}，冒号包含在配置值内）或当前记录的 |labels={notes=...}| 覆盖。加载 \pkg{hyperref} 时，\texttt{[n]} 标记会链接到下方注释；它不会改变 \texttt{layout.columns} 指定的列数，也不会改变表格宽度。键在自动扩展 \texttt{layout.columns} 之后校验；裸键、格式错误、空键或超出范围的键会以 |record/note-out-of-range| 警告并忽略。条目按源码顺序处理，同一规范列号后写的条目覆盖先写的；重复写 \texttt{notes} 数据键时，后一个列表替换前一个。局部 \texttt{labels}/\texttt{marks} 中的未知键会以 |localisation/unknown-key| 警告并忽略。
 
@@ -1307,7 +1317,9 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
     \item 庄家起手 14~张，比其他玩家多一张，先打出一张；因此庄家的第一列没有摸牌，摸牌格留空（数据里写 \texttt{\_}）。
     \item 有人吃、碰、杠时，鸣牌或杠的玩家在\textbf{动作标记}行记下对应标记，并在 \textbf{Draw} 行写出鸣来的牌；本记录所记玩家若被跳过，该列留空（数据里写 \texttt{\_}）。
     \item 玩家宣布立直后立刻打出的那张牌，要在舍牌标记行标上立直标记 \mjrecordmark{ri}。
-    \item 杠（包括大明杠、加杠、暗杠）单独占一列：凑足四张的那张牌写在 \textbf{Draw} 行，杠标记写在它上方，与吃、碰标记同在动作标记行；其余玩家这一列留空（数据里写 \texttt{\_}）。
+    \item 杠单独占一列：在 \textbf{Draw} 条目写 \texttt{K@} 表示明杠（杠牌写在 Draw 行，杠标记在上方动作标记行）；在 \textbf{Discard} 条目写 \texttt{K@} 表示暗杠或加杠（牌写在 Discard 行，杠标记在下方舍牌标记行）。动作列另一行留空（数据里写 \texttt{\_}），下一列记录岭上补牌和实际舍牌。
+    \item 摸到花牌后立即补掉的，保持原来的普通列不另增列，也不加标记：Draw 行直接写补到的牌。
+    \item 把手牌中已有的花牌补出时，在舍牌行的 \textbf{Discard} 条目写小写裸形式 \act{f}|@| 并单独占一列（Draw 行写 \texttt{\_}），标记显示在舍牌标记行；裸 \act{f}|@| 只允许出现在舍牌标记中。拔北在 \texttt{discard} 条目写小写 \act{n}|@|，同样单独占一列，标记显示为 Nuki；下一列记录补到的牌和实际舍牌。
     \item 表示向听状态的舍牌标记 \mjrecordmark{t}（听牌）、\mjrecordmark{td}（拆听）、\mjrecordmark{t1}（一向听）、\mjrecordmark{t2}（两向听）可写可不写，表示玩家打出这张牌后的向听状态；立直和放铳标记则按实际发生标注。
     \item 本局以自摸或荣和结束时，和牌的那张牌写在和牌者的 \textbf{Draw} 行，上方标出自摸或荣和标记。荣和时，放铳牌同时写在同一列放铳者的 \textbf{Discard} 行，并在舍牌标记行标上 \mjrecordmark{x}；其余玩家这一列留空（数据里写 \texttt{\_}）。
   \end{itemize}
@@ -1327,6 +1339,8 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
 \keyindex{记录标记!t1@\texttt{t1}}%
 \keyindex{记录标记!t2@\texttt{t2}}%
 \keyindex{记录标记!ri@\texttt{ri}}%
+\keyindex{记录标记!f@\texttt{f}}%
+\keyindex{记录标记!n@\texttt{n}}%
 \keyindex{记录标记!V@\texttt{V}}%
 \keyindex{记录标记!blank@\texttt{\_}}%
 
@@ -1337,11 +1351,14 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
 \multicolumn{4}{@{}l}{\textbf{\small 动作标记（摸牌/鸣牌/和牌）}} \\
 \act{C}\sep{@} & \texttt{chii}   & 吃，鸣牌凑成顺子 & \mjrecordmark{C} \\
 \act{P}\sep{@} & \texttt{pon}    & 碰，鸣牌凑成刻子   & \mjrecordmark{P} \\
-\act{K}\sep{@} & \texttt{kan}    & 杠，凑齐四张（含暗杠）  & \mjrecordmark{K} \\
+\act{K}\sep{@} & \texttt{kan}    & 明杠（Draw 侧） & \mjrecordmark{K} \\
 \act{R}\sep{@} & \texttt{ron}    & 荣和，用别人打出的牌和牌 & \mjrecordmark{R} \\
 \act{T}\sep{@} & \texttt{tsumo}  & 自摸，自己摸牌和牌   & \mjrecordmark{T} \\
 \midrule
 \multicolumn{4}{@{}l}{\textbf{\small 舍牌标记}} \\
+\act{K}\sep{@}  & \texttt{kan}             & 暗杠/加杠（Discard 侧）；单独占列 & \mjrecordmark{K} \\
+\act{f}\sep{@}  & \texttt{flower}          & 手牌已有花牌补出（仅舍牌侧）；单独占列 & \mjrecordmark{f} \\
+\act{n}\sep{@}  & \texttt{nuki}            & 拔北；单独占列 & \mjrecordmark{n} \\
 \act{x}\sep{@}  & \texttt{dealt-in}        & 放铳，打出对手要和的牌 & \mjrecordmark{x} \\
 \act{t}\sep{@}  & \texttt{tenpai}          & 听牌，只差一张就能和     & \mjrecordmark{t} \\
 \act{td}\sep{@} & \texttt{tenpai-declined} & 拆听 & \mjrecordmark{td} \\
@@ -1394,7 +1411,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
  \begin{syntax}
     \cs{mjrecordmark} \marg{code}
   \end{syntax}
-  画出 \meta{code} 对应的标记或特殊条目。数据代码与语义键的对应关系见上表；所有标记（文字和图形统一）都由 \texttt{mark/record/*} 键配置：全局用 \cs{mjsetlocale}，当前记录的局部覆盖用 \texttt{marks=\{\dots\}}。遇到未知代码会发出 |record/unknown-mark| 警告。
+  画出 \meta{code} 对应的标记或特殊条目。数据代码与语义键的对应关系见上表；所有标记（文字和图形统一）都由 \texttt{mark/record/*} 键配置：全局用 \cs{mjsetlocale}，当前记录的局部覆盖用 \texttt{marks=\{\dots\}}。遇到未知代码会发出 |record/unknown-mark| 警告；裸 \act{f} 在 Draw 标记中使用时会发出 |record/flower-mark-position| 警告并忽略。
 
 \end{function}
 
@@ -1421,7 +1438,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
 
 \subsection{自定义}
 
-记录的行名和列注标题由 \texttt{label/record/*} 配置，键为 \texttt{deal}、\texttt{draw}、\texttt{discard}、\texttt{final}、\texttt{notes}（默认 \emph{Deal}、\emph{Draw}、\emph{Discard}、\emph{Final}、\emph{Note:}）。所有记录标记（文字和图形统一）由 \texttt{mark/record/*} 配置，键为 \texttt{chii}、\texttt{pon}、\texttt{kan}、\texttt{ron}、\texttt{tsumo}、\texttt{riichi}、\texttt{dealt-in}、\texttt{tenpai}、\texttt{tenpai-declined}、\texttt{one-shanten}、\texttt{two-shanten}、\texttt{tsumogiri}、\texttt{blank}；值可以是任意 \LaTeX{} 代码。全局修改用 \cs{mjsetlocale}，只对当前记录生效的覆盖用 \texttt{labels=\{...\}} 和 \texttt{marks=\{...\}}。过宽的文字标记会自动缩放到牌格宽度，较长的译文也能留在标记行内。
+记录的行名和列注标题由 \texttt{label/record/*} 配置，键为 \texttt{deal}、\texttt{draw}、\texttt{discard}、\texttt{final}、\texttt{notes}（默认 \emph{Deal}、\emph{Draw}、\emph{Discard}、\emph{Final}、\emph{Note:}）。所有记录标记（文字和图形统一）由 \texttt{mark/record/*} 配置，键为 \texttt{chii}、\texttt{pon}、\texttt{kan}、\texttt{ron}、\texttt{tsumo}、\texttt{riichi}、\texttt{dealt-in}、\texttt{tenpai}、\texttt{tenpai-declined}、\texttt{one-shanten}、\texttt{two-shanten}、\texttt{tsumogiri}、\texttt{blank}、\texttt{flower}、\texttt{nuki}；值可以是任意 \LaTeX{} 代码。全局修改用 \cs{mjsetlocale}，只对当前记录生效的覆盖用 \texttt{labels=\{...\}} 和 \texttt{marks=\{...\}}。过宽的文字标记会自动缩放到牌格宽度，较长的译文也能留在标记行内。
 
 \begin{function}{\mjsetlocale}
 \keyindex{mjsetlocale@\cs{mjsetlocale}}
@@ -1442,7 +1459,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
     \texttt{chii}、\texttt{pon}、\texttt{kan}、\texttt{ron}、\texttt{tsumo}、
     \texttt{riichi}、\texttt{dealt-in}、\texttt{tenpai}、
     \texttt{tenpai-declined}、\texttt{one-shanten}、\texttt{two-shanten}、
-    \texttt{tsumogiri}、\texttt{blank}（默认见上表） \\
+    \texttt{tsumogiri}、\texttt{blank}、\texttt{flower}、\texttt{nuki}（默认见上表） \\
   \texttt{label/\allowbreak round/\allowbreak wind/*} &
     \texttt{east}（East）、\texttt{south}（South）、\texttt{west}（West）、
     \texttt{north}（North） \\
@@ -1598,7 +1615,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
   \meta{key=value, \dots}\\
   \texttt{\textbackslash end\{mjtable\}}
  \end{syntax}
-  绘制一张完整的俯视牌桌：可含三家或四家的手牌、副露、牌河和中央信息面板，并支持整体缩放。在环境体中直接写键值列表（每项 \texttt{key=value}，用逗号分隔）；所有设置只在当前牌桌内生效。座位以观察者为基准，按逆时针依次命名：\texttt{self}（下方）、\texttt{next}（右方，即自家下家）、\texttt{opposite}（上方）、\texttt{prev}（左方）。\texttt{self-wind} 指定 \texttt{self} 座位的风位，规范写法为小写全称 \texttt{east}、\texttt{south}、\texttt{west}、\texttt{north}，也接受缩写 \mjmpsz{E}/\mjmpsz{S}/\mjmpsz{W}/\mjmpsz{N} 和 \mjmpsz{1z}--\mjmpsz{4z}；\texttt{self} 座位的暗牌默认亮明（\texttt{hand-state=revealed}），其余座位默认背面朝上（\texttt{hand-state=hidden}）；每个座位都可以显式覆盖这一默认值，\texttt{self} 写 \texttt{hand-state=hidden} 也会生效。
+  绘制一张完整的俯视牌桌：可含三家或四家的手牌、副露、牌河和中央信息面板，并支持整体缩放。在环境体中直接写键值列表（每项 \texttt{key=value}，用逗号分隔）；所有设置只在当前牌桌内生效。座位以观察者为基准，按逆时针依次命名：\texttt{self}（下方）、\texttt{next}（右方，即自家下家）、\texttt{opposite}（上方）、\texttt{prev}（左方）。\texttt{self-wind} 指定 \texttt{self} 座位的风位，规范写法为小写全称 \texttt{east}、\texttt{south}、\texttt{west}、\texttt{north}，也接受缩写 \mjmpsz{E}/\mjmpsz{S}/\mjmpsz{W}/\mjmpsz{N} 和 \mjmpsz{1z}--\mjmpsz{4z}；写出座位时，\texttt{self} 座位的暗牌默认亮明（\texttt{hand-state=revealed}），其余座位默认背面朝上（\texttt{hand-state=hidden}）；未写出的座位保持背面朝上（默认 13 张牌背）；每个座位都可以显式覆盖这一默认值，\texttt{self} 写 \texttt{hand-state=hidden} 也会生效。
 
   牌桌级键和各座位键的类型、默认值见第~\ref{sec:mjtabletop-keys}~节；“注意”部分讲起家标记、手牌与副露、牌河折行、面板标签与外侧标签、手牌状态与灰化以及手牌张数。
 \end{function}
@@ -1731,7 +1748,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
   \item \texttt{river} 每行固定六项，项与项之间用逗号分隔。一项可以包含多张牌，所以这里的“六”数的是项，不是牌数。牌河最多三行、每行六项，共十八项；\texttt{\textbar} 仍会在这三行内强制换行。第 19 项起的内容，以及第三行之后用 \texttt{\textbar} 分出的组，都并入最后一行，不会另起第四行；只有长度超出限制的非法牌河才会超过十八项。各行以面向对应座位的面板边缘为基准左对齐，中央面板保持居中。
   \item \texttt{panel-label} 只影响显示：它只改中央面板里的文字，不影响座位位置和风位。默认采用该座位的风位；若写成其他风位，会发出警告。
   \item \texttt{hand-count=auto} 为隐藏手牌绘制 13 减去每副副露 3 张牌背；杠按一副副露计。也可以写整数覆盖。
-  \item \texttt{hand-state} 可取 \texttt{hidden} 或 \texttt{revealed}；\texttt{self} 默认 \texttt{revealed}，其余座位默认 \texttt{hidden}，每个座位都可以显式覆盖（\texttt{self} 写 \texttt{hand-state=hidden} 也生效）。\texttt{hand-muted=true} 把已亮明的手牌变灰；灰化与手牌状态分开控制。花牌绘制在对应座位一侧；\texttt{riichi=true} 在牌河内侧绘制立直棒。
+  \item \texttt{hand-state} 可取 \texttt{hidden} 或 \texttt{revealed}；写出座位时 \texttt{self} 默认 \texttt{revealed}，其余座位默认 \texttt{hidden}，未写出的座位保持 \texttt{hidden}（默认 13 张牌背），每个座位都可以显式覆盖（\texttt{self} 写 \texttt{hand-state=hidden} 也生效）。\texttt{hand-muted=true} 把已亮明的手牌变灰；灰化与手牌状态分开控制。花牌绘制在对应座位一侧；\texttt{riichi=true} 在牌河内侧绘制立直棒。
   \item \texttt{players=3} 时，空出的北位在东家视角下是 \texttt{prev}，南家视角下是 \texttt{opposite}，西家视角下是 \texttt{next}。宏包会忽略写在这个座位上的数据并警告；显式的 \texttt{first-dealer-marker} 若指向这里也会警告并省略标记。\texttt{first-dealer-marker=auto} 按三个有效风位（东、西、南）循环，不会指向空出的北位。三麻时 \texttt{self-wind=north} 会发出警告并退回 \texttt{east}。
 \end{itemize}
 
@@ -2254,8 +2271,10 @@ kpsewhich mahjongkit-tiles-jp.pdf
   \midrule
   \texttt{record/columns-expanded} & 警告 & \texttt{draw}/\texttt{discard} 的条目超过 \texttt{layout.columns}；自动扩展列数 \\
   \texttt{record/columns-invalid} & 警告 & \texttt{layout.columns} 不是正整数；使用默认值 20 \\
+  \texttt{record/row-stretch-invalid} & 警告 & \texttt{layout.row-stretch} 不是正数；使用默认值 0.8 \\
   \texttt{record/note-out-of-range} & 警告 & \texttt{notes} 的列号键为裸键、格式错误、为空或超出 1--\texttt{layout.columns} 范围；该键被忽略 \\
   \texttt{record/unknown-mark} & 警告 & 遇到未知的短代码（例如 \cs{mjrecordmark} 的参数）；不绘制内容 \\
+  \texttt{record/flower-mark-position} & 警告 & 裸 \texttt{f} 标记出现在舍牌标记之外；忽略该标记 \\
   \texttt{localisation/unknown-key} & 警告 & 未知本地化键，或局部 \texttt{labels}/\texttt{marks} 中的未知键（类别 \texttt{record labels}/\texttt{record marks}）；忽略该键 \\
   \texttt{api/unknown-key} & 错误 & 未知配置键 \\
   \texttt{tile/missing-definition} & 错误 & \cs{mjdeftile} 未给出 \texttt{alias} 或 \texttt{page} \\
@@ -2267,7 +2286,7 @@ kpsewhich mahjongkit-tiles-jp.pdf
 \section{变更记录}
 
 \begin{description}
-\item[1.1.0] 对局记录与俯视牌桌 API 重构、自定义牌字面量、骰子与点棒叠放、点棒样式变体与文档清理。\hfill 2026-12-27
+\item[1.1.0] 对局记录与俯视牌桌 API 重构、自定义牌字面量、骰子与点棒叠放、点棒样式变体与文档清理。\hfill 2026-12-28
   \begin{itemize}
   \item 自定义牌字面量 \texttt{c[\meta{name}]} 可通过 \cs{mjdeftile}（别名或页码）或牌面样式的 \texttt{page-map} 映射；支持手牌、牌河、记录、牌桌、遮罩、叠放、注释与隐藏杠。
   \item 俯视牌桌的骰子与点棒叠放跟随庄家座位旋转；起家标记的场风牌朝向对应座位；中央面板改用较短的点棒图标。
@@ -2281,8 +2300,9 @@ kpsewhich mahjongkit-tiles-jp.pdf
   \item 手册面向玩家重新整理：新增完整牌面记号总表和赤牌表，补充 \cs{mjsetlocale} 与 \cs{mjgetlocale} 等本地化接口说明，并改写示例与故障排除文字。
   \item 新增自动行内牌对齐：\texttt{inline-align} 可选 \texttt{math}（默认，沿用 \pkg{graphbox} \texttt{align=c}）或 \texttt{auto}（按当前字体度量把牌底放在基线下方 \texttt{inline-drop} 处，默认 0.1\,em）；\texttt{inline-raise} 保留为手动偏移（\texttt{math} 模式下唯一平移，\texttt{auto} 模式下叠加微调）。\texttt{inline-height}、\texttt{inline-raise}、\texttt{inline-drop} 均在使用时求值，相对单位随当前字号与字体变化；\texttt{inline-align}、\texttt{inline-drop} 与 \texttt{inline-raise} 都可用 \cs{mjget} 读取。
   \item 对局记录改用统一键 API：以 \texttt{mjrecord} 环境为唯一接口；数据键为 \texttt{deal}、\texttt{draw}、\texttt{discard}、\texttt{final}、\texttt{notes}，布局分组为 \texttt{tiles}、\texttt{layout}，并支持每条记录的 \texttt{labels}、\texttt{marks} 局部覆盖；所有记录标记统一由 \texttt{mark/record/*} 配置，行标签与列注标题保留在 \texttt{label/record/*}。
+  \item 对局记录新增补花与拔北标记：手牌已有花牌补出写小写裸 \texttt{f@}（仅舍牌侧），拔北写小写 \texttt{n@}（默认显示 Nuki），两者各占一列；\texttt{K@} 在舍牌侧表示暗杠/加杠；条目支持串联多个标记前缀。
   \item \texttt{mjrecord} 的列注键为 \texttt{notes}，注释标题可用 |label/record/notes|（默认 \emph{Note:}，包含冒号）本地化，注释块会自动排在牌谱下方（标题与条目左对齐）；列注在巡数标记行以 \texttt{[n]} 标出并取代同列的巡数数字，加载 \pkg{hyperref} 时链接到下方注释。
-  \item \texttt{mjrecord} 的标记行在标签过宽时按单元格宽度缩放，并增大行距，排版更易读。
+  \item \texttt{mjrecord} 的标记行在标签过宽时按单元格宽度缩放，并增大行距，排版更易读；新增的 \texttt{layout.row-stretch} 键可为单条记录设置表格行距因子（默认 \texttt{0.8}），且不会泄漏到记录之外。
   \end{itemize}
 \item[1.0.0] 首次公开发布。\hfill 2026-12-18
   \begin{itemize}

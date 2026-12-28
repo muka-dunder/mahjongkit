@@ -38,7 +38,8 @@ bundle. Run the targets from the repository root; they are defined in the
   centered turn-marker-row markers, automatic note-block output,
   hyperref links, the left-aligned endnote block,
   width/height invariance, invalid/leading-zero/oversized notes keys,
-  `layout.columns` widening, global/local label and mark overrides, and
+  `layout.columns` widening, `layout.row-stretch` scaling/restoration and
+  invalid-value fallback, global/local label and mark overrides, and
   paragraph flow.
 - `tests/tabletop-*` fixtures and drivers cover top-view tables:
   `topview-keys.tex`, `tabletop-api.tex`, `panel-layout.tex`,

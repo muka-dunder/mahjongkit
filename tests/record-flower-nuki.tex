@@ -1,0 +1,96 @@
+% tests/record-flower-nuki.tex
+%
+% Flower-replacement and north-extraction record marks, chained prefixes,
+% global/local mark overrides, discard-side kan marks, and diagnostics.
+\documentclass{article}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\begin{document}
+
+% Page 1: default labels; f1@/f2@/f3@ render label + count when > 1,
+% n@ and f@ appear in the discard marker row.
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 5},
+  deal    = 123m,
+  draw    = {f1@5m, f2@3p, f3@V, _, _},
+  discard = {2p, 4s, 6m, n@4z, f@Spr},
+  final   = 123m
+\end{mjrecord}
+
+\clearpage
+
+% Page 2: chained mark prefixes and \mjrecordmark helpers.
+\mjrecordmark{f}\quad\mjrecordmark{n}\quad\mjrecordmark{f2}\par
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 3},
+  deal    = 123m,
+  draw    = {f1@T@5m, _, _},
+  discard = {2p, _, _},
+  final   = 123m
+\end{mjrecord}
+
+\clearpage
+
+% Page 3: per-record local overrides apply to flower and nuki marks.
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 3},
+  deal    = 123m,
+  draw    = {f2@5m, _, _},
+  discard = {2p, n@4z, f@Spr},
+  final   = 123m,
+  marks   = {flower = LOCALF, nuki = LOCALN}
+\end{mjrecord}
+
+\clearpage
+
+% Page 4: global defaults return after the local override.
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 3},
+  deal    = 123m,
+  draw    = {f1@5m, _, _},
+  discard = {2p, n@4z, f@Spr},
+  final   = 123m
+\end{mjrecord}
+
+\clearpage
+
+% Page 5: invalid flower counts warn and ignore the mark (three warnings).
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 3},
+  deal    = 123m,
+  draw    = {f0@5m, f00@3p, fx@7s},
+  discard = {2p, 4s, 6m},
+  final   = 123m
+\end{mjrecord}
+
+\clearpage
+
+% Page 6: bare f@ is valid only in discard marks (one warning).
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 3},
+  deal    = 123m,
+  draw    = {f@5m, _, _},
+  discard = {2p, 4s, 6m},
+  final   = 123m
+\end{mjrecord}
+
+\clearpage
+
+% Page 7: K@ in the discard marker row records a concealed/added kan;
+% K@ in the draw marker row remains available for an open kan.
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 3},
+  deal    = 123m,
+  draw    = {K@9p, 3m, _},
+  discard = {_, K@7z, 9s},
+  final   = 123m
+\end{mjrecord}
+
+\end{document}

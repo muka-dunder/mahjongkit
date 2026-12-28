@@ -168,15 +168,20 @@
   mark/record/chii=CHIUX,
   mark/record/pon=PONX,
   mark/record/riichi=RIICHIX,
-  mark/record/tenpai={TENX}
+  mark/record/tenpai={TENX},
+  mark/record/flower=FLWX,
+  mark/record/nuki=NUKX
 }
-\mjrecordmark{C}\quad\mjrecordmark{ri}\par
+\mjrecordmark{C}\quad\mjrecordmark{ri}\quad\mjrecordmark{f}\quad
+\mjrecordmark{n}\quad\mjrecordmark{f2}\par
 \noindent GETLOCALE=\mjgetlocale{label/record/deal}\quad
-GETLOCALE-MARK=\mjgetlocale{mark/record/tenpai}\par
+GETLOCALE-MARK=\mjgetlocale{mark/record/tenpai}\quad
+GETLOCALE-FLOWER=\mjgetlocale{mark/record/flower}\quad
+GETLOCALE-NUKI=\mjgetlocale{mark/record/nuki}\par
 \begin{mjrecord}
   deal    = 123m,
-  draw    = {P@2m},
-  discard = {t@3m},
+  draw    = {P@2m, f2@T@3m, _},
+  discard = {t@3m, n@4z, f@Spr},
   final   = 123m
 \end{mjrecord}
 \end{document}

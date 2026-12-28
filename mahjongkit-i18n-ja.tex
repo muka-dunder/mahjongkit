@@ -57,7 +57,7 @@
 \title{mahjongkit 日本語ローカライズガイド\\[0.5ex]
   \large ローカライズ API と表示見本}
 \author{Muka Ngae}
-\date{2026-12-27}
+\date{2026-12-28}
 
 \begin{document}
 \mjsetup{inline-height=3ex, inline-align=auto}
@@ -204,7 +204,7 @@ TeX グループや環境の終了では自動復元されません。
   \texttt{chii}, \texttt{pon}, \texttt{kan}, \texttt{ron}, \texttt{tsumo},
   \texttt{riichi}, \texttt{dealt-in}, \texttt{tenpai},
   \texttt{tenpai-declined}, \texttt{one-shanten}, \texttt{two-shanten},
-  \texttt{tsumogiri}, \texttt{blank}：記録マーク（文字・記号を統一） \\
+  \texttt{tsumogiri}, \texttt{blank}, \texttt{flower}, \texttt{nuki}：記録マーク（文字・記号を統一） \\
 \texttt{label/round/wind/*} &
   \texttt{east}（East）, \texttt{south}（South）, \texttt{west}（West）,
   \texttt{north}（North） \\
@@ -304,7 +304,7 @@ TeX グループや環境の終了では自動復元されません。
 \texttt{panel-label} & 1 席の中央パネル表示名；省略時は \texttt{label/table/seat/*} \\
 \texttt{hand-state} & \texttt{hidden}/\texttt{revealed}；\texttt{self} は既定 \texttt{revealed}、ほかは既定 \texttt{hidden}；\texttt{hand-muted=true} で公開手牌を灰色に \\
 \texttt{mjtable} 環境 & 四人／三人の俯瞰牌卓 \\
-\texttt{mjrecord} 環境 & 四行式の対局記録；データキー \texttt{deal}, \texttt{draw}, \texttt{discard}, \texttt{final}, \texttt{notes}。列注記は \texttt{notes}、注釈ブロックは自動出力 \\
+\texttt{mjrecord} 環境 & 四行式の対局記録；データキー \texttt{deal}, \texttt{draw}, \texttt{discard}, \texttt{final}, \texttt{notes}。\texttt{layout} に \texttt{columns}, \texttt{turn-markers}, \texttt{row-stretch}（既定 0.8） \\
 \zjcmd{mjrecordmark} & 記録マークを描く（文字・図形とも \texttt{mark/record/*} で設定可能） \\
 \bottomrule
 \end{tabularx}
@@ -655,7 +655,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \texttt{mark/record/*} で設定します：\texttt{chii}、\texttt{pon}、\texttt{kan}、
 \texttt{ron}、\texttt{tsumo}、\texttt{riichi}、\texttt{dealt-in}、\texttt{tenpai}、
 \texttt{tenpai-declined}、\texttt{one-shanten}、\texttt{two-shanten}、
-\texttt{tsumogiri}、\texttt{blank}；値は任意の \TeX{} です。
+\texttt{tsumogiri}、\texttt{blank}、\texttt{flower}、\texttt{nuki}；値は任意の \TeX{} です。
 
 \begin{lstlisting}[language=TeX]
 \newcommand{\localeRecord}{%
@@ -666,6 +666,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
     mark/record/chii=チー, mark/record/pon=ポン,
     mark/record/kan=カン, mark/record/ron=ロン,
     mark/record/riichi=リーチ, mark/record/tsumo=ツモ,
+    mark/record/flower=花, mark/record/nuki=Nuki,
   }%
 }
 \localeRecord
@@ -680,6 +681,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
     mark/record/chii=チー, mark/record/pon=ポン,
     mark/record/kan=カン, mark/record/ron=ロン,
     mark/record/riichi=リーチ, mark/record/tsumo=ツモ,
+    mark/record/flower=花, mark/record/nuki=Nuki,
   }%
 }
 \localeRecord
@@ -708,7 +710,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \end{mjrecord}
 \end{lstlisting}
 
-\texttt{notes} は巡目標示の行（既定の 6/12/18 の行）に \texttt{[n]} 形式で表示し、同じ列に列注記がある場合はその列の巡数数字を表示しません。対応する注釈ブロックは、列注記がある場合に表の下へ自動的に列番号順で出力されます。見出しは \texttt{label/record/notes}（本ガイドでは「注釈:」、コロンを含む）で、見出しと各注釈項目はともに左揃えです。\pkg{hyperref} を読み込むと \texttt{[n]} は対応する注釈へリンクします。表の幅と \texttt{layout.columns} の列数は変わりません。\texttt{draw}/\texttt{discard} の項目数が \texttt{layout.columns} を超えると列数が自動拡張され \texttt{record/columns-expanded} 警告が出ます。\texttt{layout.columns} が正の整数でない場合は \texttt{record/columns-invalid} 警告を出して既定値 20 を使います。\texttt{notes} のキーが数字でない場合や、1 から最終的な列数の範囲外の場合は \texttt{record/note-out-of-range} 警告を出して無視されます。
+\texttt{notes} は巡目標示の行（既定の 6/12/18 の行）に \texttt{[n]} 形式で表示し、同じ列に列注記がある場合はその列の巡数数字を表示しません。対応する注釈ブロックは、列注記がある場合に表の下へ自動的に列番号順で出力されます。見出しは \texttt{label/record/notes}（本ガイドでは「注釈:」、コロンを含む）で、見出しと各注釈項目はともに左揃えです。\pkg{hyperref} を読み込むと \texttt{[n]} は対応する注釈へリンクします。表の幅と \texttt{layout.columns} の列数は変わりません。\texttt{draw}/\texttt{discard} の項目数が \texttt{layout.columns} を超えると列数が自動拡張され \texttt{record/columns-expanded} 警告が出ます。\texttt{layout.columns} が正の整数でない場合は \texttt{record/columns-invalid} 警告を出して既定値 20 を使います。\texttt{notes} のキーが数字でない場合や、1 から最終的な列数の範囲外の場合は \texttt{record/note-out-of-range} 警告を出して無視されます。表の縦方向の行間は \texttt{layout=\{\{row-stretch=...\}\}} で調整できます（既定 0.8、正の数値）。現在の記録だけに適用され、終了後は外側の行間が復元されます。不正な値は \texttt{record/row-stretch-invalid} 警告を出して 0.8 にフォールバックします。
 
 \subsection{ツモ和了とロン和了の記録}
 
@@ -733,6 +735,26 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
   final   = 123m456p789s11z222z
 \end{mjrecord}
 
+\subsection{補花と北抜きの記録}
+
+花牌を引いてすぐに補花した場合はマークを付けず、通常の列の Draw 行に補充された牌を書きます。
+手牌にある花牌を後から補花する場合は小文字の裸 \texttt{f@}（打牌マーク専用）を \texttt{discard}
+項目に書き、マークは \texttt{mark/record/flower} のローカライズ文字（本ガイドでは「花」）を
+表示します。北抜きは小文字の \texttt{n@} を \texttt{discard} 項目に書きます。どちらも 1 列を占有し
+（Draw 行は \texttt{\_}）、マークは打牌マーク行に表示され、次の列に補充牌と実際の打牌を
+書きます。\texttt{K@} を \texttt{discard} 項目に書くと暗槓／加槓を表し、同じく 1 列を占有します。
+1 つの項目に複数のマーク接頭辞を連結でき（例：\texttt{C@t1@6m}）、
+裸 \texttt{f@} を Draw マークに書くと \texttt{record/flower-mark-position} 警告を出して無視します。
+
+\begin{mjrecord}
+  tiles   = {height = 4ex},
+  layout  = {columns = 5},
+  deal    = 123m456p789s11z,
+  draw    = {5m, _, 7p, _, 3s},
+  discard = {2p, n@4z, 1z, f@Spr, 9m},
+  final   = 123m456p789s11z5m
+\end{mjrecord}
+
 \subsection{記録マークと設定キー}
 
 すべての記録マーク（文字・記号を統一）は \texttt{mark/record/*} で設定します。値は任意の \TeX{} を受け付け、\zjcmd{mjsetlocale} で文書全体に、各記録の \texttt{marks=\{\dots\}} で局所的に上書きできます。下の表はデータ短コード、意味、現在の表示、対応する \texttt{mark/record/*} のキーです。
@@ -747,11 +769,14 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \multicolumn{4}{@{}l}{\textbf{ツモ／鳴きマーク}} \\
 \act{C}  & チー & \mjrecordmark{C} & \texttt{mark/record/chii} \\
 \act{P}  & ポン & \mjrecordmark{P} & \texttt{mark/record/pon} \\
-\act{K}  & カン & \mjrecordmark{K} & \texttt{mark/record/kan} \\
+\act{K}  & 明槓（Draw 側） & \mjrecordmark{K} & \texttt{mark/record/kan} \\
 \act{R}  & ロン & \mjrecordmark{R} & \texttt{mark/record/ron} \\
 \act{T}  & ツモ & \mjrecordmark{T} & \texttt{mark/record/tsumo} \\
 \midrule
 \multicolumn{4}{@{}l}{\textbf{打牌マーク}} \\
+\act{K}  & 暗槓／加槓（打牌側・単独列） & \mjrecordmark{K} & \texttt{mark/record/kan} \\
+\act{f}  & 手牌の花牌を補出（打牌側のみ・単独列） & \mjrecordmark{f} & \texttt{mark/record/flower} \\
+\act{n}  & 北抜き（単独列） & \mjrecordmark{n} & \texttt{mark/record/nuki} \\
 \act{x}  & 放銃 & \mjrecordmark{x} & \texttt{mark/record/dealt-in} \\
 \act{t}  & テンパイ & \mjrecordmark{t} & \texttt{mark/record/tenpai} \\
 \act{td} & テンパイ放棄 & \mjrecordmark{td} & \texttt{mark/record/tenpai-declined} \\
@@ -766,7 +791,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \end{tabularx}
 \end{center}
 
-短コードはデータ項目と \zjcmd{mjrecordmark} で使い、設定では意味キー（\texttt{mark/record/*} のキー名）を使います。未知の短コードは \texttt{record/unknown-mark} 警告を出して無視されます。記録ごとの \texttt{labels}/\texttt{marks} に未知キーを書くと \texttt{localisation/unknown-key}（\texttt{record labels} / \texttt{record marks}）警告を出して無視されます。データ項目ではマークと牌を \texttt{@} で区切りますが、\zjcmd{mjrecordmark} の引数にはコードだけを書きます（\texttt{C@} ではなく \texttt{C}）。
+短コードはデータ項目と \zjcmd{mjrecordmark} で使い、設定では意味キー（\texttt{mark/record/*} のキー名）を使います。未知の短コードは \texttt{record/unknown-mark} 警告を出して無視されます。記録ごとの \texttt{labels}/\texttt{marks} に未知キーを書くと \texttt{localisation/unknown-key}（\texttt{record labels} / \texttt{record marks}）警告を出して無視されます。データ項目ではマークと牌を \texttt{@} で区切ります。1 つの項目に複数の接頭辞を連結でき（例：\texttt{C@t1@6m}）、\zjcmd{mjrecordmark} の引数にはコードだけを書きます（\texttt{C@} ではなく \texttt{C}、\texttt{f} など）。裸 \texttt{f} を Draw マークに書いた場合は \texttt{record/flower-mark-position} 警告を出して無視します。
 
 \section{牌セット・手牌・副露}
 
@@ -980,8 +1005,8 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
         文字・記号を問わず、すべての記録マークは \texttt{mark/record/*} で設定します。
         キーは \texttt{chii}, \texttt{pon}, \texttt{kan}, \texttt{ron}, \texttt{tsumo},
         \texttt{riichi}, \texttt{dealt-in}, \texttt{tenpai}, \texttt{tenpai-declined},
-        \texttt{one-shanten}, \texttt{two-shanten}, \texttt{tsumogiri}, \texttt{blank} で、
-        値は任意の \TeX{} です。文書全体には \zjcmd{mjsetlocale}、個々の記録には
+        \texttt{one-shanten}, \texttt{two-shanten}, \texttt{tsumogiri}, \texttt{blank},
+        \texttt{flower}, \texttt{nuki} で、値は任意の \TeX{} です。文書全体には \zjcmd{mjsetlocale}、個々の記録には
         \texttt{marks=\{\dots\}} で設定します。行見出しと列注記の見出しは
         \texttt{label/record/*} で変わります。
   \item \textbf{\zjcmd{mjgetcontext} でエラーになる。}
@@ -1002,6 +1027,10 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
         \texttt{draw}/\texttt{discard} の項目数が \texttt{layout.columns} を超えると列数が自動拡張され
         警告が出ます。\texttt{layout.columns} を正の整数にすれば防げます。値が不正な場合は既定の
         20 列が使われます。列注記は自動拡張後の最終列数で検証されます。
+  \item \textbf{ログに \texttt{record/row-stretch-invalid} が出る？}
+        \texttt{layout.row-stretch} には正の数値（例：\texttt{0.5}, \texttt{0.8}）を指定してください。
+        非正数・空・数値以外は既定の行間係数 0.8 に戻ります。設定は現在の記録表だけに適用され、
+        後続の記録や本文へは漏れません。
   \item \textbf{ローカライズラベルが反映されない、unknown key 警告が出る？}
         牌卓や \texttt{mjrecord} の前に \texttt{\textbackslash mjsetlocale} を呼び、キー名が
         \texttt{label/*}、\texttt{mark/*}、\texttt{format/*} にあるか確認してください。

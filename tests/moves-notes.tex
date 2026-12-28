@@ -222,6 +222,91 @@
 \end{mjrecord}
 \typeout{MOVES-NOTES-COLLISION-OK}
 
+\vspace{12pt}
+\noindent\textbf{layout.row-stretch scales only the current record and restores outer spacing:}\par
+\newcommand{\stretchmoves}[1]{%
+  \begin{mjrecord}
+    tiles   = {height=2ex},
+    layout  = {#1},
+    deal    = 123m,
+    draw    = {1m},
+    discard = {1z},
+    final   = 123m
+  \end{mjrecord}%
+}
+\newsavebox{\stretchdefault}
+\newsavebox{\stretchexplicit}
+\newsavebox{\stretchhalf}
+\newsavebox{\stretchwide}
+\newsavebox{\stretchdefaultagain}
+\newsavebox{\stretchzero}
+\newsavebox{\stretchnegative}
+\newsavebox{\stretchtext}
+\newsavebox{\stretchempty}
+\sbox{\stretchdefault}{\stretchmoves{columns=2}}
+\renewcommand{\arraystretch}{1.234}
+\sbox{\stretchexplicit}{\stretchmoves{columns=2, row-stretch=0.8}}
+\sbox{\stretchhalf}{\stretchmoves{columns=2, row-stretch=0.5}}
+\edef\stretchafter{\arraystretch}
+\def\stretchexpected{1.234}
+\ifx\stretchafter\stretchexpected
+  \typeout{MOVES-ROW-STRETCH-RESTORE=OK}
+\else
+  \typeout{MOVES-ROW-STRETCH-RESTORE=FAIL (\stretchafter)}
+\fi
+\sbox{\stretchwide}{\stretchmoves{columns=2, row-stretch=1.2}}
+\sbox{\stretchdefaultagain}{\stretchmoves{columns=2}}
+\sbox{\stretchzero}{\stretchmoves{columns=2, row-stretch=0}}
+\sbox{\stretchnegative}{\stretchmoves{columns=2, row-stretch=-0.5}}
+\sbox{\stretchtext}{\stretchmoves{columns=2, row-stretch=abc}}
+\sbox{\stretchempty}{\stretchmoves{columns=2, row-stretch=}}
+\ifdim\dimexpr\ht\stretchdefault+\dp\stretchdefault\relax
+  =\dimexpr\ht\stretchexplicit+\dp\stretchexplicit\relax
+  \typeout{MOVES-ROW-STRETCH-DEFAULT=OK}
+\else
+  \typeout{MOVES-ROW-STRETCH-DEFAULT=FAIL}
+\fi
+\ifdim\dimexpr\ht\stretchhalf+\dp\stretchhalf\relax
+  <\dimexpr\ht\stretchdefault+\dp\stretchdefault\relax
+  \ifdim\dimexpr\ht\stretchdefault+\dp\stretchdefault\relax
+    <\dimexpr\ht\stretchwide+\dp\stretchwide\relax
+    \typeout{MOVES-ROW-STRETCH-SCALE=OK}
+  \else
+    \typeout{MOVES-ROW-STRETCH-SCALE=FAIL (wide)}
+  \fi
+\else
+  \typeout{MOVES-ROW-STRETCH-SCALE=FAIL (half)}
+\fi
+\ifdim\dimexpr\ht\stretchdefault+\dp\stretchdefault\relax
+  =\dimexpr\ht\stretchdefaultagain+\dp\stretchdefaultagain\relax
+  \typeout{MOVES-ROW-STRETCH-NO-LEAK=OK}
+\else
+  \typeout{MOVES-ROW-STRETCH-NO-LEAK=FAIL}
+\fi
+\ifdim\dimexpr\ht\stretchzero+\dp\stretchzero\relax
+  =\dimexpr\ht\stretchdefault+\dp\stretchdefault\relax
+  \ifdim\dimexpr\ht\stretchnegative+\dp\stretchnegative\relax
+    =\dimexpr\ht\stretchdefault+\dp\stretchdefault\relax
+    \ifdim\dimexpr\ht\stretchtext+\dp\stretchtext\relax
+      =\dimexpr\ht\stretchdefault+\dp\stretchdefault\relax
+      \ifdim\dimexpr\ht\stretchempty+\dp\stretchempty\relax
+        =\dimexpr\ht\stretchdefault+\dp\stretchdefault\relax
+        \typeout{MOVES-ROW-STRETCH-INVALID=OK}
+      \else
+        \typeout{MOVES-ROW-STRETCH-INVALID=FAIL (empty)}
+      \fi
+    \else
+      \typeout{MOVES-ROW-STRETCH-INVALID=FAIL (text)}
+    \fi
+  \else
+    \typeout{MOVES-ROW-STRETCH-INVALID=FAIL (negative)}
+  \fi
+\else
+  \typeout{MOVES-ROW-STRETCH-INVALID=FAIL (zero)}
+\fi
+\noindent\usebox{\stretchhalf}\par
+\typeout{MOVES-ROW-STRETCH-OK}
+
 \clearpage
 \noindent\textbf{Turn numbers are suppressed by note markers:}\par
 \begin{mjrecord}

@@ -5,7 +5,7 @@
 [![CTAN: mahjongkit](https://img.shields.io/badge/CTAN-mahjongkit-blue.svg)](https://ctan.org/pkg/mahjongkit)
 ![Version: 1.1.0](https://img.shields.io/badge/version-1.1.0-blue.svg)
 
-**Version 1.1.0 — custom tile literals, tabletop dice and point-stick stacks, both-ends stick styles, and clearer user documentation, 2026-12-27.**
+**Version 1.1.0 — custom tile literals, tabletop dice and point-stick stacks, both-ends stick styles, record `layout.row-stretch`, and clearer user documentation, 2026-12-28.**
 
 [Quick start](#quick-start) · [Install](#install) · [Gallery](#gallery) · [What you get](#what-you-get) · [Commands](#commands) · [Documentation](#documentation) · [Licence](#licence-and-attribution)
 
@@ -174,16 +174,23 @@ Centre-panel styling is covered in the manual’s “Centre-panel styles” subs
 - **Game records and rivers.** The `mjrecord` environment builds a
   four-row play-by-play table with `deal`, `draw`, `discard`, and
   `final` data keys, marks for chii, pon, kan, ron, tsumo, riichi, tenpai,
-  and other common record marks, and optional per-column endnotes via the
+  and other common record marks, including hand-exposed flowers (bare
+  lowercase `f@`, discard marks only), north extraction (lowercase `n@`,
+  default `Nuki`), and discard-side `K@` for concealed/added kan;
+  multiple mark prefixes may be chained on one entry, and optional per-column endnotes via the
   `notes` key (shown as centered `[n]` markers in the turn-marker row,
   replacing any turn number in the same column, and linked to the notes when
   `hyperref` is loaded). The note block is emitted automatically below the
   table and its heading and entries are left-aligned. Layout uses `tiles={height=...}` and
-  `layout={columns=..., turn-markers={...}}`; per-table `labels` and `marks`
+  `layout={columns=..., turn-markers={...}, row-stretch=...}` (`row-stretch`
+  is a positive row-spacing factor, default `0.8`, applied only to the current
+  record; invalid values warn with `record/row-stretch-invalid` and fall back
+  to `0.8`); per-table `labels` and `marks`
   overrides are local, while the shared registries use `label/record/*` for
   row labels (including the notes heading colon, e.g. `Note:`) and `mark/record/*` for all marks.
   Data short codes map to semantic mark keys (`C`→`chii`, `t1`→`one-shanten`,
-  `V`→`tsumogiri`, `_`→`blank`, and likewise for the other codes).
+  `V`→`tsumogiri`, `_`→`blank`, `f`→`flower`, `n`→`nuki`,
+  and likewise for the other codes).
   `\mjriver` sets a standalone discard river outside a table.
 - **Red tiles and tile backs.** Every suited and honour tile has a red
   variant, and red fives can be written with the standard shorthand `0m`,

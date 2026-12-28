@@ -154,6 +154,12 @@ check 'moves columns invalid text' '' '\begin{mjrecord}layout={columns=abc}\end{
 check 'moves columns zero' '' '\begin{mjrecord}layout={columns=0}\end{mjrecord}' 0 "Invalid 'layout.columns' value '0'" ''
 check 'moves columns overflow' '' '\begin{mjrecord}layout={columns=12345678901234567890}\end{mjrecord}' 0 "Invalid 'layout.columns' value" 'Number too big'
 check 'moves columns leading zero' '' '\begin{mjrecord}layout={columns=0003}\end{mjrecord}' 0 '' "Invalid 'layout.columns'"
+check 'moves row-stretch zero' '' '\begin{mjrecord}layout={row-stretch=0}\end{mjrecord}' 0 "Invalid 'layout.row-stretch' value '0'" ''
+check 'moves row-stretch negative' '' '\begin{mjrecord}layout={row-stretch=-0.5}\end{mjrecord}' 0 "Invalid 'layout.row-stretch' value '-0.5'" ''
+check 'moves row-stretch text' '' '\begin{mjrecord}layout={row-stretch=abc}\end{mjrecord}' 0 "Invalid 'layout.row-stretch' value 'abc'" ''
+check 'moves row-stretch empty' '' '\begin{mjrecord}layout={row-stretch=}\end{mjrecord}' 0 "Invalid 'layout.row-stretch' value ''" ''
+check 'moves row-stretch valid' '' '\begin{mjrecord}deal=123m, layout={row-stretch=0.5}\end{mjrecord}' 0 '' "Invalid 'layout.row-stretch'"
+check 'moves row-stretch leading dot' '' '\begin{mjrecord}deal=123m, layout={row-stretch=.5}\end{mjrecord}' 0 '' "Invalid 'layout.row-stretch'"
 check 'moves columns expanded' '' '\begin{mjrecord}draw={1m,2m,3m}, layout={columns=2}\end{mjrecord}' 0 'using 3 columns' ''
 check 'moves notes key out' '' '\begin{mjrecord}notes={99={x}}\end{mjrecord}' 0 "notes key '99'" ''
 check 'moves notes key bare' '' '\begin{mjrecord}notes={4}\end{mjrecord}' 0 "notes key '4'" ''
