@@ -22,6 +22,11 @@ compile() { # body -> exit code
   cat > "$TMP/t.tex" <<EOF
 \documentclass{article}
 \usepackage{mahjongkit}
+% Disable the tile box cache so the log records every PDF page include,
+% which is what these page-level regression checks count.
+\ExplSyntaxOn
+\bool_gset_false:N \g__mahjongkit_tile_cache_enabled_bool
+\ExplSyntaxOff
 \pagestyle{empty}
 \begin{document}
 $1

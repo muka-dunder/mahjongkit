@@ -235,5 +235,5 @@ target_list["test-legacy"] = {
 --              mahjongkit-i18n-{zh,ja}.tex, mahjongkit-i18n-{zh,ja}.pdf,
 --              mahjongkit-banner.png, mahjongkit-gallery-*.png
 --   metadata:  README.md, THIRD-PARTY.md, LICENSE
---   runtime:   runtime_pdfs (tiles/bg/symbols/sticks/panel-sticks/
---              wind-markers/dice/veil/veil-face/back/question PDFs)
+--   runtime:   runtime_pdfs (tiles-jp, tiles-cn, tile-bodies,
+--              face-overlays, sticks, auxiliary-symbols)

@@ -5,7 +5,7 @@
 [![CTAN: mahjongkit](https://img.shields.io/badge/CTAN-mahjongkit-blue.svg)](https://ctan.org/pkg/mahjongkit)
 ![Version: 1.1.0](https://img.shields.io/badge/version-1.1.0-blue.svg)
 
-**Version 1.1.0 — custom tile literals, tabletop dice and point-stick stacks, both-ends stick styles, record `layout.row-stretch`, and clearer user documentation, 2026-12-28.**
+**Version 1.1.0 — custom tile literals, tabletop dice and point-stick stacks, both-ends stick styles, river flower placement, four-row MCR rivers, multiples-of-six record turn markers, record `layout.row-stretch`, and clearer user documentation, 2026-12-29.**
 
 [Quick start](#quick-start) · [Install](#install) · [Gallery](#gallery) · [What you get](#what-you-get) · [Commands](#commands) · [Documentation](#documentation) · [Licence](#licence-and-attribution)
 
@@ -153,8 +153,10 @@ Centre-panel styling is covered in the manual’s “Centre-panel styles” subs
   `hand-count`, and `riichi`. `tiles.face-background` defaults to `true` in
   a table (package default `tile-bg=false`); `tiles` takes `set`, `height`,
   `face-background`, and `back-color`/`back-image`; `table` takes
-  `background`, `fit={width=...}` or `{scale=...}`, and
-  `outer-label-layout=natural|band`; `panel` takes `background`,
+  `background`, `fit={width=...}` or `{scale=...}`,
+  `outer-label-layout=natural|band`, and `flower-placement=river|hand`
+  (`river` default);
+  `panel` takes `background`,
   `foreground`, `rows`, `counter-display=numbers|sticks`, `text`, and
   `round-text`. `self-wind` uses lowercase full words (`east`, `south`,
   `west`, `north`) as canonical values and also accepts `E`/`S`/`W`/`N` and
@@ -174,8 +176,9 @@ Centre-panel styling is covered in the manual’s “Centre-panel styles” subs
 - **Game records and rivers.** The `mjrecord` environment builds a
   four-row play-by-play table with `deal`, `draw`, `discard`, and
   `final` data keys, marks for chii, pon, kan, ron, tsumo, riichi, tenpai,
-  and other common record marks, including hand-exposed flowers (bare
-  lowercase `f@`, discard marks only), north extraction (lowercase `n@`,
+  and other common record marks, including optional flower-replacement
+  counts (e.g. `f2@` in Draw; bare lowercase `f@` in Discard for flowers
+  exposed from the standing hand), north extraction (lowercase `n@`,
   default `Nuki`), and discard-side `K@` for concealed/added kan;
   multiple mark prefixes may be chained on one entry, and optional per-column endnotes via the
   `notes` key (shown as centered `[n]` markers in the turn-marker row,
@@ -248,7 +251,7 @@ Centre-panel styling is covered in the manual’s “Centre-panel styles” subs
 | `\mjdie[height]{face}`, `\mjdice[height]{faces}` | Die face (1–6) / comma-separated dice side by side |
 
 Configuration keys (also package options): `inline-height` (`3ex`),
-`inline-align` (`math` keeps the legacy graphbox `align=c` baseline;
+`inline-align` (`math` keeps the legacy centred `align=c`-style baseline;
 `auto` places the tile bottom `inline-drop` below the current baseline
 from font metrics), `inline-drop` (`0.1em`,
 target depth of the tile bottom below the baseline in `auto` mode; `0pt`
@@ -295,7 +298,7 @@ the formal grammar.
 
 ## Requirements
 
-Supported engines: pdfLaTeX, XeLaTeX, LuaLaTeX, or `latex` in DVI mode. Minimum LaTeX kernel: 2022-06-01 (`\NeedsTeXFormat{LaTeX2e}[2022-06-01]`). Required packages: `expl3`, `xparse`, `array`, `amssymb`, `graphicx`, `graphbox`, `stackengine`, and `xcolor`.
+Supported engines: pdfLaTeX, XeLaTeX, LuaLaTeX, or `latex` in DVI mode. Minimum LaTeX kernel: 2022-06-01 (`\NeedsTeXFormat{LaTeX2e}[2022-06-01]`). Required packages: `expl3`, `xparse`, `array`, `amssymb`, `graphicx`, `stackengine`, and `xcolor`.
 
 In pdfTeX DVI mode, the package automatically passes `dvipdfmx` to `graphicx` and `xcolor` only when it is loaded before those packages. For other DVI engines, or if `graphicx` or `xcolor` is loaded before mahjongkit, put these lines before loading either package — e.g. at the very top of the preamble, before mahjongkit and before any package that loads `graphicx` or `xcolor`:
 

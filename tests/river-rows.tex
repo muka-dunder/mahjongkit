@@ -1,9 +1,9 @@
 % tests/river-rows.tex
 %
-% The top-view river is laid out in at most three rows of six entries.
-% A fourth \texttt{|} group used to create a fourth row and push the river
-% outside the content-independent table body; surplus entries must join the
-% final row instead.
+% The top-view river is laid out in at most three rows of six entries, or
+% four rows (twenty-four entries) with the Chinese tile set (MCR).  An extra
+% \texttt{|} group or entry beyond the limit must join the final row instead
+% of pushing the river outside the content-independent table body.
 \documentclass{article}
 \usepackage{mahjongkit}
 \pagestyle{empty}
@@ -15,11 +15,87 @@
     \__mjtabletop_river_box:nn {east}{0}
     \iow_term:x { RIVER-#1=\seq_count:N \l__mjtabletop_rows_seq }
   }
+% Default (Japanese tile set): three-row limit.
 \riverrows:nn {GROUPS} {1m|2m|3m|4m}
+\riverrows:nn {FIVEGROUPS} {1m|2m|3m|4m|5m}
 \riverrows:nn {TWO}    {1m,2m|3m,4m}
 \riverrows:nn {EIGHTEEN}
   {1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p}
 \riverrows:nn {TWENTYFOUR}
   {1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,1s,2s,3s,4s,5s,6s}
+% MCR (Chinese tile set): four-row limit.
+\group_begin:
+\mjsetup{tile-set=cn}
+\riverrows:nn {MCR-GROUPS} {1m|2m|3m|4m}
+\riverrows:nn {MCR-FIVEGROUPS} {1m|2m|3m|4m|5m}
+\riverrows:nn {MCR-TWENTYFOUR}
+  {1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,1s,2s,3s,4s,5s,6s}
+\group_end:
+% Four rows must stay inside the discard channel (no overlap with the panel
+% or the hand band) and six entries must not exceed the panel width.
+\group_begin:
+\__mjtabletop_setup:n
+  {
+    self-wind=east, players=4, tiles={set=cn, height=2.4ex},
+    self={river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,
+      1s,2s,3s,4s,5s,6s}}
+  }
+\__mjtabletop_set_size:
+\hbox_set:Nn \l_tmpa_box { \__mjtabletop_river_box:nn {east}{0} }
+\dim_set:Nn \l_tmpa_dim
+  {
+    \l__mjtabletop_chan_dim - \l__mjtabletop_core_gap_dim
+    - \box_ht:N \l_tmpa_box - \box_dp:N \l_tmpa_box
+  }
+\dim_compare:nNnT { \l_tmpa_dim } > { 0pt }
+  { \iow_term:n { RIVER-FOUR-ROWS-FIT } }
+\dim_compare:nNnTF { \box_wd:N \l_tmpa_box }
+  > { \l__mjtabletop_panel_dim }
+  { \iow_term:n { RIVER-FOUR-ROWS-WIDTH-OVER } }
+  { \iow_term:n { RIVER-FOUR-ROWS-WIDTH-OK } }
+\group_end:
+% A table with one four-row river and three three-row rivers must keep the
+% same content-independent square table body as an all-three-row table.
+\dim_new:N \l_mix_w_dim
+\dim_new:N \l_mix_h_dim
+\dim_new:N \l_mix_d_dim
+\group_begin:
+\__mjtabletop_setup:n
+  {
+    self-wind=east, players=4, tiles={set=cn, height=2.4ex},
+    panel={rows={text}, text={\phantom{0}}},
+    self={river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p}},
+    next={river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p}},
+    opposite={river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p}},
+    prev={river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p}}
+  }
+\hbox_set:Nn \l_tmpa_box { \__mjtabletop_make: }
+\dim_gset:Nn \l_mix_w_dim { \box_wd:N \l_tmpa_box }
+\dim_gset:Nn \l_mix_h_dim { \box_ht:N \l_tmpa_box }
+\dim_gset:Nn \l_mix_d_dim { \box_dp:N \l_tmpa_box }
+\group_end:
+\group_begin:
+\__mjtabletop_setup:n
+  {
+    self-wind=east, players=4, tiles={set=cn, height=2.4ex},
+    panel={rows={text}, text={\phantom{0}}},
+    self={river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,
+      1s,2s,3s,4s,5s,6s}},
+    next={river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p}},
+    opposite={river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p}},
+    prev={river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p}}
+  }
+\hbox_set:Nn \l_tmpa_box { \__mjtabletop_make: }
+\bool_set_true:N \l_tmpa_bool
+\dim_compare:nNnF { \box_wd:N \l_tmpa_box } = { \l_mix_w_dim }
+  { \bool_set_false:N \l_tmpa_bool }
+\dim_compare:nNnF { \box_ht:N \l_tmpa_box } = { \l_mix_h_dim }
+  { \bool_set_false:N \l_tmpa_bool }
+\dim_compare:nNnF { \box_dp:N \l_tmpa_box } = { \l_mix_d_dim }
+  { \bool_set_false:N \l_tmpa_bool }
+\bool_if:NTF \l_tmpa_bool
+  { \iow_term:n { RIVER-MIXED-GEOM-OK } }
+  { \iow_term:n { RIVER-MIXED-GEOM-FAIL } }
+\group_end:
 \ExplSyntaxOff
 \end{document}

@@ -132,10 +132,25 @@ def main(argv: list[str]) -> int:
 
             # Freshness: the archive must reflect the current working tree.
             # For the primary manual l3build may have regenerated it into
-            # build/doc before copying it into the CTAN staging tree.
+            # build/doc before copying it into the CTAN staging tree.  When
+            # that fallback is used, require the build copy to be newer than
+            # the manual sources so a leftover stale build/doc PDF cannot
+            # mask an out-of-date archive.
             candidates = [os.path.join(root, rel)]
             if rel == "mahjongkit.pdf":
-                candidates.append(os.path.join(root, "build", "doc", rel))
+                build_manual = os.path.join(root, "build", "doc", rel)
+                manual_sources = [
+                    os.path.join(root, s)
+                    for s in ("mahjongkit.dtx", "mahjongkit.ins",
+                              "mahjongkitdoc.sty")
+                ]
+                if (
+                    os.path.isfile(build_manual)
+                    and os.path.getmtime(build_manual)
+                    >= max(os.path.getmtime(s) for s in manual_sources
+                           if os.path.isfile(s))
+                ):
+                    candidates.append(build_manual)
             existing = [c for c in candidates if os.path.isfile(c)]
             if existing:
                 h = hashlib.sha256(z.read(name)).hexdigest()

@@ -57,7 +57,7 @@
 \title{mahjongkit 日本語ローカライズガイド\\[0.5ex]
   \large ローカライズ API と表示見本}
 \author{Muka Ngae}
-\date{2026-12-28}
+\date{2026-12-29}
 
 \begin{document}
 \mjsetup{inline-height=3ex, inline-align=auto}
@@ -123,7 +123,7 @@ Noto CJK フォントを使い、\texttt{ctex} には依存しません。
 牌のサイズはマニュアルの例に合わせます：インライン牌 \texttt{inline-height=3ex}、手牌 5ex、牌卓 2.4ex（三麻 2.2ex）、牌譜 4ex、牌一覧 2.5em。本文中でより詰めた CJK インライン牌が必要な場合は、マニュアルで説明している \texttt{inline-height=0.95em, inline-align=auto} を使えます。
 
 行内では \zjcmd{mjtiles} を直接使います。既定の \texttt{inline-align=math} は
-欧文用の \pkg{graphbox} \texttt{align=c} で、CJK のベースラインに対して低く
+欧文用の旧 \texttt{align=c} 相当で、CJK のベースラインに対して低く
 見えます。1.1.0 の \texttt{inline-align=auto} は、\zjcmd{mjtiles} の呼び出し
 ごとに現在のフォントメトリクスから垂直位置を計算し、牌の下端をベースラインから
 \texttt{inline-drop} だけ下に置きます（既定 0.1\,em、\texttt{0pt} で下端が
@@ -156,7 +156,7 @@ Noto CJK フォントを使い、\texttt{ctex} には依存しません。
 キー & 値と説明 \\
 \midrule
 \texttt{inline-align} &
-  \texttt{math}（既定。従来の \pkg{graphbox} \texttt{align=c}）または
+  \texttt{math}（既定。従来の \texttt{align=c} 相当）または
   \texttt{auto}（\zjcmd{mjtiles} の呼び出しごとに現在のフォントメトリクスから配置を計算） \\
 \texttt{inline-drop} &
   既定 \texttt{0.1em}；\texttt{auto} モードでの牌の下端のベースライン下の深さ。
@@ -298,7 +298,8 @@ TeX グループや環境の終了では自動復元されません。
   \texttt{set}, \texttt{height}, \texttt{face-background},
   \texttt{back-color}, \texttt{back-image} など \\
 \texttt{table} &
-  \texttt{background}, \texttt{fit}, \texttt{outer-label-layout} など；
+  \texttt{background}, \texttt{fit}, \texttt{outer-label-layout},
+  \texttt{flower-placement} など；
   \texttt{fit} は \texttt{width} か \texttt{scale} のどちらか一方 \\
 \texttt{first-dealer-marker} & \texttt{auto} は局番号から起家を追跡し、起家マーカーを描く \\
 \texttt{panel-label} & 1 席の中央パネル表示名；省略時は \texttt{label/table/seat/*} \\
@@ -710,7 +711,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \end{mjrecord}
 \end{lstlisting}
 
-\texttt{notes} は巡目標示の行（既定の 6/12/18 の行）に \texttt{[n]} 形式で表示し、同じ列に列注記がある場合はその列の巡数数字を表示しません。対応する注釈ブロックは、列注記がある場合に表の下へ自動的に列番号順で出力されます。見出しは \texttt{label/record/notes}（本ガイドでは「注釈:」、コロンを含む）で、見出しと各注釈項目はともに左揃えです。\pkg{hyperref} を読み込むと \texttt{[n]} は対応する注釈へリンクします。表の幅と \texttt{layout.columns} の列数は変わりません。\texttt{draw}/\texttt{discard} の項目数が \texttt{layout.columns} を超えると列数が自動拡張され \texttt{record/columns-expanded} 警告が出ます。\texttt{layout.columns} が正の整数でない場合は \texttt{record/columns-invalid} 警告を出して既定値 20 を使います。\texttt{notes} のキーが数字でない場合や、1 から最終的な列数の範囲外の場合は \texttt{record/note-out-of-range} 警告を出して無視されます。表の縦方向の行間は \texttt{layout=\{\{row-stretch=...\}\}} で調整できます（既定 0.8、正の数値）。現在の記録だけに適用され、終了後は外側の行間が復元されます。不正な値は \texttt{record/row-stretch-invalid} 警告を出して 0.8 にフォールバックします。
+\texttt{notes} は巡目標示の行（既定の 6/12/18/24/30… の行）に \texttt{[n]} 形式で表示し、同じ列に列注記がある場合はその列の巡数数字を表示しません。対応する注釈ブロックは、列注記がある場合に表の下へ自動的に列番号順で出力されます。見出しは \texttt{label/record/notes}（本ガイドでは「注釈:」、コロンを含む）で、見出しと各注釈項目はともに左揃えです。\pkg{hyperref} を読み込むと \texttt{[n]} は対応する注釈へリンクします。表の幅と \texttt{layout.columns} の列数は変わりません。\texttt{draw}/\texttt{discard} の項目数が \texttt{layout.columns} を超えると列数が自動拡張され \texttt{record/columns-expanded} 警告が出ます。\texttt{layout.columns} が正の整数でない場合は \texttt{record/columns-invalid} 警告を出して既定値 20 を使います。\texttt{notes} のキーが数字でない場合や、1 から最終的な列数の範囲外の場合は \texttt{record/note-out-of-range} 警告を出して無視されます。表の縦方向の行間は \texttt{layout=\{\{row-stretch=...\}\}} で調整できます（既定 0.8、正の数値）。現在の記録だけに適用され、終了後は外側の行間が復元されます。不正な値は \texttt{record/row-stretch-invalid} 警告を出して 0.8 にフォールバックします。
 
 \subsection{ツモ和了とロン和了の記録}
 
@@ -737,7 +738,10 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 
 \subsection{補花と北抜きの記録}
 
-花牌を引いてすぐに補花した場合はマークを付けず、通常の列の Draw 行に補充された牌を書きます。
+花牌を引いてすぐに補花した場合は、通常の列の Draw 行の補充牌の前に任意の枚数付き
+\texttt{f<n>@}（例：\texttt{f2@}）を書けます（マークは \texttt{mark/record/flower} の
+ローカライズ文字で、2 枚以上では枚数を併記。不正な枚数は \texttt{record/invalid-flower-count}
+警告）。マークを付けず補充牌だけを書くこともできます。
 手牌にある花牌を後から補花する場合は小文字の裸 \texttt{f@}（打牌マーク専用）を \texttt{discard}
 項目に書き、マークは \texttt{mark/record/flower} のローカライズ文字（本ガイドでは「花」）を
 表示します。北抜きは小文字の \texttt{n@} を \texttt{discard} 項目に書きます。どちらも 1 列を占有し
@@ -863,8 +867,8 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \end{center}
 
 花牌は三文字名（\mjmpsz{Spr, Sum, Aut, Win, Plu, Orc, Bam, Chr}）または短い
-\suit{f} 花色（\mjmpsz{1f}--\mjmpsz{8f}）で書きます。牌卓の \texttt{flowers=\{\dots\}} は
-席の横に描き、MCR の \texttt{rest=\{base=144\}} は花牌 8 枚を総数に含めます：
+\suit{f} 花色（\mjmpsz{1f}--\mjmpsz{8f}）で書きます。牌卓の \texttt{flowers=\{\dots\}} は既定で牌河最終行の理論上の右端の右側に配置し
+（\texttt{table.flower-placement=river}；\texttt{hand} で手牌側に戻せます）、MCR の \texttt{rest=\{base=144\}} は花牌 8 枚を総数に含めます：
 
 \begin{center}
 \mjtiles[2.5em]{Spr,Sum,Aut,Win,Plu,Orc,Bam,Chr}\qquad
@@ -965,7 +969,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
         \texttt{Noto Sans CJK JP}、\texttt{Noto Sans Mono CJK JP} を設定してください。
         ログに \texttt{Missing character} がないか確認します。
   \item \textbf{行内の牌が CJK のベースラインから浮く／沈む}
-        既定の \texttt{inline-align=math}（\pkg{graphbox} \texttt{align=c}）は
+        既定の \texttt{inline-align=math}（旧 \texttt{align=c} 相当）は
         CJK のベースラインに対して低く見えます。
         \zjcmd{mjsetup}\texttt{\{inline-height=3ex, inline-align=auto\}} とすると、
         現在のフォントメトリクスに合わせて牌の下端がベースラインの下

@@ -34,6 +34,10 @@ def run_case(pairs, tag, tmp):
     with open(tex, 'w', encoding='utf-8') as fh:
         fh.write('\\documentclass{article}\n')
         fh.write('\\usepackage{mahjongkit}\n')
+        fh.write('% disable tile box cache so every include appears in the log\n')
+        fh.write('\\ExplSyntaxOn\n')
+        fh.write('\\bool_gset_false:N \\g__mahjongkit_tile_cache_enabled_bool\n')
+        fh.write('\\ExplSyntaxOff\n')
         fh.write('\\pagestyle{empty}\n')
         fh.write('\\begin{document}\n')
         if tag == 'cn':

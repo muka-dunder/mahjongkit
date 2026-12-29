@@ -9,7 +9,10 @@ bundle. Run the targets from the repository root; they are defined in the
 
 - `tests/*.tex` are small standalone fixtures compiled with XeLaTeX (or by a
   shell/Python driver). `tests/tabletop-probes.tex` is a shared `expl3` probe
-  fixture loaded by the tabletop tests.
+  fixture loaded by the tabletop tests. Newer fixtures include
+  `tests/record-flower-nuki.tex` (flower/north record marks),
+  `tests/moves-markers.tex` (turn-marker defaults), `tests/tabletop-flowers.tex`
+  (river flower placement), `tests/panel-counters.tex`, and `tests/rest.tex`.
 - Shell and Python drivers are `*.sh` and `*.py`, including `golden.sh`,
   `edge.sh`, `pages.sh`, `errors.sh`, `engines.sh`, `pagemap.py`,
   `tabletop-comprehensive.sh`, `tabletop-cjk.sh`, `check-symmetry.sh`,

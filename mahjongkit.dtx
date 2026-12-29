@@ -76,8 +76,8 @@ The Current Maintainer of this work is Muka Ngae.
 %<package>\RequirePackage{stackengine}
 %<package>\RequirePackage{xparse}
 %<package>\RequirePackage{xcolor}
-%<package>\ProvidesExplPackage{mahjongkit}{2026-12-28}{1.1.0}{Mahjong tile typesetting}
-%<package>\RequirePackage{graphbox}
+%<package>\ProvidesExplPackage{mahjongkit}{2026-12-29}{1.1.0}{Mahjong tile typesetting}
+%<package>\RequirePackage{graphicx}
 %<package>
 %<*driver>
 \ifdefined\mjImplementation
@@ -285,8 +285,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \subsection{Localisation guides}\label{sec:i18n-guides}
 %
 % The package ships complete localisation documentation with worked
-% examples; these are separate PDFs included in the CTAN archive and the
-% TDS documentation directory:
+% examples; these are separate PDFs:
 % \begin{description}
 %   \item[Chinese guide]
 %     {\sloppy \href{mahjongkit-i18n-zh.pdf}{\file{mahjongkit-i18n-zh.pdf}}
@@ -1221,7 +1220,7 @@ The Current Maintainer of this work is Muka Ngae.
 %   \texttt{0pt}, no shift is applied; otherwise each tile is raised
 %   individually so line breaking and fills between tiles remain intact.
 %   Readable via \cs{mjget}.  For legacy
-%   manual CJK alignment with the default \pkg{graphbox} \texttt{align=c}
+%   manual CJK alignment with the default math-axis baseline
 %   placement, use for example \cs{mjsetup}\{inline-height=0.95em,
 %   inline-raise=0.12em\}.
 %
@@ -1234,7 +1233,7 @@ The Current Maintainer of this work is Muka Ngae.
 %   \end{syntax}
 %   Selects the vertical alignment mode for inline \cs{mjtiles} output.
 %   \texttt{math} (initial and legacy default) uses the
-%   \pkg{graphbox} \texttt{align=c} placement, with \texttt{inline-raise}
+%   legacy centred \texttt{align=c}-style placement, with \texttt{inline-raise}
 %   as the only extra shift.  \texttt{auto} computes a font-relative
 %   placement at each \cs{mjtiles} call from the effective tile height, the
 %   evaluated \texttt{inline-drop} depth, and the evaluated
@@ -1809,7 +1808,9 @@ The Current Maintainer of this work is Muka Ngae.
 %         \texttt{discard} contains more entries (it is a minimum column
 %         count, not a hard maximum)
 %   \item |layout={turn-markers={...}}| --- comma-separated positions for
-%         turn-number markers in the marker row (default |{6, 12, 18}|)
+%         turn-number markers in the marker row (default: multiples of 6 up
+%         to the effective column count, i.e.\ |6, 12, 18, 24, 30, ...|;
+%         an explicit list overrides the default)
 %   \item |layout={row-stretch=\meta{factor}}| --- vertical row-spacing
 %         factor assigned to |\arraystretch| for the current record table
 %         (default |0.8|); it must be a positive number.  The setting is
@@ -1843,6 +1844,7 @@ The Current Maintainer of this work is Muka Ngae.
 %      \act{C} \bnfmeta{$\vert$} \act{P}
 %      \bnfmeta{$\vert$} \act{K} \bnfmeta{$\vert$} \act{R}
 %      \bnfmeta{$\vert$} \act{T}
+%      \bnfmeta{$\vert$} \act{f}\meta{n}
 %      \qquad\text{(draw/claim)}
 %      \bnfmeta{$\vert$} \act{K} \bnfmeta{$\vert$} \act{f}
 %      \bnfmeta{$\vert$} \act{n}
@@ -1861,13 +1863,18 @@ The Current Maintainer of this work is Muka Ngae.
 % special entries, not actions: \act{V} marks tsumogiri and \act{\_}
 % leaves a cell blank.
 %
-% A flower drawn and replaced immediately needs no separate marker: write
-% the replacement tile in the Draw cell of the turn's normal column.
-% The bare lower-case form \act{f}|@| marks a flower tile exposed from the
-% standing hand in a Discard entry and is valid only in discard marks; a
-% bare |f| prefix in a Draw entry warns with |record/flower-mark-position|
-% and draws no mark.  The mark renders as the localised
-% |mark/record/flower| label.  \act{n}|@| marks north extraction (nuki)
+% A flower drawn and replaced immediately may be marked with the optional
+% count form \act{f}\meta{n}|@| (for example \act{f1}|@| or \act{f2}|@|) in
+% the Draw entry before the replacement tile; the mark renders the
+% localised |mark/record/flower| label and appends \meta{n} when it is
+% greater than one.  Writing only the replacement tile in the Draw cell of
+% the turn's normal column is also valid.  The bare lower-case form
+% \act{f}|@| marks a flower tile exposed from the standing hand in a
+% Discard entry and is valid only in discard marks; a bare |f| prefix in a
+% Draw entry warns with |record/flower-mark-position| and draws no mark.
+% Invalid \act{f}\meta{n}|@| counts (zero, non-numeric, or over-long) warn
+% with |record/invalid-flower-count| and emit nothing.
+% \act{n}|@| marks north extraction (nuki)
 % in a Discard entry.  Both \act{f} and \act{n} occupy their own column,
 % with the exposed tile in the Discard row and the mark in the discard
 % marker row; the next column records the replacement draw and, if any,
@@ -1891,7 +1898,7 @@ The Current Maintainer of this work is Muka Ngae.
 % source order, so a later entry for the same canonical column overrides an
 % earlier one; a repeated |notes| data key replaces the earlier note list.
 %
-% \begin{tcolorbox}[colback=yellow!5, colframe=yellow!50!black, boxrule=0.5pt, arc=2pt,
+% \begin{tcolorbox}[breakable, colback=yellow!5, colframe=yellow!50!black, boxrule=0.5pt, arc=2pt,
 %   title={\small A mahjong hand record at a glance}]
 %   A four-row play-by-play record charts one player's tiles by column:
 %   four main rows (Deal, Draw, Discard, Final) plus two marker rows
@@ -1961,7 +1968,8 @@ The Current Maintainer of this work is Muka Ngae.
 %       that column blank (use \texttt{\_} in the data).
 %   \end{itemize}
 %   Turn-number markers below the Draw row are fixed column positions
-%   (6,~12,~18 by default) used as a ruler; a column's \texttt{[n]} note
+%   (multiples of six, 6,~12,~18,~24,~30,~\dots, as far as the column count
+%   allows, by default) used as a ruler; a column's \texttt{[n]} note
 %   marker replaces its number.
 % \end{tcolorbox}
 %
@@ -1993,6 +2001,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \act{K}\sep{@} & Open kan (daiminkan, in Draw)           & \texttt{mark/record/kan} \\
 % \act{R}\sep{@} & Ron (win by claiming a discard)        & \texttt{mark/record/ron} \\
 % \act{T}\sep{@} & Tsumo (self-draw win)                  & \texttt{mark/record/tsumo} \\
+% \act{f}\meta{n}\sep{@} & Immediate flower replacement count (Draw; count shown when $n>1$) & \texttt{mark/record/flower} \\
 % \midrule
 % \multicolumn{3}{@{}l}{\textbf{\small Discard marks}} \\
 % \act{K}\sep{@} & Concealed or added kan (ankan/kakan, in Discard) & \texttt{mark/record/kan} \\
@@ -2060,7 +2069,10 @@ The Current Maintainer of this work is Muka Ngae.
 %   Discard marks: |K| (concealed/added kan), |f| (flower exposed from
 %   hand, discard only), |n| (north extraction), |x| (dealt in),
 %   |t| (tenpai), |td| (tenpai declined), |t1| (one-shanten),
-%   |t2| (two-shanten), |ri| (riichi).
+%   |t2| (two-shanten), |ri| (riichi).  The flower mark may also carry a
+%   replacement count |f|\meta{n} (for example |f2|; the count is shown
+%   when greater than one; invalid counts warn with
+%   |record/invalid-flower-count|).
 %   Special entries: |V| (tsumogiri), |_| (blank).
 %   All marks are configured via the \texttt{mark/record/*} keys of
 %   \cs{mjsetlocale} (including |flower| and |nuki|) or a record's local
@@ -2120,7 +2132,7 @@ The Current Maintainer of this work is Muka Ngae.
 %     \texttt{chii}, \texttt{pon}, \texttt{kan}, \texttt{ron}, \texttt{tsumo},
 %     \texttt{riichi}, \texttt{dealt-in}, \texttt{tenpai},
 %     \texttt{tenpai-declined}, \texttt{one-shanten}, \texttt{two-shanten},
-%     \texttt{tsumogiri}, \texttt{blank} \\
+%     \texttt{tsumogiri}, \texttt{blank}, \texttt{flower}, \texttt{nuki} \\
 %   \texttt{label/\allowbreak round/\allowbreak wind/*} &
 %     \texttt{east} (East), \texttt{south} (South), \texttt{west} (West),
 %     \texttt{north} (North) \\
@@ -2139,11 +2151,11 @@ The Current Maintainer of this work is Muka Ngae.
 %   \bottomrule
 %   \end{tabularx}
 %
-%   The old \cs{mjsettablenames} setter remains available as a compatibility
+%   {\sloppy The old \cs{mjsettablenames} setter remains available as a compatibility
 %   wrapper for the tabular panel label family; new documents should prefer
 %   \cs{mjsetlocale}.  Record-local overrides use the record's
 %   \texttt{labels} and \texttt{marks} keys instead of changing global
-%   state.  Format templates use \cs{mjgetcontext}; for example:
+%   state.  Format templates use \cs{mjgetcontext}; for example:\par}
 %
 %   \begin{verbatim}
 %   format/round={\mjgetcontext{round-wind-label}
@@ -2416,8 +2428,8 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % Every \meta{ex-MPSZ} field in the reference below accepts the
 % question-mark tile \mjmpsz{?} as a face-up unknown tile (counted as one
-% tile; see Section~\ref{sec:tiles}).  The table-level keys accepted by
-% The \texttt{mjtable} environment keys are listed first, followed by the
+% tile; see Section~\ref{sec:tiles}).  The \texttt{mjtable} environment
+% keys are listed first, followed by the
 % per-seat keys accepted by \texttt{self}, \texttt{next},
 % \texttt{opposite} and \texttt{prev}.  Complete examples are given in
 % Sections~\ref{sec:mjtabletop-example} (riichi) and
@@ -2440,7 +2452,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \texttt{stick-stack} & \texttt{auto}/\allowbreak\texttt{none}/\allowbreak group (\texttt{auto}) & point-stick stack above the dealer's dice (and wind plate if it shares the corner); group keys \texttt{riichi-sticks}, \texttt{honba-sticks} take \texttt{auto}, \texttt{none}, or a non-negative integer \\
 % \texttt{rest} & group (\texttt{base=auto}) & \emph{Rest} tile base; \texttt{auto} uses 136 (108 in sanma) \\
 % \texttt{tiles} & group & \texttt{set}, \texttt{height}, \texttt{face-background}, \texttt{back-color} or \texttt{back-image} (give only one of the two back settings) \\
-% \texttt{table} & group & \texttt{background}, \texttt{fit=\{width=\dots\}} or \texttt{fit=\{scale=\dots\}} (give only one), and \texttt{outer-label-layout=natural\textbar band} \\
+% \texttt{table} & group & \texttt{background}, \texttt{fit=\{width=\dots\}} or \texttt{fit=\{scale=\dots\}} (give only one), \texttt{outer-label-layout=natural\textbar band}, and \texttt{flower-placement=hand\textbar river} \\
 % \texttt{panel} & group & \texttt{background}, \texttt{foreground}, \texttt{rows=auto\textbar\{\dots\}}, \texttt{text=\dots}, \texttt{round-text=\dots}, and \texttt{counter-display=numbers\textbar sticks} \\
 % \texttt{self}, \texttt{next}, \texttt{opposite}, \texttt{prev} & key--value & per-seat data, relative to \texttt{self-wind} (below) \\
 % \bottomrule
@@ -2480,6 +2492,12 @@ The Current Maintainer of this work is Muka Ngae.
 %     \texttt{outer-label} in a fixed-width band equal to the table edge, so
 %     \cs{hfill} and \cs{newline} work inside it; \texttt{natural} (the
 %     default) uses the label's natural width.
+%   \item \texttt{table.flower-placement=river} (the default) places each
+%     seat's \texttt{flowers} in the discard channel, starting just beyond
+%     the theoretical sixth column of the last allowed river row (row~3, or
+%     row~4 with the Chinese MCR set), and extending to the player's right.
+%     Use \texttt{table.flower-placement=hand} to keep flowers in the seat's
+%     hand block instead.
 %   \item \texttt{rest.base=auto} uses 136, or 108 for \texttt{players=3}.
 %     \emph{Rest} subtracts revealed seats' concealed tiles (or
 %     \texttt{hand-count} for hidden hands), melds, rivers, flowers, and
@@ -2565,11 +2583,14 @@ The Current Maintainer of this work is Muka Ngae.
 %     entry may contain several tiles, so this is not a count of rendered
 %     tiles.  The river uses at most three rows of six entries (eighteen);
 %     \texttt{\textbar} still forces a row break within those three rows.
-%     Entries beyond eighteen, and any \texttt{\textbar} group after the
-%     third row, join the final row instead of creating a fourth row;
-%     surplus beyond eighteen is only possible for an over-long (illegal)
-%     river.  Rows are left-aligned on the panel edge facing the seat,
-%     while the centre panel stays centred.
+%     With the Chinese tile set \texttt{cn} (MCR), it allows up to four
+%     rows of six entries (twenty-four); \texttt{\textbar} forces a row
+%     break within those four rows.  Entries beyond the row limit, and any
+%     \texttt{\textbar} group after the last allowed row, join the final
+%     row instead of creating another row; surplus beyond the limit is
+%     only possible for an over-long (illegal) river.  Rows are
+%     left-aligned on the panel edge facing the seat, while the centre
+%     panel stays centred.
 %   \item \texttt{panel-label} is cosmetic: it changes only the text in
 %     the centre panel, never the seat's position or wind.  Omitted,
 %     \texttt{auto}, or \texttt{default} uses the seat's wind; naming a
@@ -2580,8 +2601,11 @@ The Current Maintainer of this work is Muka Ngae.
 %     \texttt{revealed}; \texttt{hand-muted=true} greys a revealed hand
 %     and is ignored (with a warning) on a hidden hand.  Explicit
 %     \texttt{hand-state=hidden} also works for \texttt{self}.
-%   \item \texttt{flowers} are drawn on the seat's side;
-%     \texttt{riichi=true} draws the stick on the inner side of the river.
+%   \item \texttt{flowers} are placed just beyond the theoretical sixth
+%     column of the last allowed river row (row 3, or row 4 with the Chinese
+%     MCR set) by default; \texttt{table.flower-placement=hand} keeps them
+%     in the seat's hand block (see above).  \texttt{riichi=true} draws the stick
+%     on the inner side of the river.
 %   \item With \texttt{players=3}, the seat that resolves to the empty
 %     North position is \texttt{prev} for an East view, \texttt{opposite}
 %     for South, and \texttt{next} for West.  Data on that seat is ignored
@@ -2977,7 +3001,9 @@ The Current Maintainer of this work is Muka Ngae.
 % This example uses the same layout under Chinese Official rules.
 % \texttt{tiles.set=cn} selects the Chinese tile faces,
 % \texttt{rest.base=144} makes \texttt{Rest} account for the eight flowers
-% (two per seat, \texttt{flowers=\dots}), and
+% (two per seat, \texttt{flowers=\dots}), which the default
+% \texttt{table.flower-placement=river} places just beyond the theoretical
+% sixth column of each seat's last allowed river row (row 4 for MCR), and
 % \texttt{panel.rows=\{round,rest\}} omits the counter and dora rows.
 % The melds again cover chi, pon, daiminkan, kakan and ankan; one river tile
 % is veiled as \mjmpsz{<4z>} to exercise the same notation.  The two
@@ -3274,6 +3300,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \end{verbatim}
 %
 % \medskip
+% {\sloppy
 % \textbf{Chinese or Japanese labels do not show up (i18n).}
 % Call \cs{mjsetlocale} before the table or \texttt{mjrecord} environment and
 % check that each key is in \texttt{label/*}, \texttt{mark/*}, or
@@ -3284,7 +3311,7 @@ The Current Maintainer of this work is Muka Ngae.
 % recipes and the complete key lists, refer to the
 % \href{mahjongkit-i18n-zh.pdf}{Chinese localisation guide},
 % \href{mahjongkit-i18n-ja.pdf}{Japanese localisation guide}, and
-% \href{mahjongkit-zh.pdf}{Chinese manual}.
+% \href{mahjongkit-zh.pdf}{Chinese manual}.\par}
 %
 % \medskip
 % \textbf{The column-note block does not appear.}
@@ -3349,6 +3376,7 @@ The Current Maintainer of this work is Muka Ngae.
 %   \texttt{record/note-out-of-range} & Warning & Notes key bare, malformed, empty, or outside 1--\texttt{layout.columns}; ignored \\
 %   \texttt{record/unknown-mark} & Warning & Unknown short mark code; nothing drawn \\
 %   \texttt{record/flower-mark-position} & Warning & Bare |f| mark used outside discard marks; ignored \\
+%   \texttt{record/invalid-flower-count} & Warning & Zero, non-numeric, or over-long |f<n>| flower count; ignored \\
 %   \texttt{localisation/unknown-key} & Warning & Unknown localisation key or local \texttt{labels}/\texttt{marks} key; ignored \\
 %   \texttt{api/unknown-key} & Error & Unknown configuration key \\
 %   \texttt{tile/missing-definition} & Error & \cs{mjdeftile} sets neither \texttt{alias} nor \texttt{page} \\
@@ -3360,7 +3388,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \section{Changes}
 %
 % \begin{description}
-% \item[1.1.0] Unified record and top-view APIs, custom tile literals, tabletop dice and point-stick stacks, point-stick style variants, and documentation cleanup.  \hfill 2026-12-28
+% \item[1.1.0] Unified record and top-view APIs, custom tile literals, tabletop dice and point-stick stacks, point-stick style variants, and documentation cleanup.  \hfill 2026-12-29
 %   \begin{itemize}
 %   \item Custom tile literals \texttt{c[\meta{name}]} can be mapped with
 %     \cs{mjdeftile} (alias or page) or declared in a tile set's
@@ -3371,6 +3399,14 @@ The Current Maintainer of this work is Muka Ngae.
 %     uses shortened deposit-stick icons.
 %   \item Score sticks support \texttt{stick-style=center} (default) and
 %     \texttt{stick-style=ends} for both Japanese and Chinese denominations.
+%   \item Top-view tables support four-row rivers for the Chinese (MCR)
+%     tile set (up to 24 entries) and place each seat's flowers beside the
+%     last river row by default; \texttt{table.flower-placement=hand}
+%     keeps them in the hand block.
+%   \item Record turn markers now default to multiples of six (6, 12, 18,
+%     \dots) up to the effective column count.
+%   \item Rendered tile boxes are cached, custom-tile parsing no longer
+%     uses \pkg{l3regex}, and \pkg{graphbox} is no longer required.
 %   \item Documentation and localisation guides were reorganised, aligned
 %     with the implementation, and stripped of internal packaging and PDF
 %     layout details.
@@ -3419,6 +3455,10 @@ The Current Maintainer of this work is Muka Ngae.
 %     discard marks only) and north extraction (lower-case \act{n}|@|,
 %     default \emph{Nuki}); entries may carry several chained mark prefixes.
 %     \act{K}|@| in a discard entry records a concealed or added kan.
+%   \item Immediate flower replacements accept an optional count
+%     \act{f}\meta{n}|@| (for example \act{f2}|@|); the localised flower
+%     label is followed by the count when greater than one, and invalid
+%     counts warn with |record/invalid-flower-count|.
 %   \end{itemize}
 % \item[1.0.0] First public release.  \hfill 2026-12-18
 %   \begin{itemize}
@@ -3462,12 +3502,6 @@ The Current Maintainer of this work is Muka Ngae.
 % bundled background artwork and use the same licence.  The documentation images
 % \file{mahjongkit-banner.png} and the \file{mahjongkit-gallery-*.png}
 % files are original artwork under the same licence.
-%
-% The showcase seal \file{showcase/classical/assets/seal-riichi.pdf} and its
-% TikZ source (the underscore-prefixed \texttt{\_seal-riichi.tex} in the
-% same directory) are original artwork under LPPL 1.3 or later and are
-% included in the source distribution only; the fonts used to build the seal
-% are not bundled.
 %
 % \paragraph{Licence}
 % {\sloppy
@@ -3968,6 +4002,8 @@ The Current Maintainer of this work is Muka Ngae.
 \str_const:Nn \c_@@_digit_str  {0123456789}
 \str_const:Nn \c_@@_suit_str   {mpszf}
 \str_const:Nn \c_@@_upper_str  {ABCDEFGHIJKLMNOPQRSTUVWXYZ}
+\str_const:Nn \c_@@_alpha_str
+  {abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ}
 \str_const:Nn \c_@@_alphanum_str
   {abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_}
 %    \end{macrocode}
@@ -4096,6 +4132,25 @@ The Current Maintainer of this work is Muka Ngae.
 \bool_new:N \l_@@_tile_cycle_bool
 \bool_new:N \l_@@_tile_custom_bool
 \bool_new:N \l_@@_tile_bad_bool
+% Cache of typeset tile boxes.  The key records the image source, page,
+% tile dimensions, font x-height (the baseline offset uses |ex|),
+% background and veil state, so identical tiles reuse the box instead of
+% re-invoking |\includegraphics| and rebuilding the tile on every use.
+\prop_new:N \g_@@_tile_cache_prop
+\int_new:N \g_@@_tile_cache_count_int
+\int_const:Nn \c_@@_tile_cache_max_int {1024}
+\bool_new:N \g_@@_tile_cache_enabled_bool
+\bool_gset_true:N \g_@@_tile_cache_enabled_bool
+\tl_new:N \l_@@_tile_cache_key_tl
+\tl_new:N \l_@@_tile_cache_box_tl
+% Custom-tile name parsing (c[...] in tokenizer/stack/tile paths).
+\str_new:N \l_@@_custom_input_str
+\str_new:N \l_@@_custom_bare_str
+\str_new:N \l_@@_custom_check_str
+\bool_new:N \l_@@_custom_syntax_bool
+\bool_new:N \l_@@_custom_valid_bool
+\bool_new:N \l_@@_custom_name_valid_bool
+\bool_new:N \l_@@_custom_name_first_bool
 \bool_new:N \l_@@_veil_bool
 \bool_new:N \l_@@_veil_tile_bool
 \tl_new:N   \l_@@_veil_pdf_tl
@@ -4206,29 +4261,90 @@ The Current Maintainer of this work is Muka Ngae.
           }
       }
   }
+% Validate a bare custom-tile name: ASCII letter followed by ASCII
+% letters, digits, or underscores.  Character-class checks replace the
+% l3regex match that used to run for every custom tile.
+\cs_new_protected:Npn \@@_custom_name_valid:nTF #1#2#3
+  {
+    \str_set:Nn \l_@@_custom_check_str {#1}
+    \bool_set_true:N \l_@@_custom_name_valid_bool
+    \str_if_empty:NT \l_@@_custom_check_str
+      { \bool_set_false:N \l_@@_custom_name_valid_bool }
+    \bool_if:NT \l_@@_custom_name_valid_bool
+      {
+        \bool_set_true:N \l_@@_custom_name_first_bool
+        \str_map_inline:Nn \l_@@_custom_check_str
+          {
+            \bool_if:NTF \l_@@_custom_name_first_bool
+              {
+                \exp_args:NV \str_if_in:nnF \c_@@_alpha_str {##1}
+                  { \bool_set_false:N \l_@@_custom_name_valid_bool }
+                \bool_set_false:N \l_@@_custom_name_first_bool
+              }
+              {
+                \exp_args:NV \str_if_in:nnF \c_@@_alphanum_str {##1}
+                  { \bool_set_false:N \l_@@_custom_name_valid_bool }
+              }
+          }
+      }
+    \bool_if:NTF \l_@@_custom_name_valid_bool {#2} {#3}
+  }
+% Parse a c[...] tile name without regex: sets the syntax/valid flags and
+% the bare name.  |syntax| is true for any ``c[`` + ``]`` outline, so
+% malformed names can still warn like the old second regex did.
+\cs_new_protected:Npn \@@_custom_name_parse:n #1
+  {
+    \bool_set_false:N \l_@@_custom_syntax_bool
+    \bool_set_false:N \l_@@_custom_valid_bool
+    \str_clear:N \l_@@_custom_bare_str
+    \str_set:Nn \l_@@_custom_input_str {#1}
+    \str_set:Nx \l_@@_custom_check_str
+      { \str_range:Nnn \l_@@_custom_input_str {1} {2} }
+    \str_if_eq:VnTF \l_@@_custom_check_str {c[}
+      {
+        \str_set:Nx \l_@@_custom_check_str
+          { \str_range:Nnn \l_@@_custom_input_str {-1} {-1} }
+        \str_if_eq:VnTF \l_@@_custom_check_str {]}
+          {
+            \bool_set_true:N \l_@@_custom_syntax_bool
+            \str_set:Nx \l_@@_custom_bare_str
+              { \str_range:Nnn \l_@@_custom_input_str {3} {-2} }
+            \exp_args:NV \@@_custom_name_valid:nTF
+              \l_@@_custom_bare_str
+              { \bool_set_true:N \l_@@_custom_valid_bool }
+              { }
+          }
+          { }
+      }
+      { }
+  }
 \cs_new_protected:Npn \@@_tile:n #1
 {
   \tl_set:Nn \l_@@_tile_orig_tl {#1}
   \bool_set_false:N \l_@@_tile_custom_bool
   \bool_set_false:N \l_@@_tile_bad_bool
-  \regex_match:nnTF
-    { \A c\[ [A-Za-z][A-Za-z0-9_]* \] \Z }
-    {#1}
+  % Built-in names never start with 'c'; custom names are parsed by the
+  % tokenizer-style character checks rather than l3regex.
+  \tl_if_head_eq_charcode:nNTF {#1} c
     {
-      \bool_set_true:N \l_@@_tile_custom_bool
-      \tl_set:Nn \l_@@_tile_cur_tl {#1}
-      \regex_replace_once:nnN
-        { \A c\[ (.*) \] \Z } { \1 } \l_@@_tile_cur_tl
-    }
-    {
-      \regex_match:nnTF { \A c\[ .* \] \Z } {#1}
+      \@@_custom_name_parse:n {#1}
+      \bool_if:NTF \l_@@_custom_valid_bool
         {
-          \msg_warning:nnx {mahjongkit} {parse/invalid-custom-tile}
-            { \tl_to_str:n {#1} }
-          \bool_set_true:N \l_@@_tile_bad_bool
+          \bool_set_true:N \l_@@_tile_custom_bool
+          \tl_set_eq:NN \l_@@_tile_cur_tl \l_@@_custom_bare_str
         }
-        { \tl_set:Nn \l_@@_tile_cur_tl {#1} }
+        {
+          \bool_if:NTF \l_@@_custom_syntax_bool
+            {
+              \msg_warning:nnx {mahjongkit} {parse/invalid-custom-tile}
+                { \tl_to_str:n {#1} }
+              \bool_set_true:N \l_@@_tile_bad_bool
+              \tl_set:Nn \l_@@_tile_cur_tl {#1}
+            }
+            { \tl_set:Nn \l_@@_tile_cur_tl {#1} }
+        }
     }
+    { \tl_set:Nn \l_@@_tile_cur_tl {#1} }
   \bool_if:NTF \l_@@_tile_bad_bool
     { \exp_args:NV \@@_tile_placeholder:n \l_@@_tile_orig_tl }
     {
@@ -4317,6 +4433,16 @@ The Current Maintainer of this work is Muka Ngae.
     \bool_if:NT \l_@@_tile_bg_bool
       { \bool_set_true:N \l_@@_bg_drawn_bool }
   }
+% Legacy \pkg{graphbox} \texttt{align=c} baseline: shift the image up
+% by the fixed |0.580645161ex| math-axis offset minus half its height.
+% Doing this directly avoids graphbox's per-include measuring/parbox
+% wrapper, which is a large per-tile cost.
+\cs_new_protected:Npn \@@_tile_include:nnn #1#2#3
+  {
+    \raisebox
+      { \dim_eval:n { 0pt - #1 / 2 + 0.580645161ex } }
+      { \includegraphics [ height = #1 , page = #2 ] {#3} }
+  }
 \cs_new_protected:Npn \@@_tile_render_raw:
 {
   \bool_if:NT \l_@@_bg_drawn_bool
@@ -4331,8 +4457,9 @@ The Current Maintainer of this work is Muka Ngae.
           \hbox_to_wd:nn { \l_@@_tile_width_dim }
             {
               \hss
-              \includegraphics[height=\l_@@_tile_height_dim, align=c,
-                page=\l_@@_active_bg_page_tl]
+              \@@_tile_include:nnn
+                { \l_@@_tile_height_dim }
+                { \l_@@_active_bg_page_tl }
                 { \l_@@_active_bg_tl }
               \hss
             }
@@ -4340,24 +4467,29 @@ The Current Maintainer of this work is Muka Ngae.
     }
   \bool_if:NTF \l_@@_is_question_bool
     {
-      \includegraphics[height=\l_@@_tile_height_dim,
-        width=\l_@@_tile_width_dim, align=c, page=2]
-        { \c_@@_question_pdf_tl }
+      \raisebox
+        { \dim_eval:n
+            { 0pt - \l_@@_tile_height_dim / 2 + 0.580645161ex } }
+        {
+          \includegraphics
+            [ height = \l_@@_tile_height_dim ,
+              width = \l_@@_tile_width_dim , page = 2 ]
+            { \c_@@_question_pdf_tl }
+        }
     }
     {
-      \includegraphics[height=\l_@@_tile_height_dim, align=c,
-        page=\l_@@_tile_page_tl] { \l_@@_current_tile_pdf_tl }
+      \@@_tile_include:nnn
+        { \l_@@_tile_height_dim }
+        { \l_@@_tile_page_tl }
+        { \l_@@_current_tile_pdf_tl }
     }
 }
-\cs_new_protected:Npn \@@_tile_render:
+\cs_new_protected:Npn \@@_tile_render_body:
 {
   \@@_tile_set_bg_state:
   \bool_if:NTF \l_@@_veil_bool
     {
-      % Per-tile translucent grey veil, overlaid on top.  Draw it inline as a
-      % sibling of the tile (not after a \cs{box_use:N} of a measured box):
-      % wrapping the tile in a box and re-using it shifts the veil down by
-      % roughly a third of the tile height because of |align=c|.
+      % Per-tile translucent grey veil, overlaid on top.
       % Match whichever silhouette is visible (the background when it is
       % drawn, otherwise the face) and centre it on the nominal tile width,
       % exactly like the background, so rounding corners and edges coincide.
@@ -4378,9 +4510,9 @@ The Current Maintainer of this work is Muka Ngae.
           \hbox_to_wd:nn { \l_@@_tile_width_dim }
             {
               \hss
-              \includegraphics
-                [ height=\l_@@_tile_height_dim , align=c,
-                  page=\l_@@_veil_active_page_tl ]
+              \@@_tile_include:nnn
+                { \l_@@_tile_height_dim }
+                { \l_@@_veil_active_page_tl }
                 { \l_@@_veil_active_tl }
               \hss
             }
@@ -4389,6 +4521,94 @@ The Current Maintainer of this work is Muka Ngae.
     }
     { \@@_tile_render_raw: }
 }
+\cs_new_protected:Npn \@@_tile_cache_key:
+  {
+    \tl_clear:N \l_@@_tile_cache_key_tl
+    \tl_put_right:Nx \l_@@_tile_cache_key_tl
+      {
+        h = \dim_to_decimal_in_sp:n { \l_@@_tile_height_dim }
+        / w = \dim_to_decimal_in_sp:n { \l_@@_tile_width_dim }
+        / ex = \dim_to_decimal_in_sp:n { 1ex } /
+      }
+    \tl_put_right:NV \l_@@_tile_cache_key_tl
+      \l_@@_current_tile_pdf_tl
+    \tl_put_right:Nn \l_@@_tile_cache_key_tl { / p = }
+    \tl_put_right:NV \l_@@_tile_cache_key_tl \l_@@_tile_page_tl
+    \bool_if:NT \l_@@_is_question_bool
+      { \tl_put_right:Nn \l_@@_tile_cache_key_tl { / Q } }
+    \bool_if:NTF \l_@@_bg_drawn_bool
+      {
+        \tl_put_right:Nn \l_@@_tile_cache_key_tl { / bg = }
+        \tl_put_right:NV \l_@@_tile_cache_key_tl \l_@@_active_bg_tl
+        \tl_put_right:Nn \l_@@_tile_cache_key_tl { : }
+        \tl_put_right:NV \l_@@_tile_cache_key_tl
+          \l_@@_active_bg_page_tl
+      }
+      { \tl_put_right:Nn \l_@@_tile_cache_key_tl { / bg = off } }
+    \bool_if:NT \l_@@_veil_bool
+      {
+        \tl_put_right:Nn \l_@@_tile_cache_key_tl { / veil = }
+        \tl_put_right:NV \l_@@_tile_cache_key_tl \l_@@_veil_active_tl
+        \tl_put_right:Nn \l_@@_tile_cache_key_tl { : }
+        \tl_put_right:NV \l_@@_tile_cache_key_tl
+          \l_@@_veil_active_page_tl
+      }
+  }
+\cs_new_protected:Npn \@@_tile_render:
+  {
+    \@@_tile_set_bg_state:
+    \bool_if:NT \l_@@_veil_bool
+      {
+        \bool_if:NTF \l_@@_bg_drawn_bool
+          {
+            \tl_set_eq:NN \l_@@_veil_active_tl \l_@@_veil_pdf_tl
+            \tl_set_eq:NN \l_@@_veil_active_page_tl
+              \l_@@_veil_pdf_page_tl
+          }
+          {
+            \tl_set_eq:NN \l_@@_veil_active_tl \l_@@_veil_face_pdf_tl
+            \tl_set:Nn \l_@@_veil_active_page_tl {1}
+          }
+      }
+    \bool_if:NTF \g_@@_tile_cache_enabled_bool
+      {
+        \@@_tile_cache_key:
+        \prop_get:NVNTF \g_@@_tile_cache_prop
+          \l_@@_tile_cache_key_tl \l_@@_tile_cache_box_tl
+          {
+            \leavevmode
+            \exp_args:Nc \box_use:N { \l_@@_tile_cache_box_tl }
+          }
+          {
+            \int_compare:nNnTF
+              { \g_@@_tile_cache_count_int }
+              < { \c_@@_tile_cache_max_int }
+              {
+                \int_gincr:N \g_@@_tile_cache_count_int
+                \tl_set:Nx \l_@@_tile_cache_box_tl
+                  {
+                    g_@@_tile_cache_box_
+                    \int_use:N \g_@@_tile_cache_count_int
+                  }
+                \box_new:c { \l_@@_tile_cache_box_tl }
+                \hbox_gset:cn { \l_@@_tile_cache_box_tl }
+                  { \@@_tile_render_body: }
+                \prop_gput:NVV \g_@@_tile_cache_prop
+                  \l_@@_tile_cache_key_tl \l_@@_tile_cache_box_tl
+                \leavevmode
+                \exp_args:Nc \box_use:N { \l_@@_tile_cache_box_tl }
+              }
+              {
+                \leavevmode
+                \@@_tile_render_body:
+              }
+          }
+      }
+      {
+        \leavevmode
+        \@@_tile_render_body:
+      }
+  }
 \cs_new_protected:Npn \@@_tile_fallback:n #1
 {
   \msg_warning:nnn {mahjongkit} {render/unknown-tile} {#1}
@@ -4761,6 +4981,28 @@ The Current Maintainer of this work is Muka Ngae.
 % \end{function}
 
 %    \begin{macrocode}
+% Simple stack-top key: nonempty ASCII alphanumerics/underscore or '?'
+% (the first regex alternative, without c[...]).
+\cs_new_protected:Npn \@@_stack_simple_valid:nTF #1#2#3
+  {
+    \str_set:Nn \l_@@_custom_input_str {#1}
+    \bool_set_true:N \l_@@_custom_valid_bool
+    \str_if_empty:NT \l_@@_custom_input_str
+      { \bool_set_false:N \l_@@_custom_valid_bool }
+    \bool_if:NT \l_@@_custom_valid_bool
+      {
+        \str_map_inline:Nn \l_@@_custom_input_str
+          {
+            \exp_args:NV \str_if_in:nnTF \c_@@_alphanum_str {##1}
+              { }
+              {
+                \str_if_eq:nnF {##1} {?}
+                  { \bool_set_false:N \l_@@_custom_valid_bool }
+              }
+          }
+      }
+    \bool_if:NTF \l_@@_custom_valid_bool {#2} {#3}
+  }
 \cs_new_protected:Npn \@@_render_stack:n #1
   {
     % The top tile may be a literal name (|E|, |Wh|, |Spr|, |rWh|, ...),
@@ -4774,80 +5016,83 @@ The Current Maintainer of this work is Muka Ngae.
     \bool_set_false:N \l_@@_stack_bad_bool
     \bool_set_false:N \l_@@_stack_builtin_bool
     \bool_set_true:N \l_@@_stack_clean_bool
-    \regex_match:nVTF
-      { \A ( [A-Za-z0-9?]+ | c\[ [A-Za-z][A-Za-z0-9_]* \] ) \Z }
-      \l_@@_stack_key_tl
+    \exp_args:NV \@@_custom_name_parse:n \l_@@_stack_lit_tl
+    \bool_if:NTF \l_@@_custom_valid_bool
       {
-        % Normalise the red-five shorthand with suit to the corresponding
-        % |r5| value (|r5m|, |r5p|, |r5s|).
-        \tl_if_eq:NnT \l_@@_stack_lit_tl {0m}
-          { \tl_set:Nn \l_@@_stack_lit_tl {r5m} }
-        \tl_if_eq:NnT \l_@@_stack_lit_tl {0p}
-          { \tl_set:Nn \l_@@_stack_lit_tl {r5p} }
-        \tl_if_eq:NnT \l_@@_stack_lit_tl {0s}
-          { \tl_set:Nn \l_@@_stack_lit_tl {r5s} }
-        \regex_match:nVTF { \A c\[ .* \] \Z } \l_@@_stack_lit_tl
-          { }
-          {
-            \prop_if_in:NVTF \c_@@_tile_literal_prop \l_@@_stack_lit_tl
-              { \bool_set_true:N \l_@@_stack_builtin_bool }
-              { }
-            \bool_if:NF \l_@@_stack_builtin_bool
-              {
-                \prop_if_in:NVTF \c_@@_tile_alias_prop \l_@@_stack_lit_tl
-                  { \bool_set_true:N \l_@@_stack_builtin_bool }
-                  { }
-              }
-            \bool_if:NF \l_@@_stack_builtin_bool
-              {
-                \prop_if_in:NVTF \c_@@_tile_page_prop \l_@@_stack_lit_tl
-                  { \bool_set_true:N \l_@@_stack_builtin_bool }
-                  { }
-              }
-            \bool_if:NF \l_@@_stack_builtin_bool
-              {
-                \str_if_eq:VnT \l_@@_stack_lit_tl {?}
-                  { \bool_set_true:N \l_@@_stack_builtin_bool }
-              }
-            \bool_if:NF \l_@@_stack_builtin_bool
-              {
-                % A bare custom name in a stack top is ambiguous with built-in
-                % notation; require the c[...] wrapper.
-                \tl_set_eq:NN \l_@@_stack_lookup_tl \l_@@_current_tile_set_tl
-                \tl_put_right:Nn \l_@@_stack_lookup_tl { / }
-                \tl_put_right:NV \l_@@_stack_lookup_tl \l_@@_stack_lit_tl
-                \prop_if_in:NVTF \g_@@_custom_tile_alias_prop
-                  \l_@@_stack_lit_tl
-                  { \bool_set_true:N \l_@@_stack_bad_bool }
-                  {
-                    \prop_if_in:NVTF \g_@@_custom_tile_page_prop
-                      \l_@@_stack_lookup_tl
-                      { \bool_set_true:N \l_@@_stack_bad_bool }
-                      {
-                        \bool_if:NT \l_@@_use_custom_page_map_bool
-                          {
-                            \prop_if_in:NVTF
-                              \l_@@_current_custom_page_map_prop
-                              \l_@@_stack_lit_tl
-                              { \bool_set_true:N \l_@@_stack_bad_bool }
-                              { }
-                          }
-                      }
-                  }
-              }
-          }
+        % Valid c[...] custom stack top; skip built-in name lookups.
       }
       {
-        \bool_set_false:N \l_@@_stack_clean_bool
-        \bool_set_true:N \l_@@_stack_bad_bool
-        \regex_match:nVTF { \A c\[ .* \] \Z } \l_@@_stack_key_tl
+        \bool_if:NTF \l_@@_custom_syntax_bool
           {
+            \bool_set_false:N \l_@@_stack_clean_bool
+            \bool_set_true:N \l_@@_stack_bad_bool
             \msg_warning:nnV {mahjongkit}
               {parse/invalid-custom-tile} \l_@@_stack_key_tl
           }
           {
-            \msg_warning:nnV {mahjongkit} {token/bad-literal}
-              \l_@@_stack_key_tl
+            \exp_args:NV \@@_stack_simple_valid:nTF \l_@@_stack_lit_tl
+              {
+                % Normalise the red-five shorthand with suit to the corresponding
+                % |r5| value (|r5m|, |r5p|, |r5s|).
+                \tl_if_eq:NnT \l_@@_stack_lit_tl {0m}
+                  { \tl_set:Nn \l_@@_stack_lit_tl {r5m} }
+                \tl_if_eq:NnT \l_@@_stack_lit_tl {0p}
+                  { \tl_set:Nn \l_@@_stack_lit_tl {r5p} }
+                \tl_if_eq:NnT \l_@@_stack_lit_tl {0s}
+                  { \tl_set:Nn \l_@@_stack_lit_tl {r5s} }
+                \prop_if_in:NVTF \c_@@_tile_literal_prop \l_@@_stack_lit_tl
+                  { \bool_set_true:N \l_@@_stack_builtin_bool }
+                  { }
+                \bool_if:NF \l_@@_stack_builtin_bool
+                  {
+                    \prop_if_in:NVTF \c_@@_tile_alias_prop \l_@@_stack_lit_tl
+                      { \bool_set_true:N \l_@@_stack_builtin_bool }
+                      { }
+                  }
+                \bool_if:NF \l_@@_stack_builtin_bool
+                  {
+                    \prop_if_in:NVTF \c_@@_tile_page_prop \l_@@_stack_lit_tl
+                      { \bool_set_true:N \l_@@_stack_builtin_bool }
+                      { }
+                  }
+                \bool_if:NF \l_@@_stack_builtin_bool
+                  {
+                    \str_if_eq:VnT \l_@@_stack_lit_tl {?}
+                      { \bool_set_true:N \l_@@_stack_builtin_bool }
+                  }
+                \bool_if:NF \l_@@_stack_builtin_bool
+                  {
+                    % A bare custom name in a stack top is ambiguous with built-in
+                    % notation; require the c[...] wrapper.
+                    \tl_set_eq:NN \l_@@_stack_lookup_tl \l_@@_current_tile_set_tl
+                    \tl_put_right:Nn \l_@@_stack_lookup_tl { / }
+                    \tl_put_right:NV \l_@@_stack_lookup_tl \l_@@_stack_lit_tl
+                    \prop_if_in:NVTF \g_@@_custom_tile_alias_prop
+                      \l_@@_stack_lit_tl
+                      { \bool_set_true:N \l_@@_stack_bad_bool }
+                      {
+                        \prop_if_in:NVTF \g_@@_custom_tile_page_prop
+                          \l_@@_stack_lookup_tl
+                          { \bool_set_true:N \l_@@_stack_bad_bool }
+                          {
+                            \bool_if:NT \l_@@_use_custom_page_map_bool
+                              {
+                                \prop_if_in:NVTF
+                                  \l_@@_current_custom_page_map_prop
+                                  \l_@@_stack_lit_tl
+                                  { \bool_set_true:N \l_@@_stack_bad_bool }
+                                  { }
+                              }
+                          }
+                      }
+                  }
+              }
+              {
+                \bool_set_false:N \l_@@_stack_clean_bool
+                \bool_set_true:N \l_@@_stack_bad_bool
+                \msg_warning:nnV {mahjongkit} {token/bad-literal}
+                  \l_@@_stack_key_tl
+              }
           }
       }
     \bool_if:NTF \l_@@_stack_bad_bool
@@ -6292,8 +6537,7 @@ The Current Maintainer of this work is Muka Ngae.
         \tl_if_empty:NTF \l_@@_ctok_buf_tl
           { \msg_warning:nnn {mahjongkit} {parse/empty-custom-tile} {} }
           {
-            \exp_args:NnV \regex_match:nnTF
-              { \A [A-Za-z][A-Za-z0-9_]* \Z }
+            \exp_args:NV \@@_custom_name_valid:nTF
               \l_@@_ctok_buf_tl
               {
                 \bool_set_true:N \l_@@_ctok_valid_bool
@@ -8657,8 +8901,9 @@ The Current Maintainer of this work is Muka Ngae.
 %   |inline-height| expression at use (initial |3ex|).  In |math| mode the
 %   output is shifted by the evaluated |inline-raise| expression when
 %   nonzero; in |auto| mode the placement is computed from the effective
-%   height, |inline-drop|, and the \pkg{graphbox} \texttt{align=c} vertical
-%   offset (hard-coded as |0.580645161ex|), plus |inline-raise| as a manual
+%   height, |inline-drop|, and the fixed |0.580645161ex| math-axis vertical
+%   offset (legacy \pkg{graphbox} \texttt{align=c} baseline), plus
+%   |inline-raise| as a manual
 %   fine-tune.
 
 %    \begin{macrocode}
@@ -8677,7 +8922,7 @@ The Current Maintainer of this work is Muka Ngae.
       \dim_set:Nn \l_@@_auto_raise_dim
         {
           % 0.580645161ex cancels the fixed vertical axis offset of
-          % \pkg{graphbox}'s align=c option.
+          % the legacy graphbox align=c baseline.
           \l_@@_mjtiles_height_dim / 2
           - \l_@@_inline_drop_used_dim
           - 0.580645161ex
@@ -10015,6 +10260,7 @@ The Current Maintainer of this work is Muka Ngae.
 \int_set:Nn \l_@@_maxcols_int {20}
 \clist_new:N \l_@@_turn_markers_clist
 \clist_set:Nn \l_@@_turn_markers_clist {6, 12, 18}
+\bool_new:N \l_@@_turn_markers_set_bool
 \seq_new:N  \l_@@_note_raw_seq
 \prop_new:N \l_@@_notes_prop
 \seq_new:N  \l_@@_note_bare_seq
@@ -10103,6 +10349,15 @@ The Current Maintainer of this work is Muka Ngae.
         \int_set:Nn \l_@@_maxcols_int {20}
       }
   }
+% Default turn-number markers are multiples of six (6, 12, 18, 24, ...)
+% up to the effective column count.  An explicit |turn-markers| list
+% overrides this auto-generated default.
+\cs_new_protected:Npn \@@_set_default_turn_markers:
+  {
+    \clist_clear:N \l_@@_turn_markers_clist
+    \int_step_inline:nnnn { 6 } { 6 } { \l_@@_maxcols_int }
+      { \clist_put_right:Nn \l_@@_turn_markers_clist {##1} }
+  }
 \cs_new_protected:Npn \@@_set_columns:n #1
   {
     \tl_set:Nn \l_tmpa_tl {#1}
@@ -10141,7 +10396,11 @@ The Current Maintainer of this work is Muka Ngae.
 \keys_define:nn { mahjongkitrecord / layout }
   {
     columns      .code:n      = { \@@_set_columns:n {#1} },
-    turn-markers .clist_set:N = \l_@@_turn_markers_clist,
+    turn-markers .code:n      =
+      {
+        \clist_set:Nn \l_@@_turn_markers_clist {#1}
+        \bool_set_true:N \l_@@_turn_markers_set_bool
+      },
     row-stretch  .code:n      = { \@@_set_row_stretch:n {#1} },
     unknown .code:n =
       { \msg_error:nnV {mahjongkit} {api/unknown-key} \l_keys_key_str },
@@ -10544,6 +10803,7 @@ The Current Maintainer of this work is Muka Ngae.
     \tl_set:Nn \l_@@_row_stretch_tl { 0.8 }
     \int_set:Nn \l_@@_maxcols_int {20}
     \clist_set:Nn \l_@@_turn_markers_clist {6, 12, 18}
+    \bool_set_false:N \l_@@_turn_markers_set_bool
     \tl_clear:N \l_@@_init_hand_tl
     \tl_clear:N \l_@@_final_hand_tl
     \seq_clear:N \l_@@_draw_seq
@@ -10578,6 +10838,8 @@ The Current Maintainer of this work is Muka Ngae.
           { \int_use:N \l_@@_maxcols_int } { \int_use:N \l_tmpa_int }
         \int_set_eq:NN \l_@@_maxcols_int \l_tmpa_int
       }
+    \bool_if:NF \l_@@_turn_markers_set_bool
+      { \@@_set_default_turn_markers: }
     \@@_validate_notes:
     \@@_make_mjmoves:
     \group_end:
@@ -10662,6 +10924,18 @@ The Current Maintainer of this work is Muka Ngae.
 \dim_new:N \l_@@_outer_gap_dim
 \dim_new:N \l_@@_panel_dim
 \dim_new:N \l_@@_chan_dim
+% River row limit and optional river-side flower placement.
+\int_new:N \l_@@_river_row_limit_int
+\int_set:Nn \l_@@_river_row_limit_int {3}
+\bool_new:N \l_@@_flower_river_bool
+\box_new:N \l_@@_flower_tmp_box
+\box_new:N \l_@@_flower_rot_box
+\tl_new:N \l_@@_flower_tl
+\dim_new:N \l_@@_flower_w_dim
+\dim_new:N \l_@@_flower_u_dim
+\dim_new:N \l_@@_flower_v_dim
+\dim_new:N \l_@@_flower_x_dim
+\dim_new:N \l_@@_flower_y_dim
 \dim_new:N \l_@@_hand_thick_dim
 \dim_new:N \l_@@_core_dim
 \dim_new:N \l_@@_side_dim
@@ -11169,6 +11443,21 @@ The Current Maintainer of this work is Muka Ngae.
     unknown .code:n =
       { \msg_error:nnV {mahjongkit} {api/unknown-key} \l_keys_key_str },
   }
+\cs_new_protected:Npn \@@_set_flower_placement:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {hand}{\bool_set_false:N \l_@@_flower_river_bool}
+        {river}{\bool_set_true:N \l_@@_flower_river_bool}
+      }
+      {
+        \msg_warning:nnn {mahjongkit}
+          {tabletop/bad-flower-placement} {#1}
+        \bool_set_true:N \l_@@_flower_river_bool
+      }
+  }
+\msg_new:nnn {mahjongkit} {tabletop/bad-flower-placement}
+  { Unknown~'table.flower-placement'~value~'#1';~using~'river'. }
 \cs_new_protected:Npn \@@_set_outer_label_layout:n #1
   {
     \str_case:nnF {#1}
@@ -11207,6 +11496,7 @@ The Current Maintainer of this work is Muka Ngae.
     fit                 .code:n   = { \@@_set_fit_group:n {#1} },
     outer-label-layout  .code:n   =
       { \@@_set_outer_label_layout:n {#1} },
+    flower-placement    .code:n   = { \@@_set_flower_placement:n {#1} },
     unknown .code:n =
       { \msg_error:nnV {mahjongkit} {api/unknown-key} \l_keys_key_str },
   }
@@ -11596,11 +11886,14 @@ The Current Maintainer of this work is Muka Ngae.
             \hspace{\l_@@_meld_gap_dim}
             \@@_melds_box:n {#1}
           }
-        \prop_get:NnN \l_@@_players_prop {#1-flowers} \l_tmpc_tl
-        \tl_if_empty:NF \l_tmpc_tl
+        \bool_if:NF \l_@@_flower_river_bool
           {
-            \hspace{\l_@@_meld_gap_dim}
-            \@@_tiles_at:nV { \l_@@_tile_h_dim } \l_tmpc_tl
+            \prop_get:NnN \l_@@_players_prop {#1-flowers} \l_tmpc_tl
+            \tl_if_empty:NF \l_tmpc_tl
+              {
+                \hspace{\l_@@_meld_gap_dim}
+                \@@_tiles_at:nV { \l_@@_tile_h_dim } \l_tmpc_tl
+              }
           }
       }
   }
@@ -11616,24 +11909,34 @@ The Current Maintainer of this work is Muka Ngae.
 %  string is split on \texttt{\string|} and comma outside annotation
 %  quotes, so separators inside \texttt{"..."} do not split.
 %  Comma-separated entries, six per row, with \texttt{\string|} forcing a
-%  row break within the first three rows.  An entry may contain several
-%  tiles, so the row count is not a tile count.  The river uses at most
-%  three rows of six entries (eighteen); entries beyond that, and any
-%  \texttt{\string|} group after the third row, join the final row
-%  instead of creating a fourth row, so surplus beyond eighteen is only
+%  row break within the allowed rows.  An entry may contain several tiles,
+%  so the row count is not a tile count.  The river uses at most three rows
+%  of six entries (eighteen), or four rows (twenty-four) with the Chinese
+%  tile set \texttt{cn} (MCR); entries beyond the limit, and any
+%  \texttt{\string|} group after the last allowed row, join the final row
+%  instead of creating another row, so surplus beyond the limit is only
 %  possible for an over-long (illegal) river.  The block is then rotated
 %  for its seat.  Rows are left-aligned, so every row starts on the
-%  centre panel edge that faces the seat.  When three rows already exist,
-%  \cs{@@_river_push_row:} merges the new row into the last one, keeping
-%  the fixed, content-independent table geometry.
+%  centre panel edge that faces the seat.  When the row limit is already
+%  reached, \cs{@@_river_push_row:} merges the new row into the last one,
+%  keeping the fixed, content-independent table geometry.
 %    \begin{macrocode}
+\cs_new_protected:Npn \@@_set_river_row_limit:
+  {
+    % Four rows of six entries hold the legal maximum of twenty-four
+    % discards under MCR (Chinese tile set); other sets keep the three-row
+    % (eighteen-discard) limit.
+    \str_if_eq:VnTF \l__mahjongkit_current_tile_set_tl {cn}
+      { \int_set:Nn \l_@@_river_row_limit_int {4} }
+      { \int_set:Nn \l_@@_river_row_limit_int {3} }
+  }
 \cs_new_protected:Npn \@@_river_push_row:
   {
-    % Three rows of six entries hold the legal maximum of eighteen
-    % discards.  Anything beyond that joins the final row, so a stray
-    % \texttt{\string|} group can never push the river outside the fixed
+    % Anything beyond the row limit joins the final row, so a stray
+    % \texttt{\string|} group can never push the river outside the fixed,
     % content-independent table body.
-    \int_compare:nNnTF { \seq_count:N \l_@@_rows_seq } < {3}
+    \int_compare:nNnTF { \seq_count:N \l_@@_rows_seq }
+      < { \l_@@_river_row_limit_int }
       { \seq_put_right:NV \l_@@_rows_seq \l_@@_row_tl }
       {
         \seq_pop_right:NN \l_@@_rows_seq \l_tmpa_tl
@@ -11646,6 +11949,7 @@ The Current Maintainer of this work is Muka Ngae.
 
 \cs_new_protected:Npn \@@_river_box:nn #1#2
   {
+    \@@_set_river_row_limit:
     \prop_get:NnN \l_@@_players_prop {#1-river} \l_tmpa_tl
     % Rescan with an ordinary | so an active bar (l3doc short verbs)
     % still acts as a row separator, matching \mjriver.
@@ -12589,8 +12893,89 @@ The Current Maintainer of this work is Muka Ngae.
       { \box_use:N \l_@@_stick_rot_box }
   }
 
+% Place a seat's flowers in the discard channel, starting just beyond the
+% theoretical sixth column of the last allowed river row (row 3 for the
+% default sets, row 4 for the Chinese MCR set).  |#1| is the seat wind,
+% |#2| the seat rotation, and |#3| the screen side used for coordinate
+% mapping.
+\cs_new_protected:Npn \@@_place_flowers:nnn #1#2#3
+  {
+    \prop_get:NnN \l_@@_players_prop {#1-flowers} \l_@@_flower_tl
+    \tl_if_empty:NF \l_@@_flower_tl
+      {
+        \hbox_set:Nn \l_@@_flower_tmp_box
+          {
+            \@@_tiles_at:nV { \l_@@_tile_h_dim }
+              \l_@@_flower_tl
+          }
+        \dim_set:Nn \l_@@_flower_w_dim
+          { \box_wd:N \l_@@_flower_tmp_box }
+        \hbox_set:Nn \l_@@_flower_rot_box
+          {
+            \rotatebox[origin=c]{#2}
+              { \box_use:N \l_@@_flower_tmp_box }
+          }
+        \dim_set:Nn \l_@@_flower_u_dim
+          {
+            \l_@@_panel_dim + \l_@@_meld_gap_dim
+            + \l_@@_flower_w_dim / 2
+          }
+        \dim_set:Nn \l_@@_flower_v_dim
+          {
+            \fp_to_dim:n
+              {
+                \dim_to_fp:n { \l_@@_core_gap_dim }
+                + ( \l_@@_river_row_limit_int - 1 )
+                  * ( \dim_to_fp:n { \l_@@_tile_h_dim }
+                    + \dim_to_fp:n { \l_@@_river_gap_dim } )
+                + \dim_to_fp:n { \l_@@_tile_h_dim } / 2
+              }
+          }
+        \str_case:nnF {#3}
+          {
+            {bottom}
+              {
+                \dim_set:Nn \l_@@_flower_x_dim
+                  { \l_@@_chan_dim + \l_@@_flower_u_dim }
+                \dim_set:Nn \l_@@_flower_y_dim
+                  { \l_@@_chan_dim - \l_@@_flower_v_dim }
+              }
+            {top}
+              {
+                \dim_set:Nn \l_@@_flower_x_dim
+                  { \l_@@_chan_dim + \l_@@_panel_dim
+                    - \l_@@_flower_u_dim }
+                \dim_set:Nn \l_@@_flower_y_dim
+                  { \l_@@_chan_dim + \l_@@_panel_dim
+                    + \l_@@_flower_v_dim }
+              }
+            {right}
+              {
+                \dim_set:Nn \l_@@_flower_x_dim
+                  { \l_@@_chan_dim + \l_@@_panel_dim
+                    + \l_@@_flower_v_dim }
+                \dim_set:Nn \l_@@_flower_y_dim
+                  { \l_@@_chan_dim + \l_@@_flower_u_dim }
+              }
+            {left}
+              {
+                \dim_set:Nn \l_@@_flower_x_dim
+                  { \l_@@_chan_dim - \l_@@_flower_v_dim }
+                \dim_set:Nn \l_@@_flower_y_dim
+                  { \l_@@_chan_dim + \l_@@_panel_dim
+                    - \l_@@_flower_u_dim }
+              }
+          }
+          { }
+        \@@_put_centre:nnn
+          { \l_@@_flower_x_dim } { \l_@@_flower_y_dim }
+          { \l_@@_flower_rot_box }
+      }
+  }
+\cs_generate_variant:Nn \@@_place_flowers:nnn { Vnn }
 \cs_new_protected:Npn \@@_interior_box:
   {
+    \@@_set_river_row_limit:
     \hbox_set:Nn \l_@@_top_river_box
       { \@@_river_box:Vn \l_@@_top_tl {180} }
     \hbox_set:Nn \l_@@_bottom_river_box
@@ -12666,6 +13051,13 @@ The Current Maintainer of this work is Muka Ngae.
                   + ( \box_ht:N \l_@@_right_river_box
                       + \box_dp:N \l_@@_right_river_box ) / 2 }
                 { \l_@@_right_river_box }
+            }
+          \bool_if:NT \l_@@_flower_river_bool
+            {
+              \@@_place_flowers:Vnn \l_@@_bottom_tl {0} {bottom}
+              \@@_place_flowers:Vnn \l_@@_right_tl  {90} {right}
+              \@@_place_flowers:Vnn \l_@@_top_tl    {180} {top}
+              \@@_place_flowers:Vnn \l_@@_left_tl   {-90} {left}
             }
           \tl_set:Nx \l_tmpb_tl { \l_@@_top_tl -riichi }
           \prop_get:NVN \l_@@_players_prop \l_tmpb_tl \l_tmpa_tl
@@ -13599,6 +13991,7 @@ The Current Maintainer of this work is Muka Ngae.
     \tl_clear:N \l_@@_dealer_tl
     \bool_set_true:N \l_@@_tilebg_bool
     \bool_set_false:N \l_@@_outer_band_bool
+    \bool_set_true:N \l_@@_flower_river_bool
     \prop_clear:N \l_@@_players_prop
     \@@_init_players:
     \keys_set:nn { mjtabletop / table } {#1}

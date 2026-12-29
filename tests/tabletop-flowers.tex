@@ -1,0 +1,70 @@
+% tests/tabletop-flowers.tex
+%
+% Flower placement in the top-view table: default river-corner placement,
+% hand-band override (table.flower-placement=hand), unchanged
+% content-independent table geometry, and wider hand block when flowers
+% return to the hand band.
+\documentclass{article}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\begin{document}
+\ExplSyntaxOn
+\dim_new:N \g_flower_wd_dim
+\dim_new:N \g_flower_ht_dim
+\dim_new:N \g_flower_dp_dim
+\dim_new:N \g_flower_hand_dim
+\box_new:N \l_flower_probe_box
+\dim_new:N \l_flower_base_wd_dim
+\dim_new:N \l_flower_base_ht_dim
+\dim_new:N \l_flower_base_hand_dim
+
+\cs_new_protected:Npn \flower_probe:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n
+      {
+        self-wind=east, tiles={set=cn, height=2.4ex},
+        table={#1},
+        panel={rows={text}, text={\phantom{0}}},
+        self={hand=234m567m789m34p22s,
+              river={5p,4s,2z,1p,9s,4p,1s,4z},
+              flowers={Spr,Sum}, score=0, hand-state=revealed},
+        next={hand=234m67m88p, melds={-123s,5-55p},
+              river={2p,6z,3s,4z,3p,8p,7z,8m},
+              flowers={Aut,Win}, score=0, hand-state=revealed},
+        opposite={hand=234m56m34s, melds={=111m,7=77p},
+              river={7s,4p,8m,4s,1p,8p,1s,6p},
+              flowers={Plu,Orc}, score=0, hand-state=revealed},
+        prev={hand=234m678m123s4z, melds={Cq9p},
+              river={2p,1z,8s,4p,5m,7s,2p,3p},
+              flowers={Bam,Chr}, score=0, hand-state=revealed}
+      }
+    \bool_if:NTF \l__mjtabletop_flower_river_bool
+      { \iow_term:n { FLOWER-IS-RIVER-#2 } }
+      { \iow_term:n { FLOWER-IS-HAND-#2 } }
+    \hbox_set:Nn \l_flower_probe_box { \__mjtabletop_make: }
+    \dim_gset:Nn \g_flower_wd_dim { \box_wd:N \l_flower_probe_box }
+    \dim_gset:Nn \g_flower_ht_dim { \box_ht:N \l_flower_probe_box }
+    \dim_gset:Nn \g_flower_dp_dim { \box_dp:N \l_flower_probe_box }
+    \hbox_set:Nn \l_flower_probe_box
+      { \__mjtabletop_hand_box:nn {east} {\c_false_bool} }
+    \dim_gset:Nn \g_flower_hand_dim { \box_wd:N \l_flower_probe_box }
+    \group_end:
+  }
+
+\flower_probe:nn {} {river}
+\dim_set_eq:NN \l_flower_base_hand_dim \g_flower_hand_dim
+\dim_set_eq:NN \l_flower_base_wd_dim \g_flower_wd_dim
+\dim_set_eq:NN \l_flower_base_ht_dim \g_flower_ht_dim
+\flower_probe:nn {flower-placement=hand} {hand}
+\dim_compare:nNnTF { \g_flower_wd_dim } = { \l_flower_base_wd_dim }
+  { \iow_term:n { FLOWER-WIDTH-SAME } }
+  { \iow_term:n { FLOWER-WIDTH-CHANGED } }
+\dim_compare:nNnTF { \g_flower_ht_dim } = { \l_flower_base_ht_dim }
+  { \iow_term:n { FLOWER-HEIGHT-SAME } }
+  { \iow_term:n { FLOWER-HEIGHT-CHANGED } }
+\dim_compare:nNnTF { \g_flower_hand_dim } > { \l_flower_base_hand_dim }
+  { \iow_term:n { FLOWER-HAND-WIDER } }
+  { \iow_term:n { FLOWER-HAND-NOT-WIDER } }
+\null
+\end{document}

@@ -61,7 +61,7 @@
 \title{mahjongkit 中文本地化指南\\[0.5ex]
   \large 本地化 API 与显示示例}
 \author{Muka Ngae}
-\date{2026-12-28}
+\date{2026-12-29}
 
 \begin{document}
 \maketitle
@@ -112,8 +112,8 @@
 
 牌面尺寸与主手册示例保持一致：行内牌 \texttt{inline-height=3ex}、手牌 5ex、牌桌 2.4ex（三麻 2.2ex）、牌谱 4ex、牌面总表 2.5em。正文若需要更紧凑的 CJK 行内牌，可改用主手册说明的 \texttt{inline-height=0.95em, inline-align=auto}。
 
-行内牌默认采用 \texttt{inline-align=math}，即 \pkg{graphbox} 的 \texttt{align=c}
-基线，在中文正文里位置偏低。1.1.0 中的 \texttt{inline-align=auto} 会在每次调用
+行内牌默认采用 \texttt{inline-align=math}，即旧版 \texttt{align=c} 居中基线，
+在中文正文里位置偏低。1.1.0 中的 \texttt{inline-align=auto} 会在每次调用
 \texttt{\textbackslash mjtiles} 时按当前字体度量自动计算垂直位置，把牌底放在基线下方
 \texttt{inline-drop} 处（默认 0.1\,em；设为 \texttt{0pt} 时牌底贴基线，负值则高于基线）。
 本指南在导言区设置
@@ -144,7 +144,7 @@
 键 & 取值与说明 \\
 \midrule
 \texttt{inline-align} &
-  \texttt{math}（默认，沿用 \pkg{graphbox} \texttt{align=c}）或 \texttt{auto}
+  \texttt{math}（默认，沿用旧版 \texttt{align=c} 居中基线）或 \texttt{auto}
   （每次 \texttt{\textbackslash mjtiles} 按当前字体度量计算位置） \\
 \texttt{inline-drop} &
   默认 \texttt{0.1em}；\texttt{auto} 模式下牌底在基线下方的深度，
@@ -294,7 +294,8 @@
   \texttt{set}, \texttt{height}, \texttt{face-background},
   \texttt{back-color}, \texttt{back-image} 等 \\
 \texttt{table} &
-  \texttt{background}, \texttt{fit}, \texttt{outer-label-layout} 等；
+  \texttt{background}, \texttt{fit}, \texttt{outer-label-layout},
+  \texttt{flower-placement} 等；
   \texttt{fit} 只给 \texttt{width} 或 \texttt{scale} 之一 \\
 \texttt{first-dealer-marker} & \texttt{auto} 按局数追踪起家，画出起家标记 \\
 \texttt{panel-label} & 单个座位在中央面板中的文字；省略时取 \texttt{label/table/seat/*} \\
@@ -701,7 +702,7 @@
 \end{mjrecord}
 \end{lstlisting}
 
-\texttt{notes} 会在巡数标记行（默认 6/12/18 所在行）用 \texttt{[n]} 标出对应列；同一列有列注时不再显示该列的巡数数字，并按列号顺序自动输出对应注释块。标题取自 \texttt{label/record/notes}（本指南设为“注释:”，冒号包含在配置值中），标题和条目均左对齐。加载 \pkg{hyperref} 后，\texttt{[n]} 会链接到下方注释。它不改变表格宽度，也不改变 \texttt{layout.columns} 的列数；\texttt{draw}/\texttt{discard} 条目数超过 \texttt{layout.columns} 时列数会自动扩展并发出 \texttt{record/columns-expanded} 警告；\texttt{layout.columns} 不是正整数时发出 \texttt{record/columns-invalid} 警告并使用默认值 20；\texttt{notes} 的键不是数字、或不在 1 到最终列数范围内时，会给出 \texttt{record/note-out-of-range} 警告并被忽略。表格纵向行距可用 \texttt{layout={\{row-stretch=...\}}} 调整（默认 0.8，须为正数）；它只作用于当前记录并在结束后恢复外层行距，无效值发出 \texttt{record/row-stretch-invalid} 警告并回退到 0.8。
+\texttt{notes} 会在巡数标记行（默认 6/12/18/24/30… 所在行）用 \texttt{[n]} 标出对应列；同一列有列注时不再显示该列的巡数数字，并按列号顺序自动输出对应注释块。标题取自 \texttt{label/record/notes}（本指南设为“注释:”，冒号包含在配置值中），标题和条目均左对齐。加载 \pkg{hyperref} 后，\texttt{[n]} 会链接到下方注释。它不改变表格宽度，也不改变 \texttt{layout.columns} 的列数；\texttt{draw}/\texttt{discard} 条目数超过 \texttt{layout.columns} 时列数会自动扩展并发出 \texttt{record/columns-expanded} 警告；\texttt{layout.columns} 不是正整数时发出 \texttt{record/columns-invalid} 警告并使用默认值 20；\texttt{notes} 的键不是数字、或不在 1 到最终列数范围内时，会给出 \texttt{record/note-out-of-range} 警告并被忽略。表格纵向行距可用 \texttt{layout={\{row-stretch=...\}}} 调整（默认 0.8，须为正数）；它只作用于当前记录并在结束后恢复外层行距，无效值发出 \texttt{record/row-stretch-invalid} 警告并回退到 0.8。
 
 \subsection{自摸与荣和的记录}
 
@@ -729,8 +730,9 @@
 \subsection{补花与拔北的记录}
 
 摸到花牌后立即补掉的，不单独加标记：在普通列的 Draw 格直接写补上的牌。
-手牌里已有的花牌补出写小写裸 \texttt{f@}（仅舍牌侧），标记显示为
-\texttt{mark/record/flower} 的本地化文字（本指南设为“花”）；拔北写小写 \texttt{n@}。
+摸到花牌立即补花时可在 Draw 条目补牌前写可选张数形式 \texttt{f<n>@}（如 \texttt{f2@}），
+标记显示为 \texttt{mark/record/flower} 的本地化文字（大于 1 时附张数）；非法张数会发出
+\texttt{record/invalid-flower-count} 警告。手牌里已有的花牌补出写小写裸 \texttt{f@}（仅舍牌侧），拔北写小写 \texttt{n@}。
 两者都写在 \texttt{discard} 条目里并各自单独占一列，标记显示在舍牌标记行。
 \texttt{K@} 写在 \texttt{discard} 条目中表示暗杠或加杠，同样单独占一列。
 同一条目可以串联多个标记前缀，例如 \texttt{C@t1@6m}；裸 \texttt{f@} 写在摸牌处会发出
@@ -856,8 +858,8 @@
 \end{center}
 
 花牌用三字母名称（\mjmpsz{Spr, Sum, Aut, Win, Plu, Orc, Bam, Chr}）或紧凑的
-\suit{f} 花色（\mjmpsz{1f}--\mjmpsz{8f}）；牌桌里的 \texttt{flowers=\{\dots\}} 把它们画在
-座位侧方，MCR 的 \texttt{rest=\{base=144\}} 会把八张花牌计入总数：
+\suit{f} 花色（\mjmpsz{1f}--\mjmpsz{8f}）；牌桌里的 \texttt{flowers=\{\dots\}} 默认把它们画在
+牌河最后一行理论最右侧之后（\texttt{table.flower-placement=river}；写 \texttt{hand} 则放回手牌区），MCR 的 \texttt{rest=\{base=144\}} 会把八张花牌计入总数：
 
 \begin{center}
 \mjtiles[2.5em]{Spr,Sum,Aut,Win,Plu,Orc,Bam,Chr}\qquad
@@ -980,7 +982,7 @@
         \texttt{hand-state=hidden}。\texttt{hand-muted=true} 可以把翻开的
         手牌变灰。隐藏手牌的牌背数用 \texttt{hand-count=auto}（默认）或整数。
   \item \textbf{中文字体行内牌偏低？}
-        行内牌默认 \texttt{inline-align=math}（\pkg{graphbox} \texttt{align=c}）对齐，
+        行内牌默认 \texttt{inline-align=math}（旧版 \texttt{align=c} 居中基线）对齐，
         中文基线看起来偏低。用 \texttt{\textbackslash mjsetup} 设置
         \texttt{inline-height=3ex} 与 \texttt{inline-align=auto}，即可按当前字体度量
         自动对齐（牌底位于基线下方 \texttt{inline-drop}，默认 0.1\,em）；需要时再用

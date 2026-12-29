@@ -1,0 +1,42 @@
+% tests/moves-markers.tex
+%
+% Default turn-number markers are multiples of six, extended up to the
+% effective column count: 6, 12, 18, 24, 30, ...; an explicit
+% layout.turn-markers list overrides the default.
+\documentclass{article}
+\usepackage[landscape,margin=1cm]{geometry}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\begin{document}
+
+% Page 1: default columns (20) -> 6, 12, 18 only.
+\noindent Default20:
+\begin{mjrecord}
+  tiles={height=1ex}, deal=123m, final=123m
+\end{mjrecord}
+\newpage
+
+% Page 2: columns=36 -> 6, 12, 18, 24, 30, 36.
+\noindent Columns36:
+\begin{mjrecord}
+  tiles={height=1ex}, layout={columns=36}, deal=123m, final=123m
+\end{mjrecord}
+\newpage
+
+% Page 3: auto-expanded from 15 to 30 -> 6, 12, 18, 24, 30.
+\noindent Auto30:
+\begin{mjrecord}
+  tiles={height=1ex}, layout={columns=15}, deal=123m,
+  draw={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,1s,2s,3s,4s,5s,6s,7s,8s,9s,1z,2z,3z},
+  final=123m
+\end{mjrecord}
+\newpage
+
+% Page 4: explicit list suppresses auto-extension.
+\noindent Explicit:
+\begin{mjrecord}
+  tiles={height=1ex}, layout={columns=36, turn-markers={1,6}},
+  deal=123m, final=123m
+\end{mjrecord}
+\typeout{MOVES-MARKERS-OK}
+\end{document}

@@ -12,10 +12,11 @@
 %
 % This file is part of the mahjongkit documentation build; see mahjongkit.dtx,
 % mahjongkit.ins, and THIRD-PARTY.md for the full work and attribution.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \RequirePackage{expl3}
 \RequirePackage{booktabs,mahjongkit,xparse,trimclip}
 \RequirePackage[skins,breakable]{tcolorbox}\RequirePackage{tabularx}
-\ProvidesExplPackage{mahjongkitdoc}{2026-12-28}{1.1.0}{mahjongkit documentation style}
+\ProvidesExplPackage{mahjongkitdoc}{2026-12-29}{1.1.0}{mahjongkit documentation style}
 
 %<@@=mahjongkitdoc>
 
@@ -39,13 +40,12 @@
 %   suit (m,p,s,z,f) = type/namespace           orange
 %   aka  (r5)        = special (must be red)    RED
 %   hon  (E,S,W,...) = constants/keywords       purple
+%   custom (c[...])  = user-defined tile names  purple
 %   ann  ("text")    = string literals          green
 %   csym (-,=,[,])   = operators / MPSZ escapes teal
-%   sep  (;,:/,//)   = punctuation              gray
-% Anything that is not part of the documented ex-mpsz grammar is left
-% black, including record marks such as |C@6m|, |t1@9p|, |V| and |_|.
-% The \act command remains for the manual's prose markup, but the
-% highlighter does not colour record-only tokens.
+%   sep  (;,:/,//,@,<>) = punctuation           gray
+%   act  (C,P,K,...,V,_,f,n,x) = record marks   magenta
+% Record action marks use the same magenta as \act in the manual prose.
 \definecolor{mjval}{HTML}{0055CC}
 \definecolor{mjsuit}{HTML}{CC7711}
 \definecolor{mjaka}{HTML}{CC2222}
@@ -74,15 +74,17 @@
 % Iterates character-by-character via \str_map_inline:nn so that braces
 % ({, }), backslashes, and CS names survive tokenization and are visible
 % in the highlighted output.  States:
-%   0 = NORMAL     classify single chars
-%   1 = LITERAL    accumulate multi-char names (Spr, Sum, ...)
-%   2 = ANNOT      accumulate annotation text ("...")
-%   3 = WAIT-ARG   after \mjesc, \hspace or \hspace*, wait for its brace
-%   4 = CS-NAME    accumulate a backslash-prefixed command name
-%   5 = RAW-ARG    non-ex-mpsz raw TeX argument, print in black
+%   0 = NORMAL      classify single chars
+%   1 = LITERAL     accumulate multi-char names (Spr, Sum, ...) and actions
+%   2 = ANNOT       accumulate annotation text ("...")
+%   3 = WAIT-ARG    after \mjesc, \hspace or \hspace*, wait for its brace
+%   4 = CS-NAME     accumulate a backslash-prefixed command name
+%   5 = RAW-ARG     non-ex-mpsz raw TeX argument, print in black
+%   6 = CUSTOM-WAIT after |c|, waiting for the opening |[|
+%   7 = CUSTOM-NAME accumulate |c[...]| until the closing |]|
 %
-% Only documented ex-mpsz syntax is coloured.  Text outside ex-mpsz
-% grammar (raw TeX arguments, record marks, unknown characters) is black.
+% Documented ex-mpsz syntax, record marks and custom-tile literals are
+% coloured; raw TeX arguments and unknown characters stay black.
 
 \tl_new:N \l__mahjongkitdoc_hl_out_tl
 \tl_new:N \l__mahjongkitdoc_hl_buf_tl
@@ -96,12 +98,27 @@
 \tl_const:Nx \c__mahjongkitdoc_hl_quad_tl { \c_backslash_str quad }
 \tl_const:Nx \c__mahjongkitdoc_hl_qquad_tl { \c_backslash_str qquad }
 
-\cs_new:Npn \__mahjongkitdoc_hl_flush: {
-  \int_compare:nNnTF \l__mahjongkitdoc_hl_state_int = {4}
-    { \__mahjongkitdoc_hl_cs_flush: }
+\cs_new_protected:Npn \__mahjongkitdoc_hl_emit_custom: {
+  \tl_put_right:Nx \l__mahjongkitdoc_hl_out_tl
+    { \exp_not:N \hon { \exp_not:V \l__mahjongkitdoc_hl_buf_tl } }
+}
+\cs_new_protected:Npn \__mahjongkitdoc_hl_flush_custom: {
+  \__mahjongkitdoc_hl_emit_custom:
+  \int_zero:N \l__mahjongkitdoc_hl_state_int
+  \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
+}
+\cs_new_protected:Npn \__mahjongkitdoc_hl_flush_custom_wait: {
+  \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {c}
+  \int_zero:N \l__mahjongkitdoc_hl_state_int
+  \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
+}
+\cs_new_protected:Npn \__mahjongkitdoc_hl_flush: {
+  \int_case:nn { \l__mahjongkitdoc_hl_state_int }
     {
-      \int_compare:nNnT \l__mahjongkitdoc_hl_state_int = {1}
-        { \__mahjongkitdoc_hl_finish_token: }
+      {1} { \__mahjongkitdoc_hl_finish_token: }
+      {4} { \__mahjongkitdoc_hl_cs_flush: }
+      {6} { \__mahjongkitdoc_hl_flush_custom_wait: }
+      {7} { \__mahjongkitdoc_hl_flush_custom: }
     }
 }
 
@@ -141,15 +158,24 @@
 }
 
 
-% Is the buffer one of the record action marks?  These are not ex-mpsz,
-% so they are kept as one black token to avoid colouring their digits
-% or the leading |r| of |ri|.
+% Is the buffer one of the record action marks?  They use the same
+% magenta as \act in the manual prose.  Multi-character marks such as
+% |t1|, |td| and |ri| are accumulated in state 1 so their digits or the
+% leading |r| are not misclassified as tile syntax.
 \cs_new:Npn \__mahjongkitdoc_hl_if_action:nTF #1#2#3 {
   \str_case:nnF {#1}
     {
       {C}{#2} {P}{#2} {K}{#2} {R}{#2} {T}{#2} {x}{#2} {V}{#2}
       {_}{#2} {t}{#2} {td}{#2} {t1}{#2} {t2}{#2} {ri}{#2}
+      {f}{#2} {n}{#2}
     }
+    {#3}
+}
+% Lower-case action marks are only actions when immediately followed by
+% |@|; otherwise |f| is the flower suit and |n|/|x| are plain letters.
+\cs_new:Npn \__mahjongkitdoc_hl_if_lower_action:nTF #1#2#3 {
+  \str_case:nnF {#1}
+    { {f}{#2} {n}{#2} {x}{#2} }
     {#3}
 }
 
@@ -175,9 +201,13 @@
       \str_if_eq:nnTF {#1} {r}
         { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \aka{r} } }
         {
-          \__mahjongkitdoc_hl_if_action:nTF {#1}
-            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
-            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
+          \str_if_eq:nnTF {#1} {f}
+            { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \suit{f} } }
+            {
+              \__mahjongkitdoc_hl_if_action:nTF {#1}
+                { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{#1} } }
+                { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {#1} }
+            }
         }
     }
 }
@@ -214,6 +244,8 @@
       {3} { \__mahjongkitdoc_hl_char_waitarg:n {#1} }
       {4} { \__mahjongkitdoc_hl_char_cs:n {#1} }
       {5} { \__mahjongkitdoc_hl_char_raw:n {#1} }
+      {6} { \__mahjongkitdoc_hl_char_custom_wait:n {#1} }
+      {7} { \__mahjongkitdoc_hl_char_custom:n {#1} }
     }
 }
 
@@ -265,6 +297,30 @@
     }
 }
 
+% State 6: CUSTOM-WAIT --- after |c|, wait for the mandatory |[| of a
+% custom tile literal.  A lone |c| stays black.
+\cs_new:Npn \__mahjongkitdoc_hl_char_custom_wait:n #1 {
+  \str_if_eq:nnTF {#1} {[}
+    {
+      \tl_put_right:Nn \l__mahjongkitdoc_hl_buf_tl {[}
+      \int_set:Nn \l__mahjongkitdoc_hl_state_int {7}
+    }
+    {
+      \__mahjongkitdoc_hl_flush_custom_wait:
+      \__mahjongkitdoc_hl_char_normal:n {#1}
+    }
+}
+
+% State 7: CUSTOM-NAME --- accumulate |c[...]| as one purple literal.
+\cs_new:Npn \__mahjongkitdoc_hl_char_custom:n #1 {
+  \str_if_eq:nnTF {#1} {]}
+    {
+      \tl_put_right:Nn \l__mahjongkitdoc_hl_buf_tl {]}
+      \__mahjongkitdoc_hl_flush_custom:
+    }
+    { \tl_put_right:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
+}
+
 % State 0: NORMAL --- classify a single character
 % "0" is the red-five shorthand, so it is coloured like the other red tiles.
 \cs_new:Npn \__mahjongkitdoc_hl_char_normal:n #1 {
@@ -288,6 +344,14 @@
       {>} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{>} } }
       {(} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{(} } }
       {)} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{)} } }
+      {@} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \sep{@} } }
+      {_} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{\_} } }
+      {n} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{n} } }
+      {x} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{x} } }
+      {f} { \int_set:Nn \l__mahjongkitdoc_hl_state_int {1}
+            \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
+      {c} { \int_set:Nn \l__mahjongkitdoc_hl_state_int {6}
+            \tl_set:Nn \l__mahjongkitdoc_hl_buf_tl {#1} }
       {"} { \int_set:Nn \l__mahjongkitdoc_hl_state_int {2}
             \tl_clear:N \l__mahjongkitdoc_hl_buf_tl }
       {?} { \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \hon{?} } }
@@ -365,7 +429,7 @@
         {
           \str_if_eq:nnTF {#1} {@}
             {
-              \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl {R}
+              \tl_put_right:Nn \l__mahjongkitdoc_hl_out_tl { \act{R} }
               \int_zero:N \l__mahjongkitdoc_hl_state_int
               \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
               \__mahjongkitdoc_hl_char_normal:n {#1}
@@ -376,8 +440,26 @@
             }
         }
         {
-          \__mahjongkitdoc_hl_finish_token:
-          \__mahjongkitdoc_hl_char_normal:n {#1}
+          \str_if_eq:nnTF {#1} {@}
+            {
+              \exp_args:NV \__mahjongkitdoc_hl_if_lower_action:nTF
+                \l__mahjongkitdoc_hl_buf_tl
+                {
+                  \tl_put_right:Nx \l__mahjongkitdoc_hl_out_tl
+                    { \exp_not:N \act { \exp_not:V \l__mahjongkitdoc_hl_buf_tl } }
+                  \int_zero:N \l__mahjongkitdoc_hl_state_int
+                  \tl_clear:N \l__mahjongkitdoc_hl_buf_tl
+                  \__mahjongkitdoc_hl_char_normal:n {#1}
+                }
+                {
+                  \__mahjongkitdoc_hl_finish_token:
+                  \__mahjongkitdoc_hl_char_normal:n {#1}
+                }
+            }
+            {
+              \__mahjongkitdoc_hl_finish_token:
+              \__mahjongkitdoc_hl_char_normal:n {#1}
+            }
         }
     }
 }
