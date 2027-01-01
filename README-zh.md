@@ -5,7 +5,7 @@
 [![CTAN: mahjongkit](https://img.shields.io/badge/CTAN-mahjongkit-blue.svg)](https://ctan.org/pkg/mahjongkit)
 ![Version: 1.1.1](https://img.shields.io/badge/version-1.1.1-blue.svg)
 
-**版本 1.1.1 — 立直与 MCR 预设、可展开的牌分类器与自定义牌元数据、按预设调整的桌面默认值、`table.river-rows`，以及文档修正，2026-12-31。**
+**版本 1.1.1 — 立直与 MCR 预设、可展开的牌分类器与自定义牌元数据、按预设调整的桌面默认值、`table.river-rows`，以及文档修正，2027-01-01。**
 
 [English](README.md) · [简体中文](README-zh.md) · [日本語](README-ja.md)
 

@@ -5,7 +5,7 @@
 [![CTAN: mahjongkit](https://img.shields.io/badge/CTAN-mahjongkit-blue.svg)](https://ctan.org/pkg/mahjongkit)
 ![Version: 1.1.1](https://img.shields.io/badge/version-1.1.1-blue.svg)
 
-**Version 1.1.1 — riichi and MCR presets, expandable tile classifiers with custom-tile metadata, preset-aware table defaults, `table.river-rows`, and documentation fixes, 2026-12-31.**
+**Version 1.1.1 — riichi and MCR presets, expandable tile classifiers with custom-tile metadata, preset-aware table defaults, `table.river-rows`, and documentation fixes, 2027-01-01.**
 
 [English](README.md) · [简体中文](README-zh.md) · [日本語](README-ja.md)
 

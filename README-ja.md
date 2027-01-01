@@ -5,7 +5,7 @@
 [![CTAN: mahjongkit](https://img.shields.io/badge/CTAN-mahjongkit-blue.svg)](https://ctan.org/pkg/mahjongkit)
 ![Version: 1.1.1](https://img.shields.io/badge/version-1.1.1-blue.svg)
 
-**バージョン 1.1.1 — リーチ／MCR プリセット、カスタム牌メタデータ付きの展開可能な牌分類子、プリセットに応じた牌卓の既定値、`table.river-rows`、ドキュメントの修正、2026-12-31。**
+**バージョン 1.1.1 — リーチ／MCR プリセット、カスタム牌メタデータ付きの展開可能な牌分類子、プリセットに応じた牌卓の既定値、`table.river-rows`、ドキュメントの修正、2027-01-01。**
 
 [English](README.md) · [简体中文](README-zh.md) · [日本語](README-ja.md)
 
