@@ -6,14 +6,13 @@
 % indicators (the initial one plus one per kan). Rivers have two rows; East's
 % river has a lying riichi discard and a red five.
 \begin{mjtable}
+  preset=riichi,
   self-wind=east, tiles={height=2.4ex},
   table={background=green!42!black, fit={width=0.95\linewidth}},
   round={wind=E, number=1}, counters={honba=2, kyoutaku=1},
   dora-indicators={6p,9s,3z,7s},
   first-dealer-marker=auto,
   rest={base=auto},
-  panel={counter-display=sticks,
-         rows={round,honba,kyoutaku,dora-indicators,rest}},
   self ={hand=234m567m789m34p22s, river={r5s,5p,-5s,4s,2z,1p,9s,4p}, score=34000, panel-label={E}, riichi=true},
   next={hand=234m67m88p, melds={-123s,5-55p}, river={2p,6z,3s,4z,3p,8p,7z,8m}, score=25000, panel-label={S}, hand-state=revealed},
   opposite ={hand=234m56m34s, melds={=111m,7=77p}, river={7s,4p,8m,4s,1p,8p,1s,6p}, score=24000, panel-label={W}, hand-state=revealed},

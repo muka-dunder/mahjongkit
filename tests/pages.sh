@@ -6,7 +6,7 @@
 # the wrong page.  This script compiles a tiny document per case
 # and compares the page numbers actually included from the tile PDF.
 #
-# Expected page numbers assume the bundled 77-page Japanese tile sheet
+# Expected page numbers assume the bundled 78-page Japanese tile sheet
 # (mahjongkit-tiles-jp.pdf), which is the package default.  The CN sheet is
 # covered exhaustively by tests/pagemap.py.
 #
@@ -111,6 +111,12 @@ check_veil_count 'veil stack top' '\mjtiles{<5[E]5p>}' 3
 check_veil_count 'veil lit stack' '\mjtiles{<[Wh]E>}' 2
 check_veil_count 'nested veil'    '\mjtiles{<<1m>2m>3m}' 2
 check_pages 'CqS W'        '\mjtiles{CqSW}'               43,29,29,43,30
+
+# Joker tile: normal, concealed quad, veil and custom-stack top.
+check_pages 'Jok joker'      '\mjtiles{Jok}'                  78
+check_pages 'CqJok'          '\mjtiles{CqJok}'                43,78,78,43
+check_pages 'veil Jok'       '\mjtiles{<Jok>}'                78
+check_pages 'stack Jok'      '\mjtiles{5[Jok]5p}'             14,14,78
 
 # Custom-stack tops may be literals or the 0 shorthand.
 check_pages 'stack literal' '\mjtiles{5[E]5p}'             14,14,28

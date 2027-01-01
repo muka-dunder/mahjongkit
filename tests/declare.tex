@@ -1,0 +1,36 @@
+% tests/declare.tex
+%
+% Regression fixture for per-seat declaration badges in the top-view table.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\input{tabletop-probes}
+
+\begin{document}
+\probegeom{DECL-BASE}{self={hand=123m,river={5p}}}
+\probegeom{DECL-SET}{self={hand=123m,river={5p},declare=Riichi}}
+
+\begin{mjtable}
+  self-wind=east, tiles={height=2.4ex},
+  table={background=green!42!black, fit={width=0.9\linewidth}},
+  round={wind=E,number=1}, counters={honba=1,kyoutaku=2},
+  dora-indicators={5p}, rest={base=auto},
+  self={hand=234m567m789m34p22s,river={5p,4s},declare=Riichi},
+  next={hand=123m,declare=Pon},
+  opposite={hand=123m,declare=Double~Riichi},
+  prev={hand=123m,declare=Ron},
+\end{mjtable}
+\clearpage
+% Blank declaration text draws no badge; other seats remain unaffected.
+\begin{mjtable}
+  self-wind=east, tiles={height=2.4ex},
+  table={background=green!42!black, fit={width=0.9\linewidth}},
+  round={wind=E,number=1},
+  self={hand=123m,declare={ }},
+  next={hand=123m},
+  opposite={hand=123m,declare=Kan},
+  prev={hand=123m},
+\end{mjtable}
+\end{document}

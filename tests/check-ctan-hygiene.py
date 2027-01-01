@@ -37,20 +37,42 @@ DOC_FILES = {
     "mahjongkit.pdf",
     "mahjongkit-zh.tex",
     "mahjongkit-zh.pdf",
+    "mahjongkit-ja.tex",
+    "mahjongkit-ja.pdf",
     "mahjongkit-i18n-zh.tex",
     "mahjongkit-i18n-ja.tex",
     "mahjongkit-i18n-zh.pdf",
     "mahjongkit-i18n-ja.pdf",
     "mahjongkit-banner.png",
-    "mahjongkit-gallery-tiles.png",
-    "mahjongkit-gallery-notation.png",
-    "mahjongkit-gallery-tabletop.png",
+    "mahjongkit-gallery-notation-annotation.png",
+    "mahjongkit-gallery-notation-custom-stack.png",
+    "mahjongkit-gallery-notation-hand.png",
+    "mahjongkit-gallery-notation-inline.png",
+    "mahjongkit-gallery-notation-quad.png",
+    "mahjongkit-gallery-notation-stacked.png",
+    "mahjongkit-gallery-notation-veil.png",
     "mahjongkit-gallery-record.png",
-    "mahjongkit-gallery-symbols.png",
+    "mahjongkit-gallery-river.png",
+    "mahjongkit-gallery-symbols-circles.png",
+    "mahjongkit-gallery-symbols-cn-sticks.png",
+    "mahjongkit-gallery-symbols-dice.png",
+    "mahjongkit-gallery-symbols-jp-sticks.png",
+    "mahjongkit-gallery-symbols-winds.png",
+    "mahjongkit-gallery-tabletop-3p.png",
+    "mahjongkit-gallery-tabletop-4p.png",
+    "mahjongkit-gallery-tiles-back.png",
+    "mahjongkit-gallery-tiles-cn-honours.png",
+    "mahjongkit-gallery-tiles-cn-suits.png",
+    "mahjongkit-gallery-tiles-flowers.png",
+    "mahjongkit-gallery-tiles-jp-honours.png",
+    "mahjongkit-gallery-tiles-jp-suits.png",
+    "mahjongkit-gallery-tiles-red.png",
 }
 
 METADATA_FILES = {
     "README.md",
+    "README-zh.md",
+    "README-ja.md",
     "THIRD-PARTY.md",
     "LICENSE",
 }
@@ -63,6 +85,7 @@ EXPECTED_FILES = (
 DOC_PDF_SOURCES = {
     "mahjongkit.pdf": "mahjongkit.dtx",
     "mahjongkit-zh.pdf": "mahjongkit-zh.tex",
+    "mahjongkit-ja.pdf": "mahjongkit-ja.tex",
     "mahjongkit-i18n-zh.pdf": "mahjongkit-i18n-zh.tex",
     "mahjongkit-i18n-ja.pdf": "mahjongkit-i18n-ja.tex",
 }
@@ -239,6 +262,24 @@ def main(argv: list[str]) -> int:
                 )
         if re.search(r"<p\s+align", readme, re.I):
             failures.append("README contains raw HTML alignment wrappers")
+
+        # Additional localised READMEs are allowed by CTAN (the primary
+        # README must remain English); check the shipped translations.
+        for localised in (
+            "mahjongkit/README-zh.md",
+            "mahjongkit/README-ja.md",
+        ):
+            if localised in names:
+                readme_localised = z.read(localised).decode("utf-8")
+                for needle in ("# mahjongkit", "LPPL", "Muka Ngae"):
+                    if needle not in readme_localised:
+                        failures.append(
+                            f"{localised} missing expected text: {needle!r}"
+                        )
+                if re.search(r"<p\s+align", readme_localised, re.I):
+                    failures.append(
+                        f"{localised} contains raw HTML alignment wrappers"
+                    )
 
     for msg in failures:
         print("FAIL: " + msg, file=sys.stderr)

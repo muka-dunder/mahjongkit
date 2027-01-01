@@ -1,0 +1,39 @@
+% tests/tilelist.tex
+%
+% Regression fixture for \mjtilelist and \mjmarkedtilelist.
+\documentclass{article}
+\usepackage{mahjongkit}
+\ExplSyntaxOn
+\cs_new_protected:Npn \probeplain:nn #1#2
+  {
+    \__mahjongkit_tile_list:n {#2}
+    \iow_term:x
+      { TILELIST-PLAIN-#1=\seq_use:Nn \l__mahjongkit_tile_list_seq {,} }
+  }
+\cs_new_protected:Npn \probemarked:nn #1#2
+  {
+    \__mahjongkit_marked_tile_list:n {#2}
+    \__mahjongkit_marked_tile_list_to_tl:
+    \iow_term:x
+      {
+        TILELIST-MARKED-#1=
+        \tl_to_str:V \l__mahjongkit_extract_result_tl
+      }
+  }
+\ExplSyntaxOff
+\begin{document}
+\ExplSyntaxOn
+\probeplain:nn {simple}{123m456p789s11z}
+\probeplain:nn {marks}{-"A"1m<2p>3s=r5p [Wh]E c[joker]}
+\probeplain:nn {cq}{<Cq5p> 5[r5p]55p}
+\probeplain:nn {joker}{1m Jok CqJok 5[Jok]5p <Jok>}
+\probemarked:nn {simple}{123m456p789s11z}
+\probemarked:nn {marks}{-"A"1m<2p>3s=r5p [Wh]E c[joker]}
+\probemarked:nn {comma}{"A,B"1m}
+\probemarked:nn {cq}{<Cq5p> 5[r5p]55p}
+\probemarked:nn {joker}{1m Jok CqJok 5[Jok]5p <Jok>}
+\ExplSyntaxOff
+\noindent\texttt{USER-PLAIN: \mjtilelist{-"A"1m<2p>3s=r5p [Wh]E c[joker]}}\par
+\noindent\texttt{USER-MARKED: \mjmarkedtilelist{-"A"1m<2p>3s=r5p [Wh]E c[joker]}}\par
+\noindent\texttt{USER-JOKER: \mjtilelist{1m Jok CqJok 5[Jok]5p <Jok>}}\par
+\end{document}

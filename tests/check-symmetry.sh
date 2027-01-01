@@ -27,6 +27,7 @@ label() {
     symmetry-square:3) echo "square, riichi" ;;
     symmetry-square:4) echo "square, melds + riichi + 18-tile river" ;;
     symmetry-square:5) echo "square, three melds + riichi + 18-tile river" ;;
+    symmetry-square:6) echo "square, declaration badges" ;;
     symmetry-rect:1)   echo "rect page, width set, melds + riichi + 18-tile river" ;;
     symmetry-rect:2)   echo "rect page, natural size, no meld/no riichi" ;;
     symmetry-rect:3)   echo "rect page, natural size, three melds + riichi + 18-tile river" ;;

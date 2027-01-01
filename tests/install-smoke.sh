@@ -31,7 +31,11 @@ for f in \
   doc/latex/mahjongkit/mahjongkit.pdf \
   doc/latex/mahjongkit/mahjongkit-zh.tex \
   doc/latex/mahjongkit/mahjongkit-zh.pdf \
+  doc/latex/mahjongkit/mahjongkit-ja.tex \
+  doc/latex/mahjongkit/mahjongkit-ja.pdf \
   doc/latex/mahjongkit/README.md \
+  doc/latex/mahjongkit/README-zh.md \
+  doc/latex/mahjongkit/README-ja.md \
   doc/latex/mahjongkit/mahjongkit-i18n-zh.tex \
   doc/latex/mahjongkit/mahjongkit-i18n-ja.tex \
   doc/latex/mahjongkit/mahjongkit-i18n-zh.pdf \
@@ -39,11 +43,29 @@ for f in \
   doc/latex/mahjongkit/THIRD-PARTY.md \
   doc/latex/mahjongkit/LICENSE \
   doc/latex/mahjongkit/mahjongkit-banner.png \
-  doc/latex/mahjongkit/mahjongkit-gallery-tiles.png \
-  doc/latex/mahjongkit/mahjongkit-gallery-notation.png \
-  doc/latex/mahjongkit/mahjongkit-gallery-tabletop.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-notation-annotation.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-notation-custom-stack.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-notation-hand.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-notation-inline.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-notation-quad.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-notation-stacked.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-notation-veil.png \
   doc/latex/mahjongkit/mahjongkit-gallery-record.png \
-  doc/latex/mahjongkit/mahjongkit-gallery-symbols.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-river.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-symbols-circles.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-symbols-cn-sticks.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-symbols-dice.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-symbols-jp-sticks.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-symbols-winds.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tabletop-3p.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tabletop-4p.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tiles-back.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tiles-cn-honours.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tiles-cn-suits.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tiles-flowers.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tiles-jp-honours.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tiles-jp-suits.png \
+  doc/latex/mahjongkit/mahjongkit-gallery-tiles-red.png \
   source/latex/mahjongkit/mahjongkit.dtx \
   source/latex/mahjongkit/mahjongkit.ins \
   source/latex/mahjongkit/mahjongkitdoc.sty

@@ -16,8 +16,8 @@
 % The Current Maintainer of this work is Muka Ngae.
 %
 % This work consists of the files mahjongkit.dtx, mahjongkit.ins,
-% mahjongkitdoc.sty, mahjongkit-zh.tex, mahjongkit-i18n-zh.tex,
-% mahjongkit-i18n-ja.tex, README.md, THIRD-PARTY.md, LICENSE,
+% mahjongkitdoc.sty, mahjongkit-zh.tex, mahjongkit-ja.tex,
+% mahjongkit-i18n-zh.tex, mahjongkit-i18n-ja.tex, README.md, THIRD-PARTY.md, LICENSE,
 % Makefile, build.lua, tests/*, tools/*, showcase/*, mahjongkit-*.png,
 % mahjongkit-*.pdf, and the derived files mahjongkit.sty, mahjongkit.pdf,
 % and packaged archives.  tests/*, tools/*, and showcase/* are included in
@@ -76,7 +76,7 @@ The Current Maintainer of this work is Muka Ngae.
 %<package>\RequirePackage{stackengine}
 %<package>\RequirePackage{xparse}
 %<package>\RequirePackage{xcolor}
-%<package>\ProvidesExplPackage{mahjongkit}{2026-12-29}{1.1.0}{Mahjong tile typesetting}
+%<package>\ProvidesExplPackage{mahjongkit}{2026-12-31}{1.1.1}{Mahjong tile typesetting}
 %<package>\RequirePackage{graphicx}
 %<package>
 %<*driver>
@@ -86,6 +86,7 @@ The Current Maintainer of this work is Muka Ngae.
   \documentclass[check,onlydoc]{l3doc}
 \fi
 \usepackage{mahjongkitdoc}
+\emergencystretch=3em
 \usepackage{url}
 \EnableCrossrefs
 \CodelineIndex
@@ -131,8 +132,8 @@ The Current Maintainer of this work is Muka Ngae.
 % MPSZ notation, both inline and in full table diagrams.  It supports
 % translucent grey veils, lying and stacked meld tiles, concealed quads,
 % text annotations, honour shorthands, eight flowers, seven separator
-% levels, a recolourable tile back, and a face-up unknown question-mark
-% tile.  It also renders score sticks and round-wind plates, builds a
+% levels, a recolourable tile back, a joker tile, and a face-up unknown
+% question-mark tile.  It also renders score sticks and round-wind plates, builds a
 % declarative four-row play-by-play table with optional column notes, and
 % draws a four- or three-player top-view table with hands, melds, discard
 % rivers, and a central information panel; a standalone discard-river
@@ -223,7 +224,7 @@ The Current Maintainer of this work is Muka Ngae.
 %     The \texttt{mjrecord} environment produces a four-row play-by-play
 %     table (initial hand,
 %     draws, discards, final hand) from a few lines of key--value data.
-%     Marker rows for draw/call and discard marks are separate.  Marks for
+%     Marker rows for draw and discard marks are separate.  Marks for
 %     chii, pon, kan, ron, tsumo, riichi, and tenpai are built in, and
 %     per-column endnotes can be attached with the \texttt{notes} key.
 %   \item[Top-view tables and standalone rivers.]
@@ -249,7 +250,7 @@ The Current Maintainer of this work is Muka Ngae.
 %     \aka{r1}--\aka{r9} in all three suits and the seven honours, each
 %     drawn with its red mark.  \aka{r5} keeps its usual \val{0} shorthand,
 %     and \aka{r5z} (\aka{rWh}) gives a red-dot White Dragon
-%     (Shiro~Pochi).  Flowers and the tile back have no red variants.
+%     \mjtiles{rWh} (Shiro~Pochi).  Flowers, the joker, and the tile back have no red variants.
 %   \item[Clear diagnostics.]
 %     Malformed input is reported with an explanatory message in the log,
 %     such as an unclosed annotation, a missing suit letter, or an
@@ -315,10 +316,10 @@ The Current Maintainer of this work is Muka Ngae.
 %   \item[\cs{mjsetup}\marg{key=value,\dots}]
 %     Runtime configuration: |inline-height|, |inline-raise|,
 %     |inline-align|, |inline-drop|, |display-height|, |inter-tile-skip|,
-%     |stack-gap|, |tile-bg|, |tile-set|, |stick-style|, |veil-pdf|,
+%     |stack-gap|, |tile-bg|, |tile-set|, |preset|, |stick-style|, |veil-pdf|,
 %     |veil-face-pdf|, |back-color|, |back-bg|.
 %   \item[\cs{mjget}\marg{key}]
-%     Read back a dimension/string setting or the tile-set or stick-style name.
+%     Read back a dimension/string setting or the tile-set, preset, or stick-style name.
 %   \item[\cs{mjdeftileset}\marg{name}\marg{options}]
 %     Register a new tile set with |tile-pdf|, |bg-pdf|,
 %     |aspect-ratio|, and |page-map|.  A |page-map| may include custom
@@ -326,6 +327,29 @@ The Current Maintainer of this work is Muka Ngae.
 %   \item[\cs{mjdeftile}\marg{name}\marg{options}]
 %     Map a custom tile \texttt{c[\meta{name}]} to an existing tile
 %     (|alias=...|) or to a page in the active tile set (|page=...|).
+%     Optional |kind|, |suit|, and |rank| metadata describe its type for
+%     the tile classifiers.
+%   \item[Presets]
+%     The \texttt{preset} key (\texttt{none}, \texttt{riichi}, or \texttt{mcr})
+%     supplies layout defaults for tile set, \emph{Rest} base, centre-panel
+%     rows, counter display, and river capacity.  Use it as a package option,
+%     with \cs{mjsetup}, or as a top-level \texttt{mjtable} key
+%     (\S\ref{sec:presets}).
+%   \item[\cs{mjsuitof}\marg{tile}]
+%     Expandable single-tile suit query (|m|, |p|, |s|, |z|, |f|,
+%     |custom|, or |none|).
+%   \item[\cs{mjrankof}\marg{tile}]
+%     Expandable single-tile rank query (a digit or empty).
+%   \item[\cs{mjtypeof}\marg{tile}]
+%     Expandable single-tile type query (|suited|, |wind|, |dragon|,
+%     |flower|, |back|, |joker|, |custom|, or |none|).
+%   \item[\cs{mjtilelist}\marg{ex-mpsz}]
+%     Extract the comma-separated plain tile-name list, discarding visual
+%     modifiers.
+%   \item[\cs{mjmarkedtilelist}\marg{ex-mpsz}]
+%     Extract a comma-separated list of self-contained extended-MPSZ tile
+%     items that preserve lying, stacking, annotation, veil, and concealed
+%     quad markers.
 %   \item[\cs{mjesc}\marg{tex}]
 %     Escape to raw \TeX{} inside a tile string.
 %   \item[\cs{mjstick}\marg{value}]
@@ -439,6 +463,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \keyindex{ex-mpsz!digits@\texttt{1}--\texttt{9}}%
 % \keyindex{ex-mpsz!r@\texttt{r}}%
 % \keyindex{ex-mpsz!question@\texttt{?}}%
+% \keyindex{ex-mpsz!Jok@\texttt{Jok}}%
 % \keyindex{ex-mpsz!X@\texttt{X}}%
 % \keyindex{ex-mpsz!honours@\texttt{E}, \texttt{S}, \texttt{W}, \texttt{N}, \texttt{Wh}, \texttt{G}, \texttt{R}}%
 % \keyindex{ex-mpsz!red-honours@\texttt{rE}--\texttt{rR}}%
@@ -469,6 +494,7 @@ The Current Maintainer of this work is Muka Ngae.
 %           & \mjtiles[2.5em]{1m} & \mjtiles[2.5em]{2m} & \mjtiles[2.5em]{3m}
 %           & \mjtiles[2.5em]{4m} & \mjtiles[2.5em]{5m} & \mjtiles[2.5em]{6m}
 %           & \mjtiles[2.5em]{7m} & \mjtiles[2.5em]{8m} & \mjtiles[2.5em]{9m} \\
+%         \addlinespace[1pt]
 %         & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{1m}}
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{2m}}
@@ -484,6 +510,7 @@ The Current Maintainer of this work is Muka Ngae.
 %           & \mjtiles[2.5em]{1p} & \mjtiles[2.5em]{2p} & \mjtiles[2.5em]{3p}
 %           & \mjtiles[2.5em]{4p} & \mjtiles[2.5em]{5p} & \mjtiles[2.5em]{6p}
 %           & \mjtiles[2.5em]{7p} & \mjtiles[2.5em]{8p} & \mjtiles[2.5em]{9p} \\
+%         \addlinespace[1pt]
 %         & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{1p}}
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{2p}}
@@ -499,6 +526,7 @@ The Current Maintainer of this work is Muka Ngae.
 %           & \mjtiles[2.5em]{1s} & \mjtiles[2.5em]{2s} & \mjtiles[2.5em]{3s}
 %           & \mjtiles[2.5em]{4s} & \mjtiles[2.5em]{5s} & \mjtiles[2.5em]{6s}
 %           & \mjtiles[2.5em]{7s} & \mjtiles[2.5em]{8s} & \mjtiles[2.5em]{9s} \\
+%         \addlinespace[1pt]
 %         & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{1s}}
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{2s}}
@@ -524,6 +552,7 @@ The Current Maintainer of this work is Muka Ngae.
 %           & \mjtiles[2.5em]{3z} & \mjtiles[2.5em]{4z}
 %           & \mjtiles[2.5em]{5z} & \mjtiles[2.5em]{6z}
 %           & \mjtiles[2.5em]{7z} \\
+%          \addlinespace[1pt]
 %          & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{1z}}
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{2z}}
@@ -548,6 +577,7 @@ The Current Maintainer of this work is Muka Ngae.
 %           & \mjtiles[2.5em]{Aut} & \mjtiles[2.5em]{Win}
 %           & \mjtiles[2.5em]{Plu} & \mjtiles[2.5em]{Orc}
 %           & \mjtiles[2.5em]{Bam} & \mjtiles[2.5em]{Chr} \\
+%          \addlinespace[1pt]
 %          & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{Spr}}
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{Sum}}
@@ -560,16 +590,21 @@ The Current Maintainer of this work is Muka Ngae.
 %         \midrule
 %         \multicolumn{11}{@{}l}{\emph{Special tiles}} \\
 %         \addlinespace[2pt]
-%          & Name & {\scriptsize Back} & {\scriptsize \shortstack[c]{Ques-\\tion\\mark}}
-%           & \multicolumn{7}{c}{\scriptsize Custom Tile} \\
-%          & Notation & \hon{X} & \mjmpsz{?}
-%           & \multicolumn{7}{c}{\mjmpsz{c[...]}} \\
-%          & JP & \mjtiles[2.5em]{X} & \mjtiles[2.5em]{?}
-%           & \multicolumn{7}{c}{\scriptsize (Custom Tile)} \\
+%          & Name & {\scriptsize Back} & {\scriptsize Joker}
+%           & \multicolumn{2}{c}{\scriptsize Question-mark}
+%           & \multicolumn{5}{c}{\scriptsize Custom Tile} \\
+%          & Notation & \hon{X} & \hon{Jok}
+%           & \multicolumn{2}{c}{\mjmpsz{?}}
+%           & \multicolumn{5}{c}{\mjmpsz{c[...]}} \\
+%          & JP & \mjtiles[2.5em]{X} & \mjtiles[2.5em]{Jok}
+%           & \multicolumn{2}{c}{\mjtiles[2.5em]{?}}
+%           & \multicolumn{5}{c}{\scriptsize (Custom Tile)} \\
+%          \addlinespace[1pt]
 %          & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{X}}
-%           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{?}}
-%           & \multicolumn{7}{c}{\scriptsize (Custom Tile)} \\
+%           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{Jok}}
+%           & \multicolumn{2}{c}{{\mjsetup{tile-set=cn}\mjtiles[2.5em]{?}}}
+%           & \multicolumn{5}{c}{\scriptsize (Custom Tile)} \\
 %         \bottomrule
 %     \end{tabular}
 %     \mjsetup{tile-set=jp}
@@ -586,16 +621,57 @@ The Current Maintainer of this work is Muka Ngae.
 % accepted, including concealed quads such as \mjmpsz{Cq1f}, and mirror
 % the \pkg{mahjong-tiles} notation.
 %
-% The tile back is \hon{X}.  The question-mark tile \mjmpsz{?} is a
+% The tile back is \hon{X}, and the joker is \hon{Jok}.  The joker uses the
+% dedicated joker artwork of the active tile set (the \emph{baida} tile)
+% and is a standalone literal with no suit or rank; it follows veils,
+% lying/stacked styles, annotations, and \mjmpsz{CqJok} like any other
+% literal tile.  The question-mark tile \mjmpsz{?} is a
 % face-up unknown tile, distinct from the face-down back \hon{X}.  It
 % carries the normal tile frame and a pre-drawn question-mark face over
 % the active tile-set background, so it follows \texttt{tile-bg}, veils,
 % lying/stacked styles and \mjmpsz{Cq?} like any other tile.  A custom tile
 % set can override the face by mapping \texttt{?} in its \texttt{page-map}.
-% \begin{CodeExample}[Question-mark tile in both tile sets]
-%   \result{\mjtiles[2.5em]{1m?9m}\quad
-%     {\mjsetup{tile-set=cn}\mjtiles[2.5em]{1m?9m}}}
-%   \codesrc{\mjmpsz{1m?9m}}
+% \begin{CodeExample}[Joker and question-mark tiles in both tile sets]
+%   \result{\mjtiles[2.5em]{1mJok?9m}\quad
+%     {\mjsetup{tile-set=cn}\mjtiles[2.5em]{1mJok?9m}}}
+%   \codesrc{\mjmpsz{1mJok?9m}}
+% \end{CodeExample}
+%
+% \subsection{Unicode Tile Literals}\label{sec:unicode-literals}
+%
+% Under XeLaTeX and LuaLaTeX, the characters of the Unicode Mahjong Tiles
+% block (U+1F000--U+1F02B) may be used directly as tile literals in place
+% of their ASCII spellings; the source file must be UTF-8.  These
+% characters map to canonical ASCII names as follows:
+% \begin{center}
+% \small
+% \begin{tabular}{@{}ll@{}}
+% \toprule
+% Unicode & Canonical ASCII names \\
+% \midrule
+% U+1F000--U+1F003 & |1z|, |2z|, |3z|, |4z| (winds) \\
+% U+1F004, U+1F005, U+1F006 & |7z|, |6z|, |5z| (red, green, white dragons) \\
+% U+1F007--U+1F00F & |1m|--|9m| \\
+% U+1F010--U+1F018 & |1s|--|9s| \\
+% U+1F019--U+1F021 & |1p|--|9p| \\
+% U+1F022--U+1F029 & |Plu|, |Orc|, |Bam|, |Chr|, |Spr|, |Sum|, |Aut|, |Win| \\
+% U+1F02A, U+1F02B & |Jok|, |X| \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+% A trailing U+FE0F (VARIATION SELECTOR-16) immediately after a mapped
+% character is consumed silently, so emoji-style input works without an
+% \texttt{unknown-char} warning; a standalone U+FE0F is still reported as
+% an unknown character.  The extraction commands return canonical ASCII
+% names (for example, |\mjtilelist| of the four characters below yields
+% \texttt{1m,7z,Spr,Jok}), and the tile classifiers accept the same
+% Unicode characters.  pdfLaTeX and \texttt{latex} in DVI mode cannot
+% tokenize astral characters individually; keep the ASCII syntax there.
+% \begin{CodeExample}[Unicode tile literals render through the active tile set]
+%   \result{\mjtiles[2.5em]{🀇🀄🀦🀪}\quad
+%     {\mjsetup{tile-set=cn}\mjtiles[2.5em]{🀇🀄🀦🀪}}}
+%   \codesrc{\texttt{U+1F007, U+1F004, U+1F026, U+1F02A
+%     (canonical names: 1m, 7z, Spr, Jok)}}
 % \end{CodeExample}
 %
 % Every suited and honour tile has a red (\emph{aka}) counterpart:
@@ -607,8 +683,8 @@ The Current Maintainer of this work is Muka Ngae.
 % written as \val{0}: \mjmpsz{0m}, \mjmpsz{0p} and \mjmpsz{0s} are shorthand
 % for \mjmpsz{r5m}, \mjmpsz{r5p} and \mjmpsz{r5s}.  In the honour suit,
 % \mjmpsz{0z} is shorthand for \mjmpsz{r5z}---equivalently \mjmpsz{rWh}---the
-% red-dot White Dragon (Shiro Pochi).  Flowers and the tile back have no
-% red variants.
+% red-dot White Dragon (Shiro Pochi).  Flowers, the joker, and the tile
+% back have no red variants.
 %
 % \begin{table}[htpb]
 %     \centering
@@ -627,6 +703,7 @@ The Current Maintainer of this work is Muka Ngae.
 %           & \mjtiles[2.5em]{r1m} & \mjtiles[2.5em]{r2m} & \mjtiles[2.5em]{r3m}
 %           & \mjtiles[2.5em]{r4m} & \mjtiles[2.5em]{r5m} & \mjtiles[2.5em]{r6m}
 %           & \mjtiles[2.5em]{r7m} & \mjtiles[2.5em]{r8m} & \mjtiles[2.5em]{r9m} \\
+%         \addlinespace[1pt]
 %         & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{r1m}}
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{r2m}}
@@ -642,6 +719,7 @@ The Current Maintainer of this work is Muka Ngae.
 %           & \mjtiles[2.5em]{r1p} & \mjtiles[2.5em]{r2p} & \mjtiles[2.5em]{r3p}
 %           & \mjtiles[2.5em]{r4p} & \mjtiles[2.5em]{r5p} & \mjtiles[2.5em]{r6p}
 %           & \mjtiles[2.5em]{r7p} & \mjtiles[2.5em]{r8p} & \mjtiles[2.5em]{r9p} \\
+%         \addlinespace[1pt]
 %         & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{r1p}}
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{r2p}}
@@ -657,6 +735,7 @@ The Current Maintainer of this work is Muka Ngae.
 %           & \mjtiles[2.5em]{r1s} & \mjtiles[2.5em]{r2s} & \mjtiles[2.5em]{r3s}
 %           & \mjtiles[2.5em]{r4s} & \mjtiles[2.5em]{r5s} & \mjtiles[2.5em]{r6s}
 %           & \mjtiles[2.5em]{r7s} & \mjtiles[2.5em]{r8s} & \mjtiles[2.5em]{r9s} \\
+%         \addlinespace[1pt]
 %         & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{r1s}}
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{r2s}}
@@ -678,6 +757,7 @@ The Current Maintainer of this work is Muka Ngae.
 %           & \mjtiles[2.5em]{r3z} & \mjtiles[2.5em]{r4z}
 %           & \mjtiles[2.5em]{r5z} & \mjtiles[2.5em]{r6z}
 %           & \mjtiles[2.5em]{r7z} \\
+%          \addlinespace[1pt]
 %          & CN
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{r1z}}
 %           & {\mjsetup{tile-set=cn}\mjtiles[2.5em]{r2z}}
@@ -706,6 +786,7 @@ The Current Maintainer of this work is Muka Ngae.
 % ASCII letters, digits, or underscores.  Built-in tile names remain in
 % their own namespace: \texttt{c[E]} and \texttt{c[r5p]} are custom names,
 % not aliases for the built-in East or red five, unless explicitly mapped.
+% The built-in joker is \hon{Jok}; \texttt{c[joker]} is still a custom tile.
 % The marker and its delimiters are case-sensitive, so \texttt{c[...]} is
 % distinct from \texttt{Cq} and \texttt{Chr}.
 %
@@ -1031,13 +1112,15 @@ The Current Maintainer of this work is Muka Ngae.
 % \meta{anno-style-literal} & \bnfmeta{::=} \bnfmeta{\{} \meta{annotation} \bnfmeta{$\vert$} \meta{style}
 %                               \bnfmeta{$\vert$} \meta{gray-toggle} \bnfmeta{\}}\bnfmeta{*} \meta{literal} \\
 % \meta{literal}         & \bnfmeta{::=} \hon{E} \bnfmeta{$\vert$} \hon{S} \bnfmeta{$\vert$} \hon{W} \bnfmeta{$\vert$} \hon{N}
-%                               \bnfmeta{$\vert$} \hon{Wh} \bnfmeta{$\vert$} \hon{G} \bnfmeta{$\vert$} \hon{R} \bnfmeta{$\vert$} \hon{X} \bnfmeta{$\vert$} \texttt{?} \\
+%                               \bnfmeta{$\vert$} \hon{Wh} \bnfmeta{$\vert$} \hon{G} \bnfmeta{$\vert$} \hon{R} \bnfmeta{$\vert$} \hon{X} \bnfmeta{$\vert$} \hon{Jok} \bnfmeta{$\vert$} \texttt{?} \\
 %                        &    \bnfmeta{$\vert$} \hon{Spr} \bnfmeta{$\vert$} \hon{Sum} \bnfmeta{$\vert$} \hon{Aut} \bnfmeta{$\vert$} \hon{Win} \\
 %                        &    \bnfmeta{$\vert$} \hon{Plu} \bnfmeta{$\vert$} \hon{Orc} \bnfmeta{$\vert$} \hon{Bam} \bnfmeta{$\vert$} \hon{Chr} \\
 %                        &    \bnfmeta{$\vert$} \aka{rE} \bnfmeta{$\vert$} \aka{rS} \bnfmeta{$\vert$} \aka{rW} \bnfmeta{$\vert$} \aka{rN}
 %                               \bnfmeta{$\vert$} \aka{rWh} \bnfmeta{$\vert$} \aka{rG} \bnfmeta{$\vert$} \aka{rR} \\
-%                        &    \bnfmeta{$\vert$} \meta{custom-literal} \\
-% \meta{custom-literal}  & \bnfmeta{::=} \texttt{c[}\meta{name}\texttt{]} \\
+%                        &    \bnfmeta{$\vert$} \meta{custom-literal} \bnfmeta{$\vert$} \meta{unicode-literal} \\
+% \meta{custom-literal}  & \bnfmeta{::=} \hon{c[}\meta{name}\hon{]} \\
+% \meta{unicode-literal} & \bnfmeta{::=} a character from U+1F000--U+1F02B
+%                               (XeLaTeX/LuaLaTeX), optionally followed by U+FE0F \\
 % \meta{name}            & \bnfmeta{::=} \texttt{[A-Za-z]}
 %                               \bnfmeta{\{} \texttt{[A-Za-z0-9_]} \bnfmeta{\}}* \\
 % \meta{cq}              & \bnfmeta{::=} \csym{Cq} \meta{value} \meta{suit}
@@ -1056,6 +1139,9 @@ The Current Maintainer of this work is Muka Ngae.
 %                               \bnfmeta{$\vert$} \texttt{\textbackslash hspace*}\{\meta{dim}\} \\
 % \end{tabular}
 % \end{tcolorbox}
+%
+% Under XeLaTeX and LuaLaTeX, a \meta{literal} may also be a Unicode Mahjong
+% Tiles character; see \S\ref{sec:unicode-literals}.
 %
 % Decorations may appear in any order: \meta{annotation}, \meta{style}
 % and \meta{gray-toggle} are optional, repeatable prefixes of the following
@@ -1179,7 +1265,7 @@ The Current Maintainer of this work is Muka Ngae.
 %   Accepted keys are listed below (they match the package options,
 %   \S\ref{sec:package-options}).  Use \cs{mjget} to read back the
 %   current value of a readable dimension, \texttt{inline-align},
-%   \texttt{tile-set}, or \texttt{stick-style}.
+%   \texttt{tile-set}, \texttt{preset}, or \texttt{stick-style}.
 %   The \cs{mjsetup} assignments are local to the current \TeX{} group;
 %   \texttt{mjtable} is such a group and sets \texttt{tiles.face-background}
 %   from its own key (default true), so a package-level \texttt{tile-bg=false}
@@ -1214,15 +1300,14 @@ The Current Maintainer of this work is Muka Ngae.
 %   Manual upward baseline shift expression applied to \cs{mjtiles} output
 %   (initial \texttt{0pt}).  A negative value lowers the tiles.  The
 %   expression is evaluated at each use, so relative units follow the
-%   current font.  In legacy \texttt{math} mode (the default) this is the
-%   only extra shift; in \texttt{auto} mode it is added as a fine-tune on
-%   top of the automatic placement.  When the evaluated shift is exactly
+%   current font.  In the default \texttt{auto} mode it is added as a
+%   fine-tune on top of the automatic placement; in legacy \texttt{math}
+%   mode it is the only extra shift.  When the evaluated shift is exactly
 %   \texttt{0pt}, no shift is applied; otherwise each tile is raised
 %   individually so line breaking and fills between tiles remain intact.
-%   Readable via \cs{mjget}.  For legacy
-%   manual CJK alignment with the default math-axis baseline
-%   placement, use for example \cs{mjsetup}\{inline-height=0.95em,
-%   inline-raise=0.12em\}.
+%   Readable via \cs{mjget}.  To restore the legacy math-axis baseline
+%   placement, use for example \cs{mjsetup}\{inline-align=math,
+%   inline-height=0.95em, inline-raise=0.12em\}.
 %
 % \end{function}
 %
@@ -1232,21 +1317,19 @@ The Current Maintainer of this work is Muka Ngae.
 %     \texttt{inline-align} = \texttt{math} \textbar{} \texttt{auto}
 %   \end{syntax}
 %   Selects the vertical alignment mode for inline \cs{mjtiles} output.
-%   \texttt{math} (initial and legacy default) uses the
-%   legacy centred \texttt{align=c}-style placement, with \texttt{inline-raise}
-%   as the only extra shift.  \texttt{auto} computes a font-relative
-%   placement at each \cs{mjtiles} call from the effective tile height, the
-%   evaluated \texttt{inline-drop} depth, and the evaluated
-%   \texttt{inline-raise} manual offset: the tile bottom is placed
-%   \texttt{inline-drop} below the baseline, shifted upward by
-%   \texttt{inline-raise}.  When the resulting shift is nonzero, each tile
-%   is raised individually (rather than the whole run being boxed), so
-%   separators such as \mjmpsz{//} and normal line breaks keep working.
-%   For inline CJK text, use \cs{mjsetup}\{inline-align=auto\} (with the
-%   default \texttt{inline-drop=0.1em}).  The manual examples and localisation
-%   guides use \texttt{inline-height=3ex} to match the illustrated tile scale;
-%   \texttt{inline-height=0.95em} gives a more compact inline height.  Record
-%   tables (\texttt{mjrecord}) and
+%   \texttt{auto} (initial and default) computes a font-relative placement
+%   at each \cs{mjtiles} call from the effective tile height, the evaluated
+%   \texttt{inline-drop} depth, and the evaluated \texttt{inline-raise}
+%   manual offset: the tile bottom is placed \texttt{inline-drop} below the
+%   baseline, shifted upward by \texttt{inline-raise}.  When the resulting
+%   shift is nonzero, each tile is raised individually (rather than the
+%   whole run being boxed), so separators such as \mjmpsz{//} and normal
+%   line breaks keep working.  \texttt{math} selects the legacy centred
+%   \texttt{align=c}-style placement, with \texttt{inline-raise} as the only
+%   extra shift and \texttt{inline-drop} ignored.
+%   The initial \texttt{inline-height} is \texttt{3ex} to match the
+%   illustrated tile scale; \texttt{inline-height=0.95em} gives a more
+%   compact inline height.  Record tables (\texttt{mjrecord}) and
 %   \cs{mjhand} do not apply inline alignment.  Readable via \cs{mjget}.
 %
 % \end{function}
@@ -1437,7 +1520,8 @@ The Current Maintainer of this work is Muka Ngae.
 %   (evaluated at the current font size), the dimension keys
 %   \texttt{display-height}, \texttt{inter-tile-skip}, and \texttt{stack-gap},
 %   the alignment mode \texttt{inline-align} (\texttt{math} or \texttt{auto}),
-%   the tile-set name \texttt{tile-set}, and the stick style
+%   the tile-set name \texttt{tile-set}, the preset name \texttt{preset},
+%   and the stick style
 %   \texttt{stick-style} (\texttt{center} or \texttt{ends}); surrounding
 %   spaces in \meta{key} are ignored.
 %   Boolean keys (\texttt{tile-bg}) and file-name keys (\texttt{veil-pdf},
@@ -1514,7 +1598,7 @@ The Current Maintainer of this work is Muka Ngae.
 %   \mjmpsz{rE}, \mjmpsz{rS}, \mjmpsz{rW}, \mjmpsz{rN}, \mjmpsz{rWh}, \mjmpsz{rG}, \mjmpsz{rR} are aliases for the matching honours),
 %   \mjmpsz{Spr}, \mjmpsz{Sum}, \mjmpsz{Aut}, \mjmpsz{Win}, \mjmpsz{Plu}, \mjmpsz{Orc}, \mjmpsz{Bam}, \mjmpsz{Chr} (Flowers;
 %   \mjmpsz{1f}--\mjmpsz{8f} are accepted aliases),
-%   \mjmpsz{X} (back), and \mjmpsz{?} (optional override for the
+%   \mjmpsz{X} (back), \mjmpsz{Jok} (joker), and \mjmpsz{?} (optional override for the
 %   question-mark face; if omitted, the shipped question-mark face is used).
 %   In addition to the built-in names, custom keys must use the
 %   \texttt{c[name]} wrapper, for example \texttt{c[joker]=17}; the
@@ -1533,8 +1617,9 @@ The Current Maintainer of this work is Muka Ngae.
 %   you ship in \texttt{page-map}---unlisted names fall back to placeholders.
 %
 %   When |page-map| is omitted, the built-in order places normal tiles
-%   before red tiles.  Flowers and the tile back have normal artwork only;
-%   the \texttt{<\ldots>} veil is applied to the normal artwork page.
+%   before red tiles, followed by the joker page.  Flowers, the joker, and
+%   the tile back have normal artwork only; the \texttt{<\ldots>} veil is
+%   applied to the normal artwork page.
 %
 %   \medskip
 %   \noindent\textbf{Aspect ratio}
@@ -1619,16 +1704,30 @@ The Current Maintainer of this work is Muka Ngae.
 %       that the \texttt{page} binding belongs to.  It may only be used
 %       together with \texttt{page}; omitting it uses the active tile set.
 %       The tile set must already be registered with \cs{mjdeftileset}.
+%     \item[\texttt{kind}] (optional) Logical type of a page-mapped
+%       custom tile: |suited|, |wind|, |dragon|, |flower|, |joker|, or |custom|.
+%       Used by \cs{mjsuitof}, \cs{mjrankof},
+%       and \cs{mjtypeof}.  When omitted, |suit| and |rank| imply the
+%       kind; with neither key the kind is |custom|.
+%     \item[\texttt{suit}] (optional) MPSZ suit of a custom tile:
+%       |m|, |p|, |s|, |z|, or |f| (for a flower).  For a standard tile,
+%       give it together with \texttt{rank}.
+%     \item[\texttt{rank}] (optional) Rank for a standard custom tile:
+%       |1|--|9| for |m|/|p|/|s|, and |1|--|7| for |z|
+%       (|1|--|4| winds, |5|--|7| dragons).
 %   \end{description}
 %   |alias| and |page| are mutually exclusive.  Repeating a declaration
 %   replaces the previous mapping kind and emits a
 %   \texttt{tile/redefined} warning.  A bare custom name in a custom stack
 %   top (for example |5[joker]5p|) is rejected with
 %   \texttt{parse/custom-tile-needs-wrapper}; write |5[c[joker]]5p|
-%   instead.
+%   instead.  Metadata describes a page-mapped custom tile and is ignored
+%   when the same name is declared as an alias; aliases inherit the
+%   target's classification instead.
+% \end{function}
 %
-%   \medskip
-%   \noindent\textbf{Examples:}
+% \medskip
+% \noindent\textbf{Examples:}
 % \begin{CodeExample}[Mapping a custom tile to a built-in tile]
 %   \result{\mjdeftile{docalias}{alias=r5m}%
 %     \mjtiles[3ex]{1m c[docalias] 9p}}
@@ -1647,7 +1746,16 @@ The Current Maintainer of this work is Muka Ngae.
 %   \codesrc{\texttt{\string\mjdeftile\{docsetpage\}\{page=17, tile-set=jp\}\\
 %     \string\mjtiles\{7p c[docsetpage] 9p\}}}
 % \end{CodeExample}
-% \end{function}
+% \begin{CodeExample}[Custom tile metadata]
+%   \result{\mjdeftile{docmeta4}{page=4, suit=m, rank=4}%
+%     \mjtiles[3ex]{c[docmeta4]}\quad
+%     \mjsuitof{c[docmeta4]}/\mjrankof{c[docmeta4]}/\mjtypeof{c[docmeta4]}}
+%   \codesrc{\texttt{\string\mjdeftile\{docmeta4\}\{page=4, suit=m, rank=4\}\\
+%     \string\mjtiles\{c[docmeta4]\}\quad
+%     \string\mjsuitof\{c[docmeta4]\}/%
+%     \string\mjrankof\{c[docmeta4]\}/%
+%     \string\mjtypeof\{c[docmeta4]\}}}
+% \end{CodeExample}
 %
 % \medskip
 % \noindent\textbf{Custom-tile mapping rules.}
@@ -1661,6 +1769,68 @@ The Current Maintainer of this work is Muka Ngae.
 % \texttt{c[...]} input is reported with \texttt{parse/*} diagnostics and
 % does not abort the document.
 %
+% \subsection{Tile Inspection}
+% \label{sec:inspection}
+%
+% \begin{function}{\mjsuitof, \mjrankof, \mjtypeof}
+% \keyindex{mjsuitof@\cs{mjsuitof}}
+% \keyindex{mjrankof@\cs{mjrankof}}
+% \keyindex{mjtypeof@\cs{mjtypeof}}
+%  \begin{syntax}
+%     \cs{mjsuitof} \marg{tile} \quad
+%     \cs{mjrankof} \marg{tile} \quad
+%     \cs{mjtypeof} \marg{tile}
+%   \end{syntax}
+%   Expandable queries for a single tile.  They accept the normal MPSZ
+%   spellings, literal aliases such as \mjmpsz{Wh} or \mjmpsz{Spr}, red
+%   variants such as \mjmpsz{0p} or \mjmpsz{r5s}, and custom tiles such as
+%   \texttt{c[joker]} or an alias declared with \cs{mjdeftile}.
+%   \cs{mjsuitof} returns |m|, |p|, |s|, |z|, |f|, |custom|, or |none|;
+%   \cs{mjrankof} returns the rank digit or nothing; \cs{mjtypeof} returns
+%   |suited|, |wind|, |dragon|, |flower|, |back|, |joker|, |custom|, or |none|.
+%   A red tile classifies like its ordinary
+%   counterpart.  Input that is not exactly one recognised tile (for
+%   example |5m6m|) returns |none| for suit and type and nothing for rank.
+%   Custom page-mapped tiles use the optional |kind|, |suit|, and |rank|
+%   metadata of \cs{mjdeftile}; without metadata they classify as
+%   |custom|.
+% \begin{CodeExample}[Tile classifiers]
+%   \result{\mjsuitof{5m}\quad \mjrankof{r5p}\quad \mjtypeof{Wh}\quad \mjsuitof{Spr}}
+%   \codesrc{\texttt{\string\mjsuitof\{5m\}\quad
+%     \string\mjrankof\{r5p\}\quad
+%     \string\mjtypeof\{Wh\}\quad
+%     \string\mjsuitof\{Spr\}}}
+% \end{CodeExample}
+% \end{function}
+%
+% \begin{function}{\mjtilelist, \mjmarkedtilelist}
+% \keyindex{mjtilelist@\cs{mjtilelist}}
+% \keyindex{mjmarkedtilelist@\cs{mjmarkedtilelist}}
+%  \begin{syntax}
+%    \cs{mjtilelist} \marg{ex-mpsz} \quad
+%    \cs{mjmarkedtilelist} \marg{ex-mpsz}
+%  \end{syntax}
+%   {\sloppy
+%   Extract the tiles of an extended MPSZ string without typesetting
+%   boxes.  \cs{mjtilelist} returns a comma-separated list of plain tile
+%   names and discards visual modifiers (lying, stacking, annotations,
+%   grey veils, concealed-quad markers, and spacing).  \cs{mjmarkedtilelist}
+%   returns a comma-separated list of self-contained extended-MPSZ items
+%   that keep those markers; each item is brace-protected so a comma inside
+%   an annotation does not split the list.  Both commands use the same
+%   tokenizer as \cs{mjtiles}, are protected (not expandable), and keep the
+%   tile spelling produced by the tokenizer (for example \mjmpsz{0m} becomes
+%   \mjmpsz{r5m}, and Unicode tile characters become canonical ASCII names).
+%   A concealed quad is one tile item; the top tile of a custom stack is
+%   kept as that tile's style marker.\par}
+% \begin{CodeExample}[Tile list extraction]
+%   \result{\mjtilelist{-"A"1m<2p>3s}\quad
+%     \mjmarkedtilelist{-"A"1m<2p>3s}}
+%   \codesrc{\texttt{\string\mjtilelist\{}\mjmpsz{-"A"1m<2p>3s}\texttt{\}\quad
+%     \string\mjmarkedtilelist\{}\mjmpsz{-"A"1m<2p>3s}\texttt{\}}}
+% \end{CodeExample}
+% \end{function}
+%
 % \subsection{Package Options}
 % \label{sec:package-options}
 %
@@ -1668,14 +1838,16 @@ The Current Maintainer of this work is Muka Ngae.
 % \begin{verbatim}
 % \usepackage[inline-height=4ex]{mahjongkit}
 % \usepackage[inline-raise=0.12em]{mahjongkit}
-% \usepackage[inline-height=0.95em, inline-align=auto]{mahjongkit}
-% \usepackage[inline-align=auto, inline-drop=0.1em]{mahjongkit}
+% \usepackage[inline-height=0.95em]{mahjongkit}
+% \usepackage[inline-height=3ex, inline-align=math]{mahjongkit}
 % \usepackage[inline-height=3ex, display-height=6ex]{mahjongkit}
 % \usepackage[display-height=6ex]{mahjongkit}
 % \usepackage[inter-tile-skip=1pt]{mahjongkit}
 % \usepackage[stack-gap=2pt]{mahjongkit}
 % \usepackage[tile-bg]{mahjongkit}
 % \usepackage[tile-set=cn]{mahjongkit}
+% \usepackage[preset=riichi]{mahjongkit}
+% \usepackage[preset=mcr]{mahjongkit}
 % \usepackage[stick-style=ends]{mahjongkit}
 % \usepackage[back-color=red]{mahjongkit}
 % \end{verbatim}
@@ -1686,7 +1858,8 @@ The Current Maintainer of this work is Muka Ngae.
 % At runtime, every option key can also be set via \cs{mjsetup}:
 % \begin{verbatim}
 % \mjsetup{inline-height=4ex, inter-tile-skip=1pt, tile-bg=true}
-% \mjsetup{inline-height=0.95em, inline-align=auto}
+% \mjsetup{inline-height=0.95em}
+% \mjsetup{preset=mcr}               % switch layout preset locally
 % \mjsetup{stick-style=ends}         % dots at both stick ends
 % \mjsetup{back-color=red}          % recolour the tile back
 % \mjsetup{back-bg=my-back.pdf}
@@ -1844,8 +2017,6 @@ The Current Maintainer of this work is Muka Ngae.
 %      \act{C} \bnfmeta{$\vert$} \act{P}
 %      \bnfmeta{$\vert$} \act{K} \bnfmeta{$\vert$} \act{R}
 %      \bnfmeta{$\vert$} \act{T}
-%      \bnfmeta{$\vert$} \act{f}\meta{n}
-%      \qquad\text{(draw/claim)}
 %      \bnfmeta{$\vert$} \act{K} \bnfmeta{$\vert$} \act{f}
 %      \bnfmeta{$\vert$} \act{n}
 %      \bnfmeta{$\vert$} \act{x}
@@ -1863,17 +2034,12 @@ The Current Maintainer of this work is Muka Ngae.
 % special entries, not actions: \act{V} marks tsumogiri and \act{\_}
 % leaves a cell blank.
 %
-% A flower drawn and replaced immediately may be marked with the optional
-% count form \act{f}\meta{n}|@| (for example \act{f1}|@| or \act{f2}|@|) in
-% the Draw entry before the replacement tile; the mark renders the
-% localised |mark/record/flower| label and appends \meta{n} when it is
-% greater than one.  Writing only the replacement tile in the Draw cell of
-% the turn's normal column is also valid.  The bare lower-case form
-% \act{f}|@| marks a flower tile exposed from the standing hand in a
-% Discard entry and is valid only in discard marks; a bare |f| prefix in a
-% Draw entry warns with |record/flower-mark-position| and draws no mark.
-% Invalid \act{f}\meta{n}|@| counts (zero, non-numeric, or over-long) warn
-% with |record/invalid-flower-count| and emit nothing.
+% A flower drawn and replaced immediately is recorded by writing only the
+% replacement tile in the Draw cell of the turn's normal column; no mark is
+% used.  The bare lower-case form \act{f}|@| marks a flower tile exposed
+% from the standing hand in a Discard entry and is valid only in discard
+% marks; a bare |f| prefix in a Draw entry warns with
+% |record/flower-mark-position| and draws no mark.
 % \act{n}|@| marks north extraction (nuki)
 % in a Discard entry.  Both \act{f} and \act{n} occupy their own column,
 % with the exposed tile in the Discard row and the mark in the discard
@@ -1902,7 +2068,7 @@ The Current Maintainer of this work is Muka Ngae.
 %   title={\small A mahjong hand record at a glance}]
 %   A four-row play-by-play record charts one player's tiles by column:
 %   four main rows (Deal, Draw, Discard, Final) plus two marker rows
-%   (draw/call and discard).  ``Four-row'' counts the main rows only; with
+%   (draw and discard).  ``Four-row'' counts the main rows only; with
 %   the markers the record shows six rows.  A column is one timeline
 %   position that may hold both the player's draw or call and the following
 %   discard; pad skipped columns with \texttt{\_} in the data to show them
@@ -1910,7 +2076,7 @@ The Current Maintainer of this work is Muka Ngae.
 %   \begin{enumerate}
 %     \item \textbf{Deal} --- starting hand: 13~tiles for a non-dealer,
 %       14~for the dealer.
-%     \item \textbf{Draw / call markers} --- marks such as Chii, Pon, Kan
+%     \item \textbf{Draw markers} --- marks such as Chii, Pon, Kan
 %       (including concealed kan), Ron or Tsumo annotating the tile below.
 %       Text marks default to romanised Japanese and can be localised via
 %       \texttt{mark/record/*}.
@@ -1932,7 +2098,7 @@ The Current Maintainer of this work is Muka Ngae.
 %       discards first, so the dealer\textquoteright s first Draw cell is
 %       blank (use \texttt{\_} in the data).
 %     \item On a Chii, Pon or Kan call, the caller writes the mark in the
-%       \textbf{draw / call marker} row and the claimed tile in the
+%       \textbf{draw marker} row and the claimed tile in the
 %       \textbf{Draw} row; if the recorded player is skipped, leave that
 %       column blank (use \texttt{\_} in the data).
 %     \item After declaring riichi, the tile discarded immediately receives
@@ -1941,7 +2107,7 @@ The Current Maintainer of this work is Muka Ngae.
 %       marks an open kan (with the claimed tile in the Draw row and the
 %       Kan mark above it); in the \textbf{Discard} entry, \act{K}|@| marks
 %       a concealed or added kan (with the tile in the Discard row and the
-%       Kan mark below it).  Leave the other row of the action column blank
+%       Kan mark below it).  Leave the other row of the draw column blank
 %       (use \texttt{\_} in the data); the following column records the
 %       rinshan draw and the subsequent discard.
 %     \item When a drawn flower is replaced immediately, keep the turn's
@@ -1995,13 +2161,12 @@ The Current Maintainer of this work is Muka Ngae.
 % \toprule
 % Mark & Meaning & Configure key \\
 % \midrule
-% \multicolumn{3}{@{}l}{\textbf{\small Action marks (draw / call / win)}} \\
+% \multicolumn{3}{@{}l}{\textbf{\small Draw marks (draw / call / win)}} \\
 % \act{C}\sep{@} & Chii (claim a tile to form a sequence) & \texttt{mark/record/chii} \\
 % \act{P}\sep{@} & Pon (claim a tile to form a triplet)   & \texttt{mark/record/pon} \\
 % \act{K}\sep{@} & Open kan (daiminkan, in Draw)           & \texttt{mark/record/kan} \\
 % \act{R}\sep{@} & Ron (win by claiming a discard)        & \texttt{mark/record/ron} \\
 % \act{T}\sep{@} & Tsumo (self-draw win)                  & \texttt{mark/record/tsumo} \\
-% \act{f}\meta{n}\sep{@} & Immediate flower replacement count (Draw; count shown when $n>1$) & \texttt{mark/record/flower} \\
 % \midrule
 % \multicolumn{3}{@{}l}{\textbf{\small Discard marks}} \\
 % \act{K}\sep{@} & Concealed or added kan (ankan/kakan, in Discard) & \texttt{mark/record/kan} \\
@@ -2069,10 +2234,7 @@ The Current Maintainer of this work is Muka Ngae.
 %   Discard marks: |K| (concealed/added kan), |f| (flower exposed from
 %   hand, discard only), |n| (north extraction), |x| (dealt in),
 %   |t| (tenpai), |td| (tenpai declined), |t1| (one-shanten),
-%   |t2| (two-shanten), |ri| (riichi).  The flower mark may also carry a
-%   replacement count |f|\meta{n} (for example |f2|; the count is shown
-%   when greater than one; invalid counts warn with
-%   |record/invalid-flower-count|).
+%   |t2| (two-shanten), |ri| (riichi).
 %   Special entries: |V| (tsumogiri), |_| (blank).
 %   All marks are configured via the \texttt{mark/record/*} keys of
 %   \cs{mjsetlocale} (including |flower| and |nuki|) or a record's local
@@ -2120,8 +2282,8 @@ The Current Maintainer of this work is Muka Ngae.
 %   keep their current value; repeated calls merge.  Unknown and bare keys
 %   warn and are ignored.
 %
-%   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}
-%     >{\raggedright\arraybackslash}X@{}}
+%   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}
+%     >{\raggedright\arraybackslash}p{0.63\linewidth}@{}}
 %   \toprule
 %   Key family & Keys and English defaults \\
 %   \midrule
@@ -2149,7 +2311,7 @@ The Current Maintainer of this work is Muka Ngae.
 %     \texttt{cont}, \texttt{bet}, \texttt{rest} label + non-breaking
 %     space + number \\
 %   \bottomrule
-%   \end{tabularx}
+%   \end{tabular}
 %
 %   {\sloppy The old \cs{mjsettablenames} setter remains available as a compatibility
 %   wrapper for the tabular panel label family; new documents should prefer
@@ -2177,7 +2339,8 @@ The Current Maintainer of this work is Muka Ngae.
 % \begin{mjrecord}
 %   deal    = 1246m266p2237s1z3z,
 %   draw    = {4m, 7p, 5m, 9m, V, 6m, V, V, 2s, 2z, V, C@3m, V, 3s, 5p},
-%   discard = {1z, 3p, 3z, 2p, 1p, 6p, 1z, 2p, 9s, 7s, 9m, t1@6m, 9m, td@2z},
+%   discard = {1z, 3p, 3z, 2p, 1p, 6p, 1z, 2p, 9s, 7s, 9m,
+%              t1@6m, 9m, td@2z},
 %   final   = 4r56m67p22233s/"Tsumo"5p/-324m,
 %   tiles   = {height=4ex},
 %   layout  = {columns=15},
@@ -2327,9 +2490,10 @@ The Current Maintainer of this work is Muka Ngae.
 %   \string\end\{mjtable\}
 %  \end{syntax}
 %   Typesets a complete top-view table diagram: three or four hands,
-%   melds, discard rivers, a central information panel, and optional
-%   scaling.  Its body is the key--value list; line breaks and blank lines
-%   are ignored, and the table is typeset in a local group.
+%   melds, discard rivers, optional declaration badges, a central
+%   information panel, and optional scaling.  Its body is the key--value
+%   list; line breaks and blank lines are ignored, and the table is
+%   typeset in a local group.
 %
 %   Seats are given relative to the viewer, counterclockwise:
 %   \texttt{self} (bottom), \texttt{next} (right, the player after self),
@@ -2394,9 +2558,74 @@ The Current Maintainer of this work is Muka Ngae.
 % \end{mjtable}
 % \end{verbatim}
 %
+% \subsection{Presets}
+% \label{sec:presets}
+%
+% The \texttt{preset} key selects a small set of presentation defaults for
+% a common rule family.  It is accepted as a package option
+% (\S\ref{sec:package-options}), with \cs{mjsetup}, and as a top-level
+% \texttt{mjtable} key.  Accepted values are \texttt{none} (the default),
+% \texttt{riichi}, and \texttt{mcr}; an unknown value is a package error.
+% Presets choose layout defaults only: they do not validate hands, score
+% points, or implement rule-specific terminology (that remains the job of
+% \cs{mjsetlocale}).
+%
+% Explicit keys always beat the preset, regardless of their order in
+% \texttt{mjtable}; for example, both
+% \texttt{preset=mcr, tiles=\{set=jp\}} and
+% \texttt{tiles=\{set=jp\}, preset=mcr} use the Japanese tile set.
+% \cs{mjget}\{preset\} reports the active preset, and
+% \cs{mjget}\{tile-set\} reports the resolved tile set.
+%
+% \medskip
+% \noindent\small
+% \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+% \toprule
+% behaviour & \texttt{riichi} & \texttt{mcr} \\
+% \midrule
+% default tile set & \texttt{jp} & \texttt{cn} \\
+% \texttt{rest.base=auto} & 136 (108 with \texttt{players=3}) & 144 (flowers included) \\
+% \texttt{panel.rows=auto} & round, dora (five slots), ura when indicators are given, then kyoutaku/honba stacked left and the tile-back remaining count right & round and the tile-back remaining count when \texttt{rest} is given; honba, kyoutaku, dora, and ura hidden \\
+% \texttt{panel.counter-display} default & \texttt{sticks} & \texttt{numbers} \\
+% \texttt{table.river-rows=auto} & 3 rows of 6 & 4 rows of 6 \\
+% flowers and deposits & flowers allowed but not required; existing riichi stick and deposit-stack behavior & flowers counted in \emph{Rest}; no riichi requirement; an empty deposit stack draws nothing \\
+% \bottomrule
+% \end{tabularx}
+%
+% \medskip
+% Under the \texttt{riichi} preset the centre panel uses a compact vertical
+% layout: \emph{round}, the dora indicator row (always five slots, padded
+% with tile backs), the optional ura-dora row (five slots), then a status
+% block with kyoutaku above honba on the left, a vertical rule, and a
+% tile-back marker followed by the remaining tile count on the right.  The
+% dora and remaining-count markers are always shown by its \texttt{auto}
+% panel; the ura-dora row appears when \texttt{uradora-indicators} is given.
+% In stick mode both enabled counters are drawn stacked even when their
+% value is zero.  The \texttt{mcr} preset keeps the same compact stacking
+% order for its visible rows (round and, when \texttt{rest} is given, the
+% tile-back remaining-count marker).  The compact remaining-count marker
+% does not print the \texttt{format/table/rest} label text; that template
+% still applies to the non-compact panel and custom text.  With
+% \texttt{preset=none} the historical row order is retained (dora/ura above
+% the round line, counter row below), with kyoutaku and honba sharing one
+% row there.
+%
+% \medskip
+% With \texttt{preset=none} the historical defaults are retained: the
+% \texttt{jp} tile set, 136/108 \emph{Rest} fallback, the existing
+% \texttt{panel.rows=auto} behaviour, numeric counter display, and the
+% legacy rule that \texttt{tile-set=cn} permits a four-row river.  An
+% explicit \texttt{panel.counter-display}, \texttt{rest.base},
+% \texttt{panel.rows}, \texttt{table.river-rows}, or \texttt{tiles.set}
+% always overrides the preset.  In a table, \texttt{panel.rows=auto}
+% under \texttt{mcr} intentionally hides dora/ura and counter rows even
+% when data is supplied; use an explicit \texttt{panel.rows} list to show
+% them.
+%
 % \subsection{Key reference}
 % \label{sec:mjtabletop-keys}
 %
+% \keyindex{preset@\texttt{preset}}%
 % \keyindex{self-wind@\texttt{self-wind}}%
 % \keyindex{players@\texttt{players}}%
 % \keyindex{first-dealer-marker@\texttt{first-dealer-marker}}%
@@ -2425,10 +2654,11 @@ The Current Maintainer of this work is Muka Ngae.
 % \keyindex{hand-muted@\texttt{hand-muted}}%
 % \keyindex{hand-count@\texttt{hand-count}}%
 % \keyindex{riichi@\texttt{riichi}}%
+% \keyindex{declare@\texttt{declare}}%
 %
-% Every \meta{ex-MPSZ} field in the reference below accepts the
-% question-mark tile \mjmpsz{?} as a face-up unknown tile (counted as one
-% tile; see Section~\ref{sec:tiles}).  The \texttt{mjtable} environment
+% Every \meta{ex-MPSZ} field in the reference below accepts the joker
+% \mjmpsz{Jok} and the question-mark tile \mjmpsz{?} as a face-up unknown
+% tile (each counted as one tile; see Section~\ref{sec:tiles}).  The \texttt{mjtable} environment
 % keys are listed first, followed by the
 % per-seat keys accepted by \texttt{self}, \texttt{next},
 % \texttt{opposite} and \texttt{prev}.  Complete examples are given in
@@ -2442,6 +2672,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \toprule
 % key & type (default) & meaning \\
 % \midrule
+% \texttt{preset} & \texttt{none}/\allowbreak\texttt{riichi}/\allowbreak\texttt{mcr} (\texttt{none}) & layout preset; see Section~\ref{sec:presets} \\
 % \texttt{self-wind} & wind (\texttt{east}) & wind of \texttt{self} (bottom); \texttt{east}/\texttt{south}/\texttt{west}/\texttt{north} \\
 % \texttt{players} & integer (\texttt{4}) & 4, or 3 for sanma (North seat empty) \\
 % \texttt{first-dealer-marker} & \texttt{auto}/\allowbreak\texttt{none}/\allowbreak seat (none) & first-dealer marker; accepts \texttt{self}, \texttt{next}, \texttt{opposite}, \texttt{prev}, \texttt{auto}, or \texttt{none} \\
@@ -2450,9 +2681,9 @@ The Current Maintainer of this work is Muka Ngae.
 % \texttt{dora-indicators}, \texttt{uradora-indicators} & tiles (none) & dora / ura-dora indicators, at most five each \\
 % \texttt{dice} & faces (none) & comma-separated die faces (1--6) at the current dealer's right; each die is placed cumulatively from the corner inward \\
 % \texttt{stick-stack} & \texttt{auto}/\allowbreak\texttt{none}/\allowbreak group (\texttt{auto}) & point-stick stack above the dealer's dice (and wind plate if it shares the corner); group keys \texttt{riichi-sticks}, \texttt{honba-sticks} take \texttt{auto}, \texttt{none}, or a non-negative integer \\
-% \texttt{rest} & group (\texttt{base=auto}) & \emph{Rest} tile base; \texttt{auto} uses 136 (108 in sanma) \\
+% \texttt{rest} & group (\texttt{base=auto}) & \emph{Rest} tile base; \texttt{auto} uses 136 (108 in sanma), or the preset base (144 for \texttt{mcr}) \\
 % \texttt{tiles} & group & \texttt{set}, \texttt{height}, \texttt{face-background}, \texttt{back-color} or \texttt{back-image} (give only one of the two back settings) \\
-% \texttt{table} & group & \texttt{background}, \texttt{fit=\{width=\dots\}} or \texttt{fit=\{scale=\dots\}} (give only one), \texttt{outer-label-layout=natural\textbar band}, and \texttt{flower-placement=hand\textbar river} \\
+% \texttt{table} & group & \texttt{background}, \texttt{fit=\{width=\dots\}} or \texttt{fit=\{scale=\dots\}} (give only one), \texttt{outer-label-layout=natural\textbar band}, \texttt{flower-placement=hand\textbar river}, and \texttt{river-rows=auto\textbar 3\textbar 4} \\
 % \texttt{panel} & group & \texttt{background}, \texttt{foreground}, \texttt{rows=auto\textbar\{\dots\}}, \texttt{text=\dots}, \texttt{round-text=\dots}, and \texttt{counter-display=numbers\textbar sticks} \\
 % \texttt{self}, \texttt{next}, \texttt{opposite}, \texttt{prev} & key--value & per-seat data, relative to \texttt{self-wind} (below) \\
 % \bottomrule
@@ -2475,6 +2706,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \texttt{hand-muted} & boolean (\texttt{false}) & grey a revealed hand \\
 % \texttt{hand-count} & \texttt{auto} or integer (\texttt{auto}) & tile-back count for a hidden hand; \texttt{auto} is 13 minus three per meld \\
 % \texttt{riichi}     & boolean (\texttt{false}) & draw the riichi stick \\
+% \texttt{declare}    & text (none) & declaration badge near this seat (arbitrary TeX; empty draws nothing) \\
 % \bottomrule
 % \end{tabularx}
 %
@@ -2498,8 +2730,9 @@ The Current Maintainer of this work is Muka Ngae.
 %     row~4 with the Chinese MCR set), and extending to the player's right.
 %     Use \texttt{table.flower-placement=hand} to keep flowers in the seat's
 %     hand block instead.
-%   \item \texttt{rest.base=auto} uses 136, or 108 for \texttt{players=3}.
-%     \emph{Rest} subtracts revealed seats' concealed tiles (or
+%   \item \texttt{rest.base=auto} uses 136, or 108 for \texttt{players=3};
+%     with \texttt{preset=mcr} it uses 144.  \emph{Rest} subtracts revealed
+%     seats' concealed tiles (or
 %     \texttt{hand-count} for hidden hands), melds, rivers, flowers, and
 %     the first five listed \texttt{dora-indicators} and
 %     \texttt{uradora-indicators}; padding tile backs and extra indicators
@@ -2516,9 +2749,18 @@ The Current Maintainer of this work is Muka Ngae.
 %     \texttt{kyoutaku} the \emph{Bet} line (in stick mode, the corresponding
 %     deposit row), so \texttt{panel.rows=\{round,honba,rest\}} hides the
 %     kyoutaku display.
-%     \texttt{auto} is a convenience preset: it shows the round
+%     \texttt{auto} is a convenience preset: with \texttt{preset=none} it
+%     shows the round
 %     line and both counter rows, dora/ura-dora rows when indicators are given,
-%     \emph{Rest} when \texttt{rest} was given, and no custom text.  A
+%     \emph{Rest} when \texttt{rest} was given, and no custom text.  Under
+%     \texttt{preset=riichi} it uses the compact order described in
+%     \S\ref{sec:presets} (round, five-slot dora, optional ura, then the
+%     status block with kyoutaku/honba stacked left and the tile-back
+%     remaining-count marker right) and always includes the dora and
+%     remaining-count rows.  Under
+%     \texttt{preset=mcr}, \texttt{auto} shows only the round line (and the
+%     tile-back remaining-count marker when \texttt{rest} is given), hiding
+%     the counter and dora/ura rows unless an explicit list selects them.  A
 %     custom text block is enabled by including \texttt{text} in
 %     \texttt{panel.rows}; setting \texttt{panel.text} without selecting
 %     the \texttt{text} row warns and the text is ignored.  Setting
@@ -2583,9 +2825,11 @@ The Current Maintainer of this work is Muka Ngae.
 %     entry may contain several tiles, so this is not a count of rendered
 %     tiles.  The river uses at most three rows of six entries (eighteen);
 %     \texttt{\textbar} still forces a row break within those three rows.
-%     With the Chinese tile set \texttt{cn} (MCR), it allows up to four
-%     rows of six entries (twenty-four); \texttt{\textbar} forces a row
-%     break within those four rows.  Entries beyond the row limit, and any
+%     With \texttt{preset=mcr} (or \texttt{preset=none} and the Chinese
+%     tile set \texttt{cn}), it allows up to four rows of six entries
+%     (twenty-four); \texttt{\textbar} forces a row break within those
+%     four rows.  The \texttt{table.river-rows=auto\textbar 3\textbar 4}
+%     key overrides this choice.  Entries beyond the row limit, and any
 %     \texttt{\textbar} group after the last allowed row, join the final
 %     row instead of creating another row; surplus beyond the limit is
 %     only possible for an over-long (illegal) river.  Rows are
@@ -2606,6 +2850,15 @@ The Current Maintainer of this work is Muka Ngae.
 %     MCR set) by default; \texttt{table.flower-placement=hand} keeps them
 %     in the seat's hand block (see above).  \texttt{riichi=true} draws the stick
 %     on the inner side of the river.
+%   \item \texttt{declare} draws a declaration badge for that seat: white bold
+%     text in a dark box, placed between the hand and the river near the seat
+%     and rotated to face it (bottom 0, right 90, top 180, left 270),
+%     matching the declaration overlay in \pkg{mjrecord}'s HTML top view.
+%     The value is arbitrary TeX and may contain localized text; an empty or
+%     blank value draws nothing.  The badge is an overlay and does not change
+%     the table geometry; very long text is not wrapped, so keep declarations
+%     short.  It is independent of the \texttt{riichi} boolean that draws the
+%     riichi stick.
 %   \item With \texttt{players=3}, the seat that resolves to the empty
 %     North position is \texttt{prev} for an East view, \texttt{opposite}
 %     for South, and \texttt{next} for West.  Data on that seat is ignored
@@ -2628,8 +2881,9 @@ The Current Maintainer of this work is Muka Ngae.
 % scores around it, up to five dora and five ura-dora indicators, and the
 % deposit information.  With the default
 % \texttt{panel.counter-display=numbers},
-% the panel prints \emph{Cont.} and \emph{Bet} lines even when both counts
-% are zero; adding \texttt{rest} to \texttt{panel.rows} adds the
+% the panel prints one counter line with \emph{Bet} (kyoutaku) first and
+% \emph{Cont.} (honba) second even when both counts are zero; adding
+% \texttt{rest} to \texttt{panel.rows} adds the
 % \emph{Rest} line.  The \texttt{dora-indicators} and
 % \texttt{uradora-indicators} rows are padded to five slots with tile backs,
 % so the row always has five slots.
@@ -2693,8 +2947,13 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % \texttt{panel.counter-display} selects \texttt{numbers} (the default,
 % \emph{Cont.}/\emph{Bet} text) or \texttt{sticks} (1000-point and
-% 100-point stick rows; the stick rows are drawn only when their count is
-% nonzero).  The panel uses shortened stick icons, slightly enlarged for
+% 100-point stick rows).  In the legacy \texttt{preset=none} layout the
+% enabled counters share one row, kyoutaku first and honba second, and
+% stick rows are drawn only when their count is nonzero.  Under the compact
+% \texttt{riichi} and \texttt{mcr} presets kyoutaku is stacked above honba
+% in a left column; a vertical rule separates that column from a tile-back
+% icon followed by the remaining tile count, and stick rows remain visible
+% at zero.  The panel uses shortened stick icons, slightly enlarged for
 % legibility; tabletop and river point sticks use the standard artwork.
 % The separate \texttt{honba} and
 % \texttt{kyoutaku} entries in
@@ -2723,12 +2982,13 @@ The Current Maintainer of this work is Muka Ngae.
 % \par}
 %
 % \paragraph{Default panel}
-% This table uses the automatic panel with one dora indicator, one honba,
-% one kyoutaku, deposit sticks, and the \emph{Rest} line.  The short
+% This table uses the compact riichi panel with one dora indicator, one honba,
+% one kyoutaku, deposit sticks, and the tile-back remaining marker.  The short
 % revealed hands keep the example compact; the panel is the subject.
 %
 % \begin{verbatim}
 % \begin{mjtable}
+%   preset=riichi,
 %   self-wind=east,
 %   tiles={height=2ex},
 %   table={background=green!42!black, fit={width=0.64\linewidth}},
@@ -2748,6 +3008,7 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % \begin{center}
 % \mjpanelonly{
+%   preset=riichi,
 %   self-wind=east,
 %   tiles={height=2ex},
 %   table={background=green!42!black, fit={width=0.64\linewidth}},
@@ -2926,27 +3187,23 @@ The Current Maintainer of this work is Muka Ngae.
 % and scores are rotated to face each seat, so some glyphs read sideways
 % (a rotated W or N can look like M or Z).
 %
-% \subsection{Example: a riichi hand}
+% \subsection{Example: a riichi mahjong hand}
 % \label{sec:mjtabletop-example}
 %
-% The example is a legal South~2 riichi deal (136 tiles, no flowers), using
-% the Japanese tile set, with East as dealer and riichi declared.  East's river holds the lying riichi
-% discard \mjmpsz{-5s} and a red five \mjmpsz{r5s}.  The other seats show chi
-% (\mjmpsz{-123s}), pon (\mjmpsz{5-55p}), daiminkan (\mjmpsz{=111m}), kakan
-% (\mjmpsz{7=77p}) and ankan (\mjmpsz{Cq9p}); the three kans reveal four
-% dora indicators (the initial indicator plus one per kan).
+% This is a South~2 riichi table (136 tiles, no flowers) using the Japanese
+% tile set.  East is the dealer; the last discard in East's river is the lying
+% riichi declaration tile \mjmpsz{-4p}, and there is a red five \mjmpsz{r5s}.
+% The other seats show chi, pon, daiminkan, kakan and ankan melds; the three
+% kans reveal four dora indicators.
 %
-% The centre shows the round information, while \texttt{hand-state=revealed}
-% exposes the hands.  The two dice (\texttt{dice=\{3,4\}}) sit at the current
-% dealer's right, while the first-dealer wind plate marks the fixed starter's
-% separate corner.  Above the dice, the default stick stack shows two 100-point
-% honba sticks (no 1000-point stick because the single deposit is the riichi
-% stick already drawn in East's river).  One of East's discards is veiled with
-% \texttt{<...>} to show the same notation inside a top-view river.
+% The centre shows the round information, a veiled discard (\texttt{<...>}),
+% the \texttt{declare=Riichi} badge, dice, the first-dealer wind plate, and
+% honba sticks.
 %
 % \paragraph{LaTeX source}
 % \begin{verbatim}
 % \begin{mjtable}
+%   preset=riichi,
 %   self-wind=east,
 %   tiles={height=2.4ex, set=jp},
 %   table={background=green!42!black, fit={width=0.95\linewidth}},
@@ -2956,8 +3213,9 @@ The Current Maintainer of this work is Muka Ngae.
 %   rest={base=136}, dora-indicators={6p,9s,3z,7s},
 %   first-dealer-marker=auto, dice={3,4},
 %   self ={hand=234m567m789m34p22s,
-%          river={r5s,5p,-5s,<4s>,2z,1p,9s,4p},
-%          score=34000, panel-label={E}, hand-state=revealed, riichi=true},
+%          river={r5s,5p,5s,<4s>,2z,1p,9s,-4p},
+%          score=34000, panel-label={E}, hand-state=revealed, riichi=true,
+%          declare=Riichi},
 %   next={hand=234m67m88p, melds={-123s,5-55p},
 %          river={2p,6z,3s,4z,3p,8p,7z,8m},
 %          score=25000, panel-label={S}, hand-state=revealed},
@@ -2972,6 +3230,7 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % \begin{center}
 % \begin{mjtable}
+%   preset=riichi,
 %   self-wind=east,
 %   tiles={height=2.4ex, set=jp},
 %   table={background=green!42!black, fit={width=0.95\linewidth}},
@@ -2981,8 +3240,9 @@ The Current Maintainer of this work is Muka Ngae.
 %   rest={base=136}, dora-indicators={6p,9s,3z,7s},
 %   first-dealer-marker=auto, dice={3,4},
 %   self ={hand=234m567m789m34p22s,
-%          river={r5s,5p,-5s,<4s>,2z,1p,9s,4p},
-%          score=34000, panel-label={E}, hand-state=revealed, riichi=true},
+%          river={r5s,5p,5s,<4s>,2z,1p,9s,-4p},
+%          score=34000, panel-label={E}, hand-state=revealed, riichi=true,
+%          declare=Riichi},
 %   next={hand=234m67m88p, melds={-123s,5-55p},
 %          river={2p,6z,3s,4z,3p,8p,7z,8m},
 %          score=25000, panel-label={S}, hand-state=revealed},
@@ -2998,21 +3258,14 @@ The Current Maintainer of this work is Muka Ngae.
 % \subsection{Example: an MCR hand}
 % \label{sec:mjtabletop-example-mcr}
 %
-% This example uses the same layout under Chinese Official rules.
-% \texttt{tiles.set=cn} selects the Chinese tile faces,
-% \texttt{rest.base=144} makes \texttt{Rest} account for the eight flowers
-% (two per seat, \texttt{flowers=\dots}), which the default
-% \texttt{table.flower-placement=river} places just beyond the theoretical
-% sixth column of each seat's last allowed river row (row 4 for MCR), and
-% \texttt{panel.rows=\{round,rest\}} omits the counter and dora rows.
-% The melds again cover chi, pon, daiminkan, kakan and ankan; one river tile
-% is veiled as \mjmpsz{<4z>} to exercise the same notation.  The two
-% \texttt{dice=\{1,4\}} show the Chinese pip convention, with faces 1 and 4
-% drawn red.
+% This MCR example uses the Chinese tile faces, a 144-tile base including
+% eight flowers, a panel showing only round and remaining tiles, and Chinese
+% dice with red 1 and 4; the meld and veil notation is the same as above.
 %
 % \paragraph{LaTeX source}
 % \begin{verbatim}
 % \begin{mjtable}
+%   preset=mcr,
 %   self-wind=east,
 %   tiles={height=2.4ex, set=cn},
 %   table={background=green!42!black, fit={width=0.95\linewidth}},
@@ -3035,6 +3288,7 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % \begin{center}
 % \begin{mjtable}
+%   preset=mcr,
 %   self-wind=east,
 %   tiles={height=2.4ex, set=cn},
 %   table={background=green!42!black, fit={width=0.95\linewidth}},
@@ -3058,17 +3312,14 @@ The Current Maintainer of this work is Muka Ngae.
 % \subsection{Example: a three-player (sanma) hand}
 % \label{sec:mjtabletop-example-sanma}
 %
-% This table uses \texttt{players=3} for sanma.  The North seat is empty;
-% in an East view the relative seat \texttt{prev} resolves to North, so it
-% is omitted (supplying data for it would warn and be ignored).  The
-% \emph{Rest} calculation uses the 108-tile sanma base by default.  This
-% example uses the Japanese tile set with one dora indicator, one honba
-% counter and one kyoutaku deposit; West's concealed quad \mjmpsz{Cq1p}
-% also shows the concealed-quad notation inside a meld list.
+% This sanma example uses \texttt{players=3}: the North seat is empty, so
+% \texttt{prev} is omitted in the East view; the side uses the 108-tile base
+% and West's concealed quad shows the concealed-quad notation.
 %
 % \paragraph{LaTeX source}
 % \begin{verbatim}
 % \begin{mjtable}
+%   preset=riichi,
 %   self-wind=east, players=3,
 %   tiles={height=2.2ex},
 %   table={background=green!42!black, fit={width=0.9\linewidth}},
@@ -3091,6 +3342,7 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % \begin{center}
 % \begin{mjtable}
+%   preset=riichi,
 %   self-wind=east, players=3,
 %   tiles={height=2.2ex},
 %   table={background=green!42!black, fit={width=0.9\linewidth}},
@@ -3185,6 +3437,8 @@ The Current Maintainer of this work is Muka Ngae.
 %     \texttt{back-color} or placed on a custom body with \texttt{back-bg}
 %     (and per table with \texttt{tiles.back-color} or
 %     \texttt{tiles.back-image}).
+%   \item[Joker] The wildcard tile, written \hon{Jok}; a standalone literal
+%     with dedicated artwork in both tile sets and classifier type |joker|.
 %   \item[Question-mark tile] The face-up unknown tile, written \mjmpsz{?};
 %     drawn with a pre-drawn vector face over the active tile-set
 %     background and distinct from the face-down back \hon{X}.
@@ -3331,9 +3585,10 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % \medskip
 % \textbf{Inline tiles are misaligned or the wrong size.}
-% Use \cs{mjsetup}\{inline-align=auto, inline-height=3ex\} and adjust
-% \texttt{inline-drop} or \texttt{inline-raise} for CJK baselines;
-% \texttt{inline-height} also controls \cs{mjtiles} size, while
+% Inline tiles use \texttt{inline-align=auto} by default with
+% \texttt{inline-height=3ex}; adjust \texttt{inline-drop} or
+% \texttt{inline-raise} as needed (set \texttt{inline-align=math} for the
+% legacy placement).  \texttt{inline-height} also controls \cs{mjtiles} size, while
 % \texttt{display-height} controls \cs{mjhand} (default 5ex).  Relative units
 % are evaluated at use time, so they follow the current font size.  Tabletop
 % examples use \texttt{tiles=\{height=...\}}; the manual examples use 2.4ex
@@ -3376,7 +3631,6 @@ The Current Maintainer of this work is Muka Ngae.
 %   \texttt{record/note-out-of-range} & Warning & Notes key bare, malformed, empty, or outside 1--\texttt{layout.columns}; ignored \\
 %   \texttt{record/unknown-mark} & Warning & Unknown short mark code; nothing drawn \\
 %   \texttt{record/flower-mark-position} & Warning & Bare |f| mark used outside discard marks; ignored \\
-%   \texttt{record/invalid-flower-count} & Warning & Zero, non-numeric, or over-long |f<n>| flower count; ignored \\
 %   \texttt{localisation/unknown-key} & Warning & Unknown localisation key or local \texttt{labels}/\texttt{marks} key; ignored \\
 %   \texttt{api/unknown-key} & Error & Unknown configuration key \\
 %   \texttt{tile/missing-definition} & Error & \cs{mjdeftile} sets neither \texttt{alias} nor \texttt{page} \\
@@ -3388,6 +3642,29 @@ The Current Maintainer of this work is Muka Ngae.
 % \section{Changes}
 %
 % \begin{description}
+% \item[1.1.1] Riichi and MCR presets, expandable tile classification with custom-tile metadata, and documentation fixes.  \hfill 2026-12-31
+%   \begin{itemize}
+%   \item Added the \texttt{preset} key (\texttt{none}, \texttt{riichi}, or
+%     \texttt{mcr}) as a package option, a \cs{mjsetup} key, and a top-level
+%     \texttt{mjtable} key.  Presets supply layout defaults for the tile
+%     set, \texttt{rest.base=auto}, \texttt{panel.rows=auto}, counter
+%     display, and river capacity; explicit keys override preset defaults.
+%   \item Added \texttt{table.river-rows=auto\textbar 3\textbar 4} and
+%     preset-aware counter-display defaults.  The \texttt{riichi} preset
+%     uses a compact centre panel ordered round, five-slot dora, optional
+%     five-slot ura, then kyoutaku/honba stacked left beside the tile-back
+%     remaining-count marker.
+%   \item Added the expandable single-tile queries \cs{mjsuitof},
+%     \cs{mjrankof}, and \cs{mjtypeof}, with optional \texttt{kind},
+%     \texttt{suit}, and \texttt{rank} metadata on \cs{mjdeftile}.
+%   \item Fixed pagination of the \cs{mjdeftile} examples and highlighted
+%     custom-literal syntax in the BNF grammar.
+%   \item Added Simplified Chinese and Japanese README translations and
+%     synchronized the CTAN/TDS documentation manifests and checks.
+%   \item Fixed overfull tables and verbatim lines, PDF bookmark strings,
+%     and page breaks across the English, Chinese, and Japanese manuals and
+%     localisation guides.
+%   \end{itemize}
 % \item[1.1.0] Unified record and top-view APIs, custom tile literals, tabletop dice and point-stick stacks, point-stick style variants, and documentation cleanup.  \hfill 2026-12-29
 %   \begin{itemize}
 %   \item Custom tile literals \texttt{c[\meta{name}]} can be mapped with
@@ -3429,14 +3706,14 @@ The Current Maintainer of this work is Muka Ngae.
 %     mahjong players: a unified tile chart, player-first concept order, and
 %     clearer user-facing wording.
 %   \item {\sloppy New \texttt{inline-raise} key sets an upward baseline
-%     shift for inline \cs{mjtiles} output (useful for CJK alignment) and is
-%     readable via \cs{mjget}.  \texttt{inline-align=auto} adds automatic
-%     font-metric-driven inline placement with \texttt{inline-drop}
-%     (recommended for CJK: \cs{mjsetup}\{inline-align=auto\}, with
-%     \texttt{inline-height=3ex} for example scale or \texttt{0.95em} for a
-%     compact inline height); \texttt{inline-height}, \texttt{inline-raise},
-%     and \texttt{inline-drop} are evaluated lazily at each use so relative
-%     units follow the current font size and family.\par}
+%     shift for inline \cs{mjtiles} output and is readable via \cs{mjget}.
+%     \texttt{inline-align=auto} (default) adds automatic font-metric-driven
+%     inline placement with \texttt{inline-drop}; \texttt{inline-height=3ex}
+%     matches the example scale and \texttt{inline-height=0.95em} gives a
+%     compact inline height.  \texttt{inline-align=math} keeps the legacy
+%     centred \texttt{align=c} placement.  \texttt{inline-height},
+%     \texttt{inline-raise}, and \texttt{inline-drop} are evaluated lazily at
+%     each use so relative units follow the current font size and family.\par}
 %   \item The game-record key API is redesigned around the
 %     \texttt{mjrecord} environment; row labels and marks use
 %     |label/record/*| and |mark/record/*|
@@ -3455,10 +3732,6 @@ The Current Maintainer of this work is Muka Ngae.
 %     discard marks only) and north extraction (lower-case \act{n}|@|,
 %     default \emph{Nuki}); entries may carry several chained mark prefixes.
 %     \act{K}|@| in a discard entry records a concealed or added kan.
-%   \item Immediate flower replacements accept an optional count
-%     \act{f}\meta{n}|@| (for example \act{f2}|@|); the localised flower
-%     label is followed by the count when greater than one, and invalid
-%     counts warn with |record/invalid-flower-count|.
 %   \end{itemize}
 % \item[1.0.0] First public release.  \hfill 2026-12-18
 %   \begin{itemize}
@@ -3709,7 +3982,7 @@ The Current Maintainer of this work is Muka Ngae.
 \tl_set:Nn \l_@@_inline_height_tl { 3ex }
 \tl_set:Nn \l_@@_inline_raise_tl { 0pt }
 \tl_set:Nn \l_@@_inline_drop_tl { 0.1em }
-\tl_set:Nn \l_@@_inline_align_tl { math }
+\tl_set:Nn \l_@@_inline_align_tl { auto }
 \tl_set:Nn \l_@@_stick_style_tl { center }
 \cs_new:Npn \@@_aspect_ratio: { \dim_ratio:nn { 23.2 mm } { 33.2 mm } }
 \dim_const:Nn \c_@@_display_default_height_dim {5ex}
@@ -3737,6 +4010,8 @@ The Current Maintainer of this work is Muka Ngae.
 %    \begin{macrocode}
 \prop_new:N \g_@@_tile_sets_prop
 \tl_new:N \l_@@_current_tile_set_tl
+\tl_new:N \l_@@_preset_tl
+\bool_new:N \l_@@_tile_set_explicit_bool
 \tl_new:N \l_@@_current_tile_pdf_tl
 \tl_new:N \l_@@_current_bg_pdf_tl
 \tl_new:N \l_@@_tileset_tile_pdf_tl
@@ -3762,11 +4037,17 @@ The Current Maintainer of this work is Muka Ngae.
 \bool_new:N \l_@@_page_map_key_ok_bool
 \prop_new:N \g_@@_custom_tile_alias_prop
 \prop_new:N \g_@@_custom_tile_page_prop
+\prop_new:N \g_@@_custom_tile_kind_prop
+\prop_new:N \g_@@_custom_tile_canon_prop
 \tl_new:N \l_@@_tile_def_alias_tl
 \tl_new:N \l_@@_tile_def_page_tl
 \tl_new:N \l_@@_tile_def_set_tl
 \tl_new:N \l_@@_tile_def_name_tl
 \tl_new:N \l_@@_tile_def_key_tl
+\tl_new:N \l_@@_tile_def_kind_tl
+\tl_new:N \l_@@_tile_def_suit_tl
+\tl_new:N \l_@@_tile_def_rank_tl
+\tl_new:N \l_@@_tile_def_canon_tl
 \bool_new:N \l_@@_tile_def_valid_bool
 \bool_new:N \l_@@_tile_def_reserved_bool
 \bool_new:N \l_@@_tile_def_exists_bool
@@ -3812,6 +4093,12 @@ The Current Maintainer of this work is Muka Ngae.
     page  .value_required:n = true,
     tile-set .tl_set:N = \l_@@_tile_def_set_tl,
     tile-set .value_required:n = true,
+    kind  .tl_set:N = \l_@@_tile_def_kind_tl,
+    kind  .value_required:n = true,
+    suit  .tl_set:N = \l_@@_tile_def_suit_tl,
+    suit  .value_required:n = true,
+    rank  .tl_set:N = \l_@@_tile_def_rank_tl,
+    rank  .value_required:n = true,
     unknown .code:n =
       {
         \msg_error:nnV {mahjongkit} {api/unknown-key} \l_keys_key_str
@@ -3833,6 +4120,8 @@ The Current Maintainer of this work is Muka Ngae.
       { tile-pdf={mahjongkit-tiles-cn.pdf}, bg-pdf={mahjongkit-tile-bodies.pdf},
         }
     \tl_set:Nn \l_@@_current_tile_set_tl {jp}
+    \tl_set:Nn \l_@@_preset_tl {none}
+    \bool_set_false:N \l_@@_tile_set_explicit_bool
     \tl_set:Nn \l_@@_current_tile_pdf_tl {mahjongkit-tiles-jp.pdf}
     \tl_set:Nn \l_@@_current_bg_pdf_tl {mahjongkit-tile-bodies.pdf}
   }
@@ -3891,6 +4180,12 @@ The Current Maintainer of this work is Muka Ngae.
   }
 \msg_new:nnn {mahjongkit} {tile/invalid-alias}
   { Invalid~alias~target~'#1'~for~custom~tile~'#2' }
+\msg_new:nnn {mahjongkit} {tile/invalid-metadata}
+  {
+    Invalid~metadata~for~custom~tile~'#1'~
+    (use~suit=m|p|s~with~rank=1--9,~suit=z~with~rank=1--7,~
+    kind=flower,~kind=joker,~or~kind=custom)
+  }
 \msg_new:nnn {mahjongkit} {tile/conflicting-options}
   { Custom~tile~'#1'~cannot~set~both~'alias'~and~'page' }
 \msg_new:nnn {mahjongkit} {tile/missing-definition}
@@ -3955,7 +4250,7 @@ The Current Maintainer of this work is Muka Ngae.
 %   Literal/property lookup table for the tokenizer.  Maps built-in literal
 %   names---flower names (|Spr|, |Sum|, |Aut|, |Win|, |Plu|, |Orc|, |Bam|,
 %   |Chr|), honour names (|Wh|, |E|, |S|, |W|, |N|, |G|, |R|), the tile
-%   back (|X|) and the question-mark tile (|?|)---red-tile markers
+%   back (|X|), the question-mark tile (|?|) and the joker tile (|Jok|)---red-tile markers
 %   (|r1|--|r9|), red-honour literals (|rE|, |rS|, |rW|, |rN|, |rG|,
 %   |rR|, |rWh|) and the CQ indicator (|Cq|) to their token types.
 %    \begin{macrocode}
@@ -3965,7 +4260,7 @@ The Current Maintainer of this work is Muka Ngae.
     Plu=1, Orc=1, Bam=1, Chr=1,
     Wh=1,  E=1,  S=1,  W=1,
     N=1,   G=1,  R=1,  X=1,
-    ?=1,   Cq=9,  r1=0, r2=0, r3=0, r4=0, r5=0,
+    ?=1, Jok=1, Cq=9,  r1=0, r2=0, r3=0, r4=0, r5=0,
            r6=0, r7=0, r8=0, r9=0,
            rE=1, rS=1, rW=1, rN=1, rG=1, rR=1, rWh=1,
   }
@@ -3991,6 +4286,67 @@ The Current Maintainer of this work is Muka Ngae.
   }
 \prop_map_inline:Nn \c_@@_lit_prop
   { \@@_lit_prefix_register:n {#1} }
+%    \end{macrocode}
+% \end{variable}
+
+% \begin{variable}[no-user-doc]{\g_@@_unicode_tile_prop, \c_@@_vs_tl}
+%   Unicode Mahjong Tiles block characters (U+1F000--U+1F02B) mapped to
+%   their canonical ASCII tile names.  Populated only under XeLaTeX and
+%   LuaLaTeX, where an astral Unicode character is a single token; under
+%   pdfTeX the property stays empty and the ASCII syntax is unchanged.
+%   \cs{c_@@_vs_tl} holds U+FE0F (VARIATION SELECTOR-16) for engines
+%   that can represent it as a single token, and is empty otherwise.
+%    \begin{macrocode}
+\bool_new:N \g_@@_unicode_engine_bool
+\sys_if_engine_xetex:TF
+  { \bool_gset_true:N \g_@@_unicode_engine_bool }
+  {
+    \sys_if_engine_luatex:TF
+      { \bool_gset_true:N \g_@@_unicode_engine_bool }
+      { \bool_gset_false:N \g_@@_unicode_engine_bool }
+  }
+\bool_if:NTF \g_@@_unicode_engine_bool
+  { \tl_const:Nx \c_@@_vs_tl { \char_generate:nn { "FE0F } { 12 } } }
+  { \tl_const:Nn \c_@@_vs_tl { } }
+\prop_new:N \g_@@_unicode_tile_prop
+\cs_new_protected:Npn \@@_unicode_tile_add:nn #1#2
+  {
+    \tl_set:Nx \l_tmpa_tl { \char_generate:nn {#1} { 12 } }
+    \prop_gput:NVn \g_@@_unicode_tile_prop \l_tmpa_tl {#2}
+  }
+\cs_new_protected:Npn \@@_unicode_tile_map_init_aux:
+  {
+    \int_step_inline:nn { 9 }
+      {
+        \@@_unicode_tile_add:nn { \int_eval:n { "1F006 + ##1 } } {##1m}
+        \@@_unicode_tile_add:nn { \int_eval:n { "1F00F + ##1 } } {##1s}
+        \@@_unicode_tile_add:nn { \int_eval:n { "1F018 + ##1 } } {##1p}
+      }
+    % Winds and dragons in the Unicode ordering.
+    \@@_unicode_tile_add:nn { "1F000 } {1z}
+    \@@_unicode_tile_add:nn { "1F001 } {2z}
+    \@@_unicode_tile_add:nn { "1F002 } {3z}
+    \@@_unicode_tile_add:nn { "1F003 } {4z}
+    \@@_unicode_tile_add:nn { "1F006 } {5z}
+    \@@_unicode_tile_add:nn { "1F005 } {6z}
+    \@@_unicode_tile_add:nn { "1F004 } {7z}
+    % Flowers in the Unicode ordering (Plum, Orchid, Bamboo, Chrysanthemum,
+    % Spring, Summer, Autumn, Winter).
+    \@@_unicode_tile_add:nn { "1F026 } {Spr}
+    \@@_unicode_tile_add:nn { "1F027 } {Sum}
+    \@@_unicode_tile_add:nn { "1F028 } {Aut}
+    \@@_unicode_tile_add:nn { "1F029 } {Win}
+    \@@_unicode_tile_add:nn { "1F022 } {Plu}
+    \@@_unicode_tile_add:nn { "1F023 } {Orc}
+    \@@_unicode_tile_add:nn { "1F024 } {Bam}
+    \@@_unicode_tile_add:nn { "1F025 } {Chr}
+    \@@_unicode_tile_add:nn { "1F02A } {Jok}
+    \@@_unicode_tile_add:nn { "1F02B } {X}
+  }
+\cs_new_protected:Npn \@@_unicode_tile_map_init:
+  { \@@_unicode_tile_map_init_aux: }
+\bool_if:NT \g_@@_unicode_engine_bool
+  { \@@_unicode_tile_map_init: }
 %    \end{macrocode}
 % \end{variable}
 
@@ -4047,12 +4403,12 @@ The Current Maintainer of this work is Muka Ngae.
 %   Maps built-in tile names to their page numbers in
 %   \file{mahjongkit-tiles-jp.pdf}.  Used by |\@@_tile_render_resolved:| to
 %   determine the page for each built-in tile.
-%   Pages 1--77 follow the grouped convention: all normal tiles (1--43)
-%   and all red tiles (44--77).  Within the normal block the order is
-%   |m|, |p|, |s|, |z|, flowers, back; the red block contains only red
-%   suited and honour tiles.  Aliases such as |rE|/|r1z| and |rWh|/|r5z|
-%   share the same page.  The question-mark tile (|?|) is handled
-%   separately by |\@@_tile_render_resolved:|.
+%   Pages 1--78 follow the grouped convention: all normal tiles (1--43),
+%   all red tiles (44--77) and the joker tile (78).  Within the normal
+%   block the order is |m|, |p|, |s|, |z|, flowers, back; the red block
+%   contains only red suited and honour tiles.  Aliases such as
+%   |rE|/|r1z| and |rWh|/|r5z| share the same page.  The question-mark
+%   tile (|?|) is handled separately by |\@@_tile_render_resolved:|.
 
 %    \begin{macrocode}
 \prop_const_from_keyval:Nn \c_@@_tile_page_prop
@@ -4075,7 +4431,8 @@ The Current Maintainer of this work is Muka Ngae.
   r7s = 68, r8s = 69, r9s = 70, r1z = 71, r2z = 72, r3z = 73,
   r4z = 74, r5z = 75, r6z = 76, r7z = 77,
   rE = 71, rS = 72, rW = 73, rN = 74, rG = 76, rR = 77,
-  rWh = 75
+  rWh = 75,
+  Jok = 78
 }
 %    \end{macrocode}
 % \end{variable}
@@ -4321,6 +4678,9 @@ The Current Maintainer of this work is Muka Ngae.
 \cs_new_protected:Npn \@@_tile:n #1
 {
   \tl_set:Nn \l_@@_tile_orig_tl {#1}
+  \prop_get:NnNTF \g_@@_unicode_tile_prop {#1} \l_tmpa_tl
+    { \tl_set_eq:NN \l_@@_tile_orig_tl \l_tmpa_tl }
+    { }
   \bool_set_false:N \l_@@_tile_custom_bool
   \bool_set_false:N \l_@@_tile_bad_bool
   % Built-in names never start with 'c'; custom names are parsed by the
@@ -5010,6 +5370,22 @@ The Current Maintainer of this work is Muka Ngae.
     % custom literal |c[name]|.  Reject control sequences and groups
     % before any token-list expansion so user TeX is never executed.
     \tl_set:Nn \l_@@_stack_lit_tl {#1}
+    % A Unicode tile in a stack top may carry a trailing U+FE0F.
+    \tl_if_empty:NF \c_@@_vs_tl
+      {
+        \tl_clear:N \l_tmpa_tl
+        \tl_map_inline:Nn \l_@@_stack_lit_tl
+          {
+            \exp_args:NV \str_if_eq:nnTF \c_@@_vs_tl {##1}
+              { }
+              { \tl_put_right:Nn \l_tmpa_tl {##1} }
+          }
+        \tl_set_eq:NN \l_@@_stack_lit_tl \l_tmpa_tl
+      }
+    \prop_get:NVNTF \g_@@_unicode_tile_prop \l_@@_stack_lit_tl
+      \l_tmpa_tl
+      { \tl_set_eq:NN \l_@@_stack_lit_tl \l_tmpa_tl }
+      { }
     \tl_trim_spaces:N \l_@@_stack_lit_tl
     \tl_set:Nx \l_@@_stack_key_tl
       { \tl_to_str:V \l_@@_stack_lit_tl }
@@ -5209,14 +5585,30 @@ The Current Maintainer of this work is Muka Ngae.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_cq_render_literal:n #1
   {
-    \bool_set_false:N \l_@@_veil_tile_bool
-    \tl_if_empty:NF \l_@@_gray_tl
-      { \bool_set_true:N \l_@@_veil_tile_bool }
-    \prop_get:NnNTF \c_@@_tile_literal_prop {#1} \l_tmpa_tl
-      { \@@_render_tile:V \l_tmpa_tl }
-      { \@@_render_tile:n {#1} }
-    \@@_cq_emit:
-    \bool_set_false:N \l_@@_veil_tile_bool
+    \bool_if:NTF \l_@@_extract_bool
+      {
+        \tl_set:Nn \l_@@_extract_name_tl {#1}
+        \tl_clear:N \l_@@_extract_style_tl
+        \tl_clear:N \l_@@_extract_annot_tl
+        \bool_set_false:N \l_@@_extract_gray_bool
+        \tl_if_empty:NF \l_@@_gray_tl
+          { \bool_set_true:N \l_@@_extract_gray_bool }
+        \bool_set_true:N \l_@@_extract_cq_bool
+        \@@_record_extracted:
+        \int_zero:N \l_@@_cq_pending_int
+        \bool_set_false:N \l_@@_veil_tile_bool
+        \bool_set_true:N \l_@@_last_was_tile_bool
+      }
+      {
+        \bool_set_false:N \l_@@_veil_tile_bool
+        \tl_if_empty:NF \l_@@_gray_tl
+          { \bool_set_true:N \l_@@_veil_tile_bool }
+        \prop_get:NnNTF \c_@@_tile_literal_prop {#1} \l_tmpa_tl
+          { \@@_render_tile:V \l_tmpa_tl }
+          { \@@_render_tile:n {#1} }
+        \@@_cq_emit:
+        \bool_set_false:N \l_@@_veil_tile_bool
+      }
   }
 \cs_generate_variant:Nn \@@_cq_render_literal:n { V }
 %    \end{macrocode}
@@ -5526,6 +5918,21 @@ The Current Maintainer of this work is Muka Ngae.
 \tl_new:N \l_@@_suit_tl            % Pending suit
 \bool_new:N \l_@@_collecting_bool  % In value-collect mode?
 \seq_new:N \l_@@_parsed_seq        % Value list: quads as annot+style+gray+value
+% Extraction mode (tile lists): when true, parser emits tile records into
+% the two sequences below instead of typesetting boxes.
+\bool_new:N \l_@@_extract_bool
+\seq_new:N \l_@@_tile_list_seq
+\prop_new:N \l_@@_marked_tile_list_prop
+\int_new:N \l_@@_marked_item_count_int
+\tl_new:N \l_@@_extract_key_tl
+\tl_new:N \l_@@_extract_name_tl
+\tl_new:N \l_@@_extract_style_tl
+\tl_new:N \l_@@_extract_annot_tl
+\bool_new:N \l_@@_extract_gray_bool
+\bool_new:N \l_@@_extract_cq_bool
+\tl_new:N \l_@@_marked_serial_item_tl
+\seq_new:N \l_@@_marked_serial_seq
+\tl_new:N \l_@@_extract_result_tl
 \tl_new:N \l_@@_quad_annot_tl      % Flush slot 0: annotation
 \tl_new:N \l_@@_quad_style_tl      % Flush slot 1: style
 \tl_new:N \l_@@_quad_gray_tl       % Flush slot 2: gray flag
@@ -5537,6 +5944,7 @@ The Current Maintainer of this work is Muka Ngae.
 \tl_new:N \l_@@_tok_last_tl    % Pending slash detection buffer
 \tl_new:N \l_@@_tok_reproc_tl  % Legacy backtrack slot (currently unused)
 \bool_new:N \l_@@_tok_loop_bool % Drain literal state before a CS
+\bool_new:N \l_@@_unicode_vs_bool % Swallow U+FE0F after a mapped Unicode tile
 \tl_new:N \l_@@_lit_prefix_tl   % Longest valid literal prefix (backtracking/CQ recovery)
 \tl_new:N \l_@@_lit_suffix_tl   % Remaining characters after that prefix
 \tl_new:N \l_@@_lit_type_tl     % Token type of the recovered prefix
@@ -6095,37 +6503,56 @@ The Current Maintainer of this work is Muka Ngae.
 \cs_new_protected:Npn \@@_flush_quad:
   {
     \@@_skip_boundary:
-    \bool_if:nT
-      { \l_@@_last_was_tile_bool && !
-      \l_@@_intertile_skip_suppressed_bool }
+    \bool_if:NTF \l_@@_extract_bool
       {
-        \tl_put_right:Nx \l_@@_output_tl
-          { \exp_not:N \hspace { \exp_not:V \l_@@_intertile_skip_dim }
+        \tl_set:Nx \l_@@_extract_name_tl
+          {
+            \exp_not:V \l_@@_quad_value_tl
+            \exp_not:V \l_@@_suit_tl
           }
-      }
-    \bool_set_false:N \l_@@_veil_tile_bool
-    \tl_if_empty:NF \l_@@_quad_gray_tl
-      {
-        \bool_set_true:N \l_@@_veil_tile_bool
+        \tl_set_eq:NN \l_@@_extract_style_tl \l_@@_quad_style_tl
+        \tl_set_eq:NN \l_@@_extract_annot_tl \l_@@_quad_annot_tl
+        \bool_set_false:N \l_@@_extract_gray_bool
+        \tl_if_empty:NF \l_@@_quad_gray_tl
+          { \bool_set_true:N \l_@@_extract_gray_bool }
+        \bool_set_false:N \l_@@_extract_cq_bool
+        \@@_record_extracted:
         \tl_clear:N \l_@@_quad_gray_tl
-      }
-    \@@_render_tile:n { \l_@@_quad_value_tl \l_@@_suit_tl }
-    % Apply style wrapping
-    \str_case:VnF \l_@@_quad_style_tl
-      {
-        {R} { \@@_render_rotated: }
-        {D} { \@@_render_stack_dup: }
+        \bool_set_true:N \l_@@_last_was_tile_bool
       }
       {
-      \tl_if_empty:NF \l_@@_quad_style_tl
-        { \@@_render_stack:V \l_@@_quad_style_tl }
-    }
-    % Apply annotation wrapping
-    \tl_if_empty:NF \l_@@_quad_annot_tl
-      { \@@_render_annot:V \l_@@_quad_annot_tl }
-    % Append to output
-    \@@_output_put:N \l_@@_render_out
-    \bool_set_true:N \l_@@_last_was_tile_bool
+        \bool_if:nT
+          { \l_@@_last_was_tile_bool && !
+          \l_@@_intertile_skip_suppressed_bool }
+          {
+            \tl_put_right:Nx \l_@@_output_tl
+              { \exp_not:N \hspace { \exp_not:V \l_@@_intertile_skip_dim }
+              }
+          }
+        \bool_set_false:N \l_@@_veil_tile_bool
+        \tl_if_empty:NF \l_@@_quad_gray_tl
+          {
+            \bool_set_true:N \l_@@_veil_tile_bool
+            \tl_clear:N \l_@@_quad_gray_tl
+          }
+        \@@_render_tile:n { \l_@@_quad_value_tl \l_@@_suit_tl }
+        % Apply style wrapping
+        \str_case:VnF \l_@@_quad_style_tl
+          {
+            {R} { \@@_render_rotated: }
+            {D} { \@@_render_stack_dup: }
+          }
+          {
+          \tl_if_empty:NF \l_@@_quad_style_tl
+            { \@@_render_stack:V \l_@@_quad_style_tl }
+        }
+        % Apply annotation wrapping
+        \tl_if_empty:NF \l_@@_quad_annot_tl
+          { \@@_render_annot:V \l_@@_quad_annot_tl }
+        % Append to output
+        \@@_output_put:N \l_@@_render_out
+        \bool_set_true:N \l_@@_last_was_tile_bool
+      }
   }
 
 \cs_new_protected:Npn \@@_emit_tile_loop:
@@ -6171,35 +6598,52 @@ The Current Maintainer of this work is Muka Ngae.
 \cs_new_protected:Npn \@@_emit_literal:n #1
   {
     \@@_skip_boundary:
-    \bool_if:nT
-      { \l_@@_last_was_tile_bool && ! \l_@@_intertile_skip_suppressed_bool
-      }
+    \bool_if:NTF \l_@@_extract_bool
       {
-        \tl_put_right:Nx \l_@@_output_tl
-          { \exp_not:N \hspace { \exp_not:V \l_@@_intertile_skip_dim } }
-      }
-    \@@_render_tile_lit_veiled:n {#1}
-    % Apply pending style
-    \str_case:VnF \l_@@_parsestyle_tl
-      {
-        {R} { \@@_render_rotated: }
-        {D} { \@@_render_stack_dup: }
-      }
-      {
-        \tl_if_empty:NF \l_@@_parsestyle_tl
-          { \@@_render_stack:V \l_@@_parsestyle_tl }
-      }
-    \bool_set_false:N \l_@@_veil_tile_bool
-    % Apply pending annotation
-    \tl_if_empty:NF \l_@@_annot_tl
-      {
-        \@@_render_annot:V \l_@@_annot_tl
+        \tl_set:Nn \l_@@_extract_name_tl {#1}
+        \tl_set_eq:NN \l_@@_extract_style_tl \l_@@_parsestyle_tl
+        \tl_set_eq:NN \l_@@_extract_annot_tl \l_@@_annot_tl
+        \bool_set_false:N \l_@@_extract_gray_bool
+        \tl_if_empty:NF \l_@@_gray_tl
+          { \bool_set_true:N \l_@@_extract_gray_bool }
+        \bool_set_false:N \l_@@_extract_cq_bool
+        \@@_record_extracted:
         \tl_clear:N \l_@@_annot_tl
+        \tl_clear:N \l_@@_parsestyle_tl
+        \bool_set_false:N \l_@@_veil_tile_bool
+        \bool_set_true:N \l_@@_last_was_tile_bool
       }
-    \tl_clear:N \l_@@_parsestyle_tl
-    % Append to output
-    \@@_output_put:N \l_@@_render_out
-    \bool_set_true:N \l_@@_last_was_tile_bool
+      {
+        \bool_if:nT
+          { \l_@@_last_was_tile_bool && ! \l_@@_intertile_skip_suppressed_bool
+          }
+          {
+            \tl_put_right:Nx \l_@@_output_tl
+              { \exp_not:N \hspace { \exp_not:V \l_@@_intertile_skip_dim } }
+          }
+        \@@_render_tile_lit_veiled:n {#1}
+        % Apply pending style
+        \str_case:VnF \l_@@_parsestyle_tl
+          {
+            {R} { \@@_render_rotated: }
+            {D} { \@@_render_stack_dup: }
+          }
+          {
+            \tl_if_empty:NF \l_@@_parsestyle_tl
+              { \@@_render_stack:V \l_@@_parsestyle_tl }
+          }
+        \bool_set_false:N \l_@@_veil_tile_bool
+        % Apply pending annotation
+        \tl_if_empty:NF \l_@@_annot_tl
+          {
+            \@@_render_annot:V \l_@@_annot_tl
+            \tl_clear:N \l_@@_annot_tl
+          }
+        \tl_clear:N \l_@@_parsestyle_tl
+        % Append to output
+        \@@_output_put:N \l_@@_render_out
+        \bool_set_true:N \l_@@_last_was_tile_bool
+      }
   }
 %    \end{macrocode}
 
@@ -6567,6 +7011,17 @@ The Current Maintainer of this work is Muka Ngae.
       { \@@_ctok_reset: }
   }
 \cs_new_protected:Npn \@@_shift:n #1
+  {
+    \bool_if:NTF \l_@@_unicode_vs_bool
+      {
+        \bool_set_false:N \l_@@_unicode_vs_bool
+        \exp_args:NV \str_if_eq:nnTF \c_@@_vs_tl {#1}
+          { }
+          { \@@_shift_aux:n {#1} }
+      }
+      { \@@_shift_aux:n {#1} }
+  }
+\cs_new_protected:Npn \@@_shift_aux:n #1
   {
     \bool_if:NTF \l_@@_custom_bool
       { \@@_shift_custom:n {#1} }                % Prio 0: custom stack
@@ -7072,7 +7527,8 @@ The Current Maintainer of this work is Muka Ngae.
 %   \item \texttt{-} \textrightarrow \texttt{STYLE\_R} (rotated)
 %   \item \texttt{=} \textrightarrow \texttt{STYLE\_D} (dup/stack)
 %   \item \texttt{< >} \textrightarrow \texttt{GRAY\_ON}/\texttt{GRAY\_OFF}
-%   \item \texttt{?} \textrightarrow \texttt{LITERAL} (question-mark tile)
+%   \item \texttt{?} \textrightarrow \texttt{LITERAL} (question-mark tile);
+%     \texttt{Jok} is handled like other uppercase literals
 %   \item \texttt{( )} \textrightarrow \texttt{SKIP\_ON}/\texttt{SKIP\_OFF}
 %   \item \texttt{\char34} \textrightarrow enters state~2 (ANNOTATION) and
 %     clears the annotation buffer
@@ -7087,6 +7543,9 @@ The Current Maintainer of this work is Muka Ngae.
 %   \item \texttt{m p s z f} \textrightarrow SUIT
 %   \item uppercase letters and \texttt{r} \textrightarrow \cs{@@_tok_try_literal:n}
 %     (may enter state~1 for multi-char literals)
+%   \item characters in \cs{g_@@_unicode_tile_prop} (XeLaTeX/LuaLaTeX)
+%     \textrightarrow \texttt{LITERAL} with their canonical ASCII name; a
+%     following U+FE0F is consumed by the \cs{@@_shift:n} wrapper
 %   \item other chars \textrightarrow \texttt{token/unknown-char} warning;
 %     the character is not emitted
 %   \end{itemize}
@@ -7195,7 +7654,16 @@ The Current Maintainer of this work is Muka Ngae.
                   {
                     \str_if_eq:nnTF {#1} {r}
                       { \@@_tok_try_literal:n {#1} }
-                      { \@@_tok_unknown:n {#1} }
+                      {
+                        \prop_get:NnNTF \g_@@_unicode_tile_prop {#1}
+                          \l_tmpa_tl
+                          {
+                            \bool_set_true:N \l_@@_unicode_vs_bool
+                            \exp_args:NnV \@@_emit:nn
+                              {\c_@@_type_literal} \l_tmpa_tl
+                          }
+                          { \@@_tok_unknown:n {#1} }
+                      }
                   }
               }
           }
@@ -7675,6 +8143,21 @@ The Current Maintainer of this work is Muka Ngae.
           }
       }
       {
+        \prop_get:NnNTF \g_@@_unicode_tile_prop {#1} \l_tmpa_tl
+          {
+            \tl_if_empty:VTF \l_@@_tok_buf_tl
+              {
+                \@@_cq_render_literal:V \l_tmpa_tl
+                \bool_set_true:N \l_@@_unicode_vs_bool
+                \int_zero:N \l_@@_tok_state_int
+                \tl_clear:N \l_@@_tok_buf_tl
+              }
+              {
+                \@@_flush_cq_literal:
+                \@@_shift:n {#1}
+              }
+          }
+          {
         \exp_args:NV \str_if_in:nnTF \c_@@_alphanum_str {#1}
       {
         \tl_put_right:Nn \l_@@_tok_buf_tl {#1}
@@ -7735,6 +8218,7 @@ The Current Maintainer of this work is Muka Ngae.
         \@@_flush_cq_literal:
         \@@_shift:n {#1}
       }
+          }
       }
       }
   }
@@ -7870,14 +8354,31 @@ The Current Maintainer of this work is Muka Ngae.
   {
     \exp_args:NV \str_if_in:nnTF \c_@@_suit_str {#1}
       {
-        % A concealed quad inside a grey region is veiled like any other
-        % tile, including the two backs emitted by \@@_cq_emit:.
-        \bool_set_false:N \l_@@_veil_tile_bool
-        \tl_if_empty:NF \l_@@_gray_tl
-          { \bool_set_true:N \l_@@_veil_tile_bool }
-        \@@_render_tile:n { \l_@@_cq_value_tl #1 }
-        \@@_cq_emit:
-        \bool_set_false:N \l_@@_veil_tile_bool
+        \bool_if:NTF \l_@@_extract_bool
+          {
+            \tl_set:Nx \l_@@_extract_name_tl
+              { \exp_not:V \l_@@_cq_value_tl #1 }
+            \tl_clear:N \l_@@_extract_style_tl
+            \tl_clear:N \l_@@_extract_annot_tl
+            \bool_set_false:N \l_@@_extract_gray_bool
+            \tl_if_empty:NF \l_@@_gray_tl
+              { \bool_set_true:N \l_@@_extract_gray_bool }
+            \bool_set_true:N \l_@@_extract_cq_bool
+            \@@_record_extracted:
+            \int_zero:N \l_@@_cq_pending_int
+            \bool_set_false:N \l_@@_veil_tile_bool
+            \bool_set_true:N \l_@@_last_was_tile_bool
+          }
+          {
+            % A concealed quad inside a grey region is veiled like any other
+            % tile, including the two backs emitted by \@@_cq_emit:.
+            \bool_set_false:N \l_@@_veil_tile_bool
+            \tl_if_empty:NF \l_@@_gray_tl
+              { \bool_set_true:N \l_@@_veil_tile_bool }
+            \@@_render_tile:n { \l_@@_cq_value_tl #1 }
+            \@@_cq_emit:
+            \bool_set_false:N \l_@@_veil_tile_bool
+          }
       }
       {
         \msg_warning:nnn {mahjongkit} {parse/incomplete-cq} {}
@@ -8560,6 +9061,138 @@ The Current Maintainer of this work is Muka Ngae.
 % \end{function}
 %
 %    \begin{macrocode}
+\cs_new_protected:Npn \@@_tile_meta_invalid:
+  {
+    \exp_args:NV \msg_error:nnn {mahjongkit} {tile/invalid-metadata}
+      \l_@@_tile_def_name_tl
+    \bool_set_false:N \l_@@_tile_def_valid_bool
+  }
+\cs_new_protected:Npn \@@_tile_meta_check_suited:
+  {
+    \str_case:VnF \l_@@_tile_def_suit_tl
+      { {m}{} {p}{} {s}{} }
+      { \@@_tile_meta_invalid: }
+    \bool_if:NT \l_@@_tile_def_valid_bool
+      {
+        \str_case:VnF \l_@@_tile_def_rank_tl
+          {
+            {1}{} {2}{} {3}{} {4}{} {5}{}
+            {6}{} {7}{} {8}{} {9}{}
+          }
+          { \@@_tile_meta_invalid: }
+      }
+    \bool_if:NT \l_@@_tile_def_valid_bool
+      {
+        \tl_set:Nx \l_@@_tile_def_canon_tl
+          { \l_@@_tile_def_rank_tl \l_@@_tile_def_suit_tl }
+        \tl_set:Nn \l_@@_tile_def_kind_tl {suited}
+      }
+  }
+\cs_new_protected:Npn \@@_tile_meta_check_honor:nn #1#2
+  {
+    % #1 = allowed ranks, #2 = kind
+    \tl_if_empty:NF \l_@@_tile_def_suit_tl
+      {
+        \str_case:VnF \l_@@_tile_def_suit_tl
+          { {z}{} }
+          { \@@_tile_meta_invalid: }
+      }
+    \bool_if:NT \l_@@_tile_def_valid_bool
+      {
+        \str_case:VnF \l_@@_tile_def_rank_tl
+          {#1}
+          { \@@_tile_meta_invalid: }
+      }
+    \bool_if:NT \l_@@_tile_def_valid_bool
+      {
+        \tl_set:Nx \l_@@_tile_def_canon_tl
+          { \l_@@_tile_def_rank_tl z }
+        \tl_set:Nn \l_@@_tile_def_kind_tl {#2}
+      }
+  }
+\cs_new_protected:Npn \@@_tile_meta_process:
+  {
+    \tl_clear:N \l_@@_tile_def_canon_tl
+    \tl_if_empty:NT \l_@@_tile_def_kind_tl
+      {
+        \tl_if_empty:NTF \l_@@_tile_def_suit_tl
+          {
+            \tl_if_empty:NTF \l_@@_tile_def_rank_tl
+              { \tl_set:Nn \l_@@_tile_def_kind_tl {custom} }
+              { \@@_tile_meta_invalid: }
+          }
+          {
+            \str_case:VnF \l_@@_tile_def_suit_tl
+              {
+                {m}{ \tl_set:Nn \l_@@_tile_def_kind_tl {suited} }
+                {p}{ \tl_set:Nn \l_@@_tile_def_kind_tl {suited} }
+                {s}{ \tl_set:Nn \l_@@_tile_def_kind_tl {suited} }
+                {f}{ \tl_set:Nn \l_@@_tile_def_kind_tl {flower} }
+                {z}{
+                      \str_case:VnF \l_@@_tile_def_rank_tl
+                        {
+                          {1}{ \tl_set:Nn \l_@@_tile_def_kind_tl {wind} }
+                          {2}{ \tl_set:Nn \l_@@_tile_def_kind_tl {wind} }
+                          {3}{ \tl_set:Nn \l_@@_tile_def_kind_tl {wind} }
+                          {4}{ \tl_set:Nn \l_@@_tile_def_kind_tl {wind} }
+                          {5}{ \tl_set:Nn \l_@@_tile_def_kind_tl {dragon} }
+                          {6}{ \tl_set:Nn \l_@@_tile_def_kind_tl {dragon} }
+                          {7}{ \tl_set:Nn \l_@@_tile_def_kind_tl {dragon} }
+                        }
+                        { \@@_tile_meta_invalid: }
+                    }
+              }
+              { \@@_tile_meta_invalid: }
+          }
+      }
+    \bool_if:NT \l_@@_tile_def_valid_bool
+      {
+        \str_case:VnF \l_@@_tile_def_kind_tl
+          {
+            {suited} { \@@_tile_meta_check_suited: }
+            {wind}
+              {
+                \@@_tile_meta_check_honor:nn
+                  { {1}{} {2}{} {3}{} {4}{} } {wind}
+              }
+            {dragon}
+              {
+                \@@_tile_meta_check_honor:nn
+                  { {5}{} {6}{} {7}{} } {dragon}
+              }
+            {flower}
+              {
+                \tl_if_empty:NF \l_@@_tile_def_suit_tl
+                  {
+                    \str_case:VnF \l_@@_tile_def_suit_tl
+                      { {f}{} }
+                      { \@@_tile_meta_invalid: }
+                  }
+                \tl_if_empty:NF \l_@@_tile_def_rank_tl
+                  { \@@_tile_meta_invalid: }
+                \tl_set:Nn \l_@@_tile_def_kind_tl {flower}
+              }
+            {joker}
+              {
+                \tl_if_empty:NF \l_@@_tile_def_suit_tl
+                  { \@@_tile_meta_invalid: }
+                \tl_if_empty:NF \l_@@_tile_def_rank_tl
+                  { \@@_tile_meta_invalid: }
+                \tl_set:Nn \l_@@_tile_def_kind_tl {joker}
+              }
+            {custom}
+              {
+                \tl_if_empty:NF \l_@@_tile_def_suit_tl
+                  { \@@_tile_meta_invalid: }
+                \tl_if_empty:NF \l_@@_tile_def_rank_tl
+                  { \@@_tile_meta_invalid: }
+              }
+          }
+          { \@@_tile_meta_invalid: }
+      }
+  }
+%    \end{macrocode}
+%    \begin{macrocode}
 \cs_new_protected:Npn \@@_declare_tile:nn #1#2
   {
     \tl_set:Nn \l_@@_tile_def_name_tl {#1}
@@ -8587,11 +9220,18 @@ The Current Maintainer of this work is Muka Ngae.
             \tl_clear:N \l_@@_tile_def_alias_tl
             \tl_clear:N \l_@@_tile_def_page_tl
             \tl_clear:N \l_@@_tile_def_set_tl
+            \tl_clear:N \l_@@_tile_def_kind_tl
+            \tl_clear:N \l_@@_tile_def_suit_tl
+            \tl_clear:N \l_@@_tile_def_rank_tl
+            \tl_clear:N \l_@@_tile_def_canon_tl
             \bool_set_true:N \l_@@_tile_def_valid_bool
             \keys_set:nn { mahjongkit / tile-def } {#2}
             \tl_trim_spaces:N \l_@@_tile_def_alias_tl
             \tl_trim_spaces:N \l_@@_tile_def_page_tl
             \tl_trim_spaces:N \l_@@_tile_def_set_tl
+            \tl_trim_spaces:N \l_@@_tile_def_kind_tl
+            \tl_trim_spaces:N \l_@@_tile_def_suit_tl
+            \tl_trim_spaces:N \l_@@_tile_def_rank_tl
             \bool_if:NT \l_@@_tile_def_valid_bool
               {
                 \tl_if_empty:NF \l_@@_tile_def_set_tl
@@ -8616,6 +9256,15 @@ The Current Maintainer of this work is Muka Ngae.
                           \l_@@_tile_def_name_tl
                         \bool_set_false:N \l_@@_tile_def_valid_bool
                       }
+                  }
+                  { }
+              }
+            \bool_if:NT \l_@@_tile_def_valid_bool
+              {
+                \tl_if_empty:NTF \l_@@_tile_def_alias_tl
+                  {
+                    \tl_if_empty:NTF \l_@@_tile_def_page_tl
+                      { } { \@@_tile_meta_process: }
                   }
                   { }
               }
@@ -8676,6 +9325,14 @@ The Current Maintainer of this work is Muka Ngae.
                               \g_@@_custom_tile_page_prop
                               \l_@@_tile_def_key_tl
                               \l_@@_tile_def_page_tl
+                            \exp_args:NNVV \prop_gput:Nnn
+                              \g_@@_custom_tile_kind_prop
+                              \l_@@_tile_def_name_tl
+                              \l_@@_tile_def_kind_tl
+                            \exp_args:NNVV \prop_gput:Nnn
+                              \g_@@_custom_tile_canon_prop
+                              \l_@@_tile_def_name_tl
+                              \l_@@_tile_def_canon_tl
                           }
                           {
                             \exp_args:NnnVV \msg_error:nnnn {mahjongkit}
@@ -8745,6 +9402,12 @@ The Current Maintainer of this work is Muka Ngae.
                               \g_@@_custom_tile_alias_prop
                               \l_@@_tile_def_name_tl
                               \l_@@_tile_def_alias_tl
+                            \exp_args:NnV \prop_gremove:Nn
+                              \g_@@_custom_tile_kind_prop
+                              \l_@@_tile_def_name_tl
+                            \exp_args:NnV \prop_gremove:Nn
+                              \g_@@_custom_tile_canon_prop
+                              \l_@@_tile_def_name_tl
                           }
                           {
                             \exp_args:NnnVV \msg_error:nnnn {mahjongkit}
@@ -8823,6 +9486,7 @@ The Current Maintainer of this work is Muka Ngae.
 \cs_new_protected:Npn \@@_tokenize_and_parse:n #1
   {
     \@@_parser_init:
+    \bool_set_false:N \l_@@_unicode_vs_bool
     \tl_map_inline:nn {#1} { \@@_shift:n {##1} }
     \@@_tok_flush_reproc:
     % Resolve a trailing literal before the pending slash: recovering the
@@ -8849,7 +9513,8 @@ The Current Maintainer of this work is Muka Ngae.
       }
     \bool_if:NT \l_@@_collecting_bool
       { \msg_error:nnn {mahjongkit} {parse/no-suit} {} }
-    \l_@@_output_tl
+    \bool_if:NF \l_@@_extract_bool
+      { \l_@@_output_tl }
   }
 %    \end{macrocode}
 
@@ -9004,8 +9669,62 @@ The Current Maintainer of this work is Muka Ngae.
     Unknown~back~colour~'#1';~expected~none,~default,~red,~green,~blue,~
     yellow,~purple,~orange,~black~or~white
   }
+\cs_new_protected:Npn \@@_apply_tile_set:n #1
+  {
+    \prop_if_in:NnTF \g_@@_tile_sets_prop {#1}
+      {
+        \tl_set:Nn \l_@@_current_tile_set_tl {#1}
+        \@@_resolve_tile_pdf:
+      }
+      {
+        \msg_error:nnn {mahjongkit} {tileset/unknown} {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_apply_preset_tile_set:
+  {
+    \bool_if:NF \l_@@_tile_set_explicit_bool
+      {
+        \str_case:VnF \l_@@_preset_tl
+          {
+            {mcr}    { \@@_apply_tile_set:n {cn} }
+            {riichi} { \@@_apply_tile_set:n {jp} }
+            {none}   { \@@_apply_tile_set:n {jp} }
+          }
+          { \@@_apply_tile_set:n {jp} }
+      }
+  }
+\cs_new_protected:Npn \@@_set_preset:n #1
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_trim_spaces:N \l_tmpa_tl
+    \str_case:VnF \l_tmpa_tl
+      {
+        {none}
+          {
+            \tl_set:Nn \l_@@_preset_tl {none}
+            \@@_apply_preset_tile_set:
+          }
+        {riichi}
+          {
+            \tl_set:Nn \l_@@_preset_tl {riichi}
+            \@@_apply_preset_tile_set:
+          }
+        {mcr}
+          {
+            \tl_set:Nn \l_@@_preset_tl {mcr}
+            \@@_apply_preset_tile_set:
+          }
+      }
+      {
+        \msg_error:nnn {mahjongkit} {preset/unknown} {#1}
+      }
+  }
+\msg_new:nnn {mahjongkit} {preset/unknown}
+  { Unknown~preset~'#1';~expected~none,~riichi,~or~mcr. }
 \keys_define:nn { mahjongkit }
   {
+    preset .code:n =
+      { \@@_set_preset:n {#1} },
     back-color .code:n =
       { \@@_set_back_color:n {#1} },
     back-bg .code:n =
@@ -9038,14 +9757,8 @@ The Current Maintainer of this work is Muka Ngae.
       \l_@@_veil_face_pdf_tl,
     tile-set .code:n =
       {
-        \prop_if_in:NnTF \g_@@_tile_sets_prop {#1}
-          {
-            \tl_set:Nn \l_@@_current_tile_set_tl {#1}
-            \@@_resolve_tile_pdf:
-          }
-          {
-            \msg_error:nnn {mahjongkit} {tileset/unknown} {#1}
-          }
+        \bool_set_true:N \l_@@_tile_set_explicit_bool
+        \@@_apply_tile_set:n {#1}
       },
     stick-style .choices:nn = { center, ends }
       { \tl_set_eq:NN \l_@@_stick_style_tl \l_keys_choice_tl },
@@ -9253,6 +9966,7 @@ The Current Maintainer of this work is Muka Ngae.
         {inter-tile-skip} { \dim_use:N \l_@@_intertile_skip_dim }
         {stack-gap}       { \dim_use:N \l_@@_stack_gap_dim }
         {tile-set}        { \l_@@_current_tile_set_tl }
+        {preset}          { \l_@@_preset_tl }
         {stick-style}     { \l_@@_stick_style_tl }
       }
       { \msg_expandable_error:nnn {mahjongkit} {api/unknown-key} {#1} }
@@ -9509,6 +10223,413 @@ The Current Maintainer of this work is Muka Ngae.
 %    \end{macrocode}
 % \end{macro}
 %
+% \subsection{Tile Inspection}
+%
+% The functions below provide lightweight, expandable tile classifiers
+% and a protected hand-analysis layer.  Hand analysis assumes the generic
+% 13-tile baseline (standard four-meld-plus-pair, seven distinct pairs,
+% or thirteen orphans); it does not branch on regional rules.
+%
+% \subsubsection{Canonical Tile Classification}
+%
+% \begin{function}{\mjsuitof, \mjrankof, \mjtypeof}
+%  \begin{syntax}
+%    \cs{mjsuitof} \marg{tile} \quad
+%    \cs{mjrankof} \marg{tile} \quad
+%    \cs{mjtypeof} \marg{tile}
+%  \end{syntax}
+%   Expandable classifiers for a single tile.  \cs{mjsuitof} returns
+%   |m|, |p|, |s|, |z|, |f|, |custom|, or |none|; \cs{mjrankof} returns
+%   the rank digit or nothing; \cs{mjtypeof} returns |suited|, |wind|,
+%   |dragon|, |flower|, |back|, |joker|, |custom|, or |none|.
+%   Red fives and red honours normalise to their ordinary counterparts;
+%   literal and custom aliases resolve through the package's alias tables.
+%   Input that is not a single recognised tile (including multiple tiles)
+%   yields |none| (and an empty rank).
+% \end{function}
+
+%    \begin{macrocode}
+\cs_new:Npn \@@_tile_at_marker:n #1 { @#1 }
+\cs_new:Npn \@@_tile_canon:n #1
+  {
+    \exp_args:Ne \@@_tile_canon_str:nn
+      { \tl_trim_spaces:n {#1} }
+      { 8 }
+  }
+\cs_new:Npn \@@_tile_canon_str:nn #1#2
+  {
+    \int_compare:nNnTF { \int_eval:n {#2} } > { 0 }
+      {
+        \str_if_eq:eeTF {#1} { }
+          { @unknown }
+          {
+            \str_if_eq:eeTF { \str_range:nnn {#1} {1} {2} } { c[ }
+              {
+                \str_if_eq:eeTF { \str_range:nnn {#1} {-1} {-1} } { ] }
+                  {
+                    \exp_args:Ne \@@_tile_canon_custom:nn
+                      { \str_range:nnn {#1} {3} {-2} }
+                      { \int_eval:n {#2 - 1} }
+                  }
+                  { \@@_tile_canon_builtin:nn {#1} { \int_eval:n {#2 - 1} } }
+              }
+              { \@@_tile_canon_builtin:nn {#1} { \int_eval:n {#2 - 1} } }
+          }
+      }
+      { @unknown }
+  }
+\cs_new:Npn \@@_tile_canon_custom:nn #1#2
+  {
+    \str_if_eq:eeTF
+      { \prop_item:Nn \g_@@_custom_tile_alias_prop {#1} } { }
+      {
+        \str_if_eq:eeTF
+          { \prop_item:Nn \g_@@_custom_tile_canon_prop {#1} } { }
+          {
+            \str_if_eq:eeTF
+              { \prop_item:Nn \g_@@_custom_tile_kind_prop {#1} } { }
+              { @custom }
+              {
+                \exp_args:Ne \@@_tile_at_marker:n
+                  { \prop_item:Nn \g_@@_custom_tile_kind_prop {#1} }
+              }
+          }
+          { \prop_item:Nn \g_@@_custom_tile_canon_prop {#1} }
+      }
+      {
+        \exp_args:Ne \@@_tile_canon_str:nn
+          { \prop_item:Nn \g_@@_custom_tile_alias_prop {#1} }
+          {#2}
+      }
+  }
+\cs_new:Npn \@@_tile_canon_builtin:nn #1#2
+  {
+    \str_if_eq:eeTF { \prop_item:Nn \g_@@_unicode_tile_prop {#1} } { }
+      {
+        \str_if_eq:eeTF { \prop_item:Nn \c_@@_tile_literal_prop {#1} } { }
+          {
+            \str_if_eq:eeTF { \prop_item:Nn \c_@@_tile_alias_prop {#1} } { }
+              { \@@_tile_canon_simple:n {#1} }
+              {
+                \exp_args:Ne \@@_tile_canon_str:nn
+                  { \prop_item:Nn \c_@@_tile_alias_prop {#1} }
+                  { \int_eval:n {#2 - 1} }
+              }
+          }
+          {
+            \exp_args:Ne \@@_tile_canon_str:nn
+              { \prop_item:Nn \c_@@_tile_literal_prop {#1} }
+              { \int_eval:n {#2 - 1} }
+          }
+      }
+      {
+        \exp_args:Ne \@@_tile_canon_str:nn
+          { \prop_item:Nn \g_@@_unicode_tile_prop {#1} }
+          { \int_eval:n {#2 - 1} }
+      }
+  }
+\cs_new:Npn \@@_tile_canon_simple:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {Spr}{@flower} {Sum}{@flower} {Aut}{@flower} {Win}{@flower}
+        {Plu}{@flower} {Orc}{@flower} {Bam}{@flower} {Chr}{@flower}
+        {X}{@back} {?}{@unknown} {Jok}{@joker}
+      }
+      {
+        \int_compare:nNnTF { \str_count:n {#1} } = {2}
+          {
+            \exp_args:Nee \@@_tile_canon_plain:nn
+              { \str_range:nnn {#1} {1} {1} }
+              { \str_range:nnn {#1} {2} {2} }
+          }
+          {
+            \int_compare:nNnTF { \str_count:n {#1} } = {3}
+              {
+                \str_if_eq:eeTF { \str_range:nnn {#1} {1} {1} } { r }
+                  {
+                    \exp_args:Nee \@@_tile_canon_red:nn
+                      { \str_range:nnn {#1} {2} {2} }
+                      { \str_range:nnn {#1} {3} {3} }
+                  }
+                  { @unknown }
+              }
+              { @unknown }
+          }
+      }
+  }
+\cs_new:Npn \@@_tile_canon_plain:nn #1#2
+  {
+    \str_case:nnF {#2}
+      {
+        {m}{ \@@_tile_canon_rank_mps:nn {#1} {#2} }
+        {p}{ \@@_tile_canon_rank_mps:nn {#1} {#2} }
+        {s}{ \@@_tile_canon_rank_mps:nn {#1} {#2} }
+        {z}{ \@@_tile_canon_rank_z:nn {#1} {#2} }
+      }
+      { @unknown }
+  }
+\cs_new:Npn \@@_tile_canon_rank_mps:nn #1#2
+  {
+    \str_case:nnF {#1}
+      {
+        {0}{ 5#2 }
+        {1}{ 1#2 } {2}{ 2#2 } {3}{ 3#2 } {4}{ 4#2 } {5}{ 5#2 }
+        {6}{ 6#2 } {7}{ 7#2 } {8}{ 8#2 } {9}{ 9#2 }
+      }
+      { @unknown }
+  }
+\cs_new:Npn \@@_tile_canon_rank_z:nn #1#2
+  {
+    \str_case:nnF {#1}
+      {
+        {1}{ 1z } {2}{ 2z } {3}{ 3z } {4}{ 4z }
+        {5}{ 5z } {6}{ 6z } {7}{ 7z }
+      }
+      { @unknown }
+  }
+\cs_new:Npn \@@_tile_canon_red:nn #1#2
+  {
+    \str_case:nnF {#2}
+      {
+        {m}{ \@@_tile_canon_red_mps:nn {#1} {#2} }
+        {p}{ \@@_tile_canon_red_mps:nn {#1} {#2} }
+        {s}{ \@@_tile_canon_red_mps:nn {#1} {#2} }
+        {z}{ \@@_tile_canon_rank_z:nn {#1} {#2} }
+      }
+      { @unknown }
+  }
+\cs_new:Npn \@@_tile_canon_red_mps:nn #1#2
+  {
+    \str_case:nnF {#1}
+      {
+        {1}{ 1#2 } {2}{ 2#2 } {3}{ 3#2 } {4}{ 4#2 } {5}{ 5#2 }
+        {6}{ 6#2 } {7}{ 7#2 } {8}{ 8#2 } {9}{ 9#2 }
+      }
+      { @unknown }
+  }
+\cs_new:Npn \@@_tile_suit_canon:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {@flower}{f}
+        {@joker}{custom}
+        {@custom}{custom}
+        {@back}{none}
+        {@unknown}{none}
+      }
+      { \str_range:nnn {#1} {-1} {-1} }
+  }
+\cs_new:Npn \@@_tile_type_canon:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {@flower}{flower}
+        {@back}{back}
+        {@joker}{joker}
+        {@custom}{custom}
+        {@unknown}{none}
+      }
+      {
+        \str_if_eq:eeTF { \str_range:nnn {#1} {-1} {-1} } { z }
+          {
+            \exp_args:Ne \@@_tile_type_honor:n
+              { \str_range:nnn {#1} {1} {1} }
+          }
+          { suited }
+      }
+  }
+\cs_new:Npn \@@_tile_type_honor:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {1}{wind} {2}{wind} {3}{wind} {4}{wind}
+        {5}{dragon} {6}{dragon} {7}{dragon}
+      }
+      { none }
+  }
+\cs_new:Npn \@@_tile_rank_canon:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {@flower}{} {@back}{} {@joker}{} {@custom}{} {@unknown}{}
+      }
+      { \str_range:nnn {#1} {1} {1} }
+  }
+\cs_new:Npn \@@_tile_suit:n #1
+  {
+    \exp_args:Ne \@@_tile_suit_canon:n
+      { \@@_tile_canon:n {#1} }
+  }
+\cs_new:Npn \@@_tile_type:n #1
+  {
+    \exp_args:Ne \@@_tile_type_canon:n
+      { \@@_tile_canon:n {#1} }
+  }
+\cs_new:Npn \@@_tile_rank:n #1
+  {
+    \exp_args:Ne \@@_tile_rank_canon:n
+      { \@@_tile_canon:n {#1} }
+  }
+\NewExpandableDocumentCommand{ \mjsuitof }{ m }
+  { \@@_tile_suit:n {#1} }
+\NewExpandableDocumentCommand{ \mjtypeof }{ m }
+  { \@@_tile_type:n {#1} }
+\NewExpandableDocumentCommand{ \mjrankof }{ m }
+  { \@@_tile_rank:n {#1} }
+%    \end{macrocode}
+
+% \subsubsection{Tile List Extraction}
+% \label{sec:tilelist}
+%
+% \begin{function}{\mjtilelist, \mjmarkedtilelist}
+%  \begin{syntax}
+%    \cs{mjtilelist} \marg{ex-mpsz} \quad
+%    \cs{mjmarkedtilelist} \marg{ex-mpsz}
+%  \end{syntax}
+%   Extract the tiles of an extended MPSZ string without typesetting them.
+%   \cs{mjtilelist} returns a comma-separated list of plain tile names and
+%   discards all visual modifiers (lying, stacking, annotations, grey
+%   veils, concealed-quad markers, and spacing).  Unicode Mahjong Tiles
+%   input is normalised to canonical ASCII names.  \cs{mjmarkedtilelist}
+%   returns a comma-separated list in which every tile keeps those
+%   modifiers as a self-contained extended-MPSZ item, for example
+%   \texttt{"A"-1m} or \texttt{<2p>}; each item is brace-protected so a
+%   comma inside an annotation does not split the list.  Both commands
+%   parse with the same tokenizer as \cs{mjtiles} and are protected (not
+%   expandable).
+% \end{function}
+%
+% \begin{function}{\@@_tile_list:n, \@@_marked_tile_list:n}
+%  \begin{syntax}
+%    \cs{@@_tile_list:n} \Arg{ex-mpsz} \quad
+%    \cs{@@_marked_tile_list:n} \Arg{ex-mpsz}
+%  \end{syntax}
+%   LaTeX3-level extraction functions behind the two document commands.
+%   \cs{@@_tile_list:n} leaves the plain names in
+%   \cs{l_@@_tile_list_seq}.  \cs{@@_marked_tile_list:n} additionally fills
+%   \cs{l_@@_marked_tile_list_prop}, keyed by the 1-based tile index with
+%   fields |name|, |style| (|R|, |D|, a custom stack top, or empty),
+%   |annot|, |gray| (|true|/|false|), and |cq| (|true|/|false|).  Tiles are
+%   recorded in source order; non-tile tokens (separators, skips, escapes)
+%   are ignored.
+% \end{function}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_marked_put:nn #1#2
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \tl_set:Nx \l_@@_extract_key_tl
+      { \int_use:N \l_@@_marked_item_count_int / #1 }
+    \exp_args:NNVV \prop_put:Nnn
+      \l_@@_marked_tile_list_prop
+      \l_@@_extract_key_tl
+      \l_tmpa_tl
+  }
+\cs_new_protected:Npn \@@_record_extracted:
+  {
+    \seq_put_right:NV \l_@@_tile_list_seq \l_@@_extract_name_tl
+    \int_incr:N \l_@@_marked_item_count_int
+    \exp_args:NnV \@@_marked_put:nn {name}
+      \l_@@_extract_name_tl
+    \exp_args:NnV \@@_marked_put:nn {style}
+      \l_@@_extract_style_tl
+    \exp_args:NnV \@@_marked_put:nn {annot}
+      \l_@@_extract_annot_tl
+    \bool_if:NTF \l_@@_extract_gray_bool
+      { \@@_marked_put:nn {gray} {true} }
+      { \@@_marked_put:nn {gray} {false} }
+    \bool_if:NTF \l_@@_extract_cq_bool
+      { \@@_marked_put:nn {cq} {true} }
+      { \@@_marked_put:nn {cq} {false} }
+  }
+\cs_new_protected:Npn \@@_extract_lists:n #1
+  {
+    \seq_clear:N \l_@@_tile_list_seq
+    \prop_clear:N \l_@@_marked_tile_list_prop
+    \int_zero:N \l_@@_marked_item_count_int
+    \bool_set_true:N \l_@@_extract_bool
+    \@@_tokenize_and_parse:n {#1}
+    \bool_set_false:N \l_@@_extract_bool
+  }
+\cs_new_protected:Npn \@@_tile_list:n #1
+  { \@@_extract_lists:n {#1} }
+\cs_new_protected:Npn \@@_marked_tile_list:n #1
+  { \@@_extract_lists:n {#1} }
+\cs_new_protected:Npn \@@_serialize_marked_item:n #1
+  {
+    \tl_clear:N \l_@@_marked_serial_item_tl
+    \str_if_eq:eeTF
+      { \prop_item:Nn \l_@@_marked_tile_list_prop {#1/gray} }
+      {true}
+      { \tl_put_right:Nn \l_@@_marked_serial_item_tl {<} }
+      { }
+    \str_if_eq:eeTF
+      { \prop_item:Nn \l_@@_marked_tile_list_prop {#1/cq} }
+      {true}
+      { \tl_put_right:Nn \l_@@_marked_serial_item_tl {Cq} }
+      { }
+    \tl_set:Nx \l_tmpa_tl
+      { \prop_item:Nn \l_@@_marked_tile_list_prop {#1/annot} }
+    \tl_if_empty:NF \l_tmpa_tl
+      {
+        \tl_put_right:Nn \l_@@_marked_serial_item_tl { " }
+        \tl_put_right:NV \l_@@_marked_serial_item_tl \l_tmpa_tl
+        \tl_put_right:Nn \l_@@_marked_serial_item_tl { " }
+      }
+    \tl_set:Nx \l_tmpa_tl
+      { \prop_item:Nn \l_@@_marked_tile_list_prop {#1/style} }
+    \tl_if_empty:NF \l_tmpa_tl
+      {
+        \str_case:VnF \l_tmpa_tl
+          {
+            {R} { \tl_put_right:Nn \l_@@_marked_serial_item_tl {-} }
+            {D} { \tl_put_right:Nn \l_@@_marked_serial_item_tl {=} }
+          }
+          {
+            \tl_put_right:Nn \l_@@_marked_serial_item_tl { [ }
+            \tl_put_right:NV \l_@@_marked_serial_item_tl \l_tmpa_tl
+            \tl_put_right:Nn \l_@@_marked_serial_item_tl { ] }
+          }
+      }
+    \tl_set:Nx \l_tmpa_tl
+      { \prop_item:Nn \l_@@_marked_tile_list_prop {#1/name} }
+    \tl_put_right:NV \l_@@_marked_serial_item_tl \l_tmpa_tl
+    \str_if_eq:eeTF
+      { \prop_item:Nn \l_@@_marked_tile_list_prop {#1/gray} }
+      {true}
+      { \tl_put_right:Nn \l_@@_marked_serial_item_tl {>} }
+      { }
+  }
+\cs_new_protected:Npn \@@_marked_tile_list_to_tl:
+  {
+    \seq_clear:N \l_@@_marked_serial_seq
+    \int_step_inline:nn { \l_@@_marked_item_count_int }
+      {
+        \@@_serialize_marked_item:n {##1}
+        \seq_put_right:Nx \l_@@_marked_serial_seq
+          { { \exp_not:V \l_@@_marked_serial_item_tl } }
+      }
+    \tl_set:Nx \l_@@_extract_result_tl
+      { \seq_use:Nn \l_@@_marked_serial_seq {,} }
+  }
+\NewDocumentCommand \mjtilelist { m }
+  {
+    \group_begin:
+    \@@_tile_list:n {#1}
+    \seq_use:Nn \l_@@_tile_list_seq {,}
+    \group_end:
+  }
+\NewDocumentCommand \mjmarkedtilelist { m }
+  {
+    \group_begin:
+    \@@_marked_tile_list:n {#1}
+    \@@_marked_tile_list_to_tl:
+    \tl_use:N \l_@@_extract_result_tl
+    \group_end:
+  }
+%    \end{macrocode}
+
 % \subsubsection*{Module Switch: \texttt{mahjongkit} \textrightarrow{} \texttt{mahjongkitrecord}}
 %
 % Functions in the region below belong to the \texttt{mahjongkitrecord} module
@@ -9918,10 +11039,10 @@ The Current Maintainer of this work is Muka Ngae.
 %   |t1| (one-shanten), |t2| (two-shanten), |ri| (riichi),
 %   |V| (tsumogiri), |_| (blank), |n| (north extraction), bare |f|
 %   (flower tile exposed from hand; allowed only in discard marks or
-%   standalone \cs{mjrecordmark}), or \act{f}\meta{n} (immediate flower
-%   replacement of \meta{n} tiles).  For \act{f}\meta{n} the localised
-%   |flower| label is followed by \meta{n} when \meta{n} is greater than
-%   one and shown alone when \meta{n} is one.  Leading zeros are accepted;
+%   standalone \cs{mjrecordmark}), or a counted flower mark such as
+%   \act{f2} (immediate flower replacement).  The localised |flower| label
+%   is followed by the count when it is greater than one and shown alone
+%   when the count is one.  Leading zeros are accepted;
 %   zero, non-numeric, or over-long counts warn with
 %   |record/invalid-flower-count| and emit nothing; bare |f| in a Draw row
 %   warns with |record/flower-mark-position|.
@@ -9931,8 +11052,8 @@ The Current Maintainer of this work is Muka Ngae.
 %     stream via \cs{@@_get_mark:n}; nothing is stored or typeset here.
 %   \item[Errors] Warning |record/unknown-mark| if \meta{code} is
 %     unrecognised (nothing is emitted); warning
-%     |record/invalid-flower-count| for an invalid \act{f}/\act{f}\meta{n}
-%     value; warning |record/flower-mark-position| for bare |f| in Draw.
+%     |record/invalid-flower-count| for an invalid flower-mark value;
+%      warning |record/flower-mark-position| for bare |f| in Draw.
 %   \end{description}
 % \end{function}
 
@@ -9971,8 +11092,8 @@ The Current Maintainer of this work is Muka Ngae.
 %  \begin{syntax}
 %   \cs{@@_make_flower_mark:n} \Arg{code}
 %  \end{syntax}
-%   Handles the bare \act{f} mark, \act{f}\meta{n} mark codes, and invalid
-%   |f...| spellings.  Bare \act{f} is valid only when
+%   Handles the bare \act{f} mark, counted flower mark codes such as \act{f2},
+%   and invalid |f...| spellings.  Bare \act{f} is valid only when
 %   \cs{l_@@_record_row_tl} is not |draw| (discard marks and standalone
 %   \cs{mjrecordmark}); leading zeros are stripped before validation.  The
 %   rendered mark is the localised |flower| label with the decimal count
@@ -10892,14 +12013,29 @@ The Current Maintainer of this work is Muka Ngae.
 % Measured centre-panel stack (text, indicators, deposits).
 \box_new:N \l_@@_center_text_nat_box
 \box_new:N \l_@@_center_text_box
+\box_new:N \l_@@_center_round_box
+\box_new:N \l_@@_center_rest_box
+\box_new:N \l_@@_center_counter_box
+\box_new:N \l_@@_center_status_left_box
+\box_new:N \l_@@_center_back_box
+\box_new:N \l_@@_center_back_num_box
 \box_new:N \l_@@_center_dora_box
 \box_new:N \l_@@_center_ura_box
 \box_new:N \l_@@_center_top_deposit_box
 \box_new:N \l_@@_center_bottom_deposit_box
 \box_new:N \l_@@_center_stack_box
+\bool_new:N \l_@@_compact_panel_bool
+\bool_new:N \l_@@_compact_row_seen_bool
 \box_new:N \l_@@_deposit_icon_box
 \box_new:N \l_@@_deposit_num_box
 \dim_new:N \l_@@_panel_gap_dim
+\dim_new:N \l_@@_panel_font_dim
+\dim_new:N \l_@@_status_left_shift_dim
+\dim_new:N \l_@@_status_right_shift_dim
+\dim_new:N \l_@@_status_divider_dim
+\dim_new:N \l_@@_status_gap_dim
+\int_new:N \l_@@_remaining_value_int
+\fp_new:N \l_@@_center_scale_fp
 \dim_new:N \l_@@_stack_band_dim
 \dim_new:N \l_@@_stack_rows_dim
 \dim_new:N \l_@@_stack_wd_dim
@@ -10927,6 +12063,8 @@ The Current Maintainer of this work is Muka Ngae.
 % River row limit and optional river-side flower placement.
 \int_new:N \l_@@_river_row_limit_int
 \int_set:Nn \l_@@_river_row_limit_int {3}
+\tl_new:N \l_@@_river_rows_tl
+\tl_set:Nn \l_@@_river_rows_tl {auto}
 \bool_new:N \l_@@_flower_river_bool
 \box_new:N \l_@@_flower_tmp_box
 \box_new:N \l_@@_flower_rot_box
@@ -10997,6 +12135,13 @@ The Current Maintainer of this work is Muka Ngae.
 \box_new:N \l_@@_stick_stack_box
 \box_new:N \l_@@_stick_stack_rot_box
 \box_new:N \l_@@_stick_hundred_box
+\box_new:N \l_@@_decl_raw_box
+\box_new:N \l_@@_decl_scaled_box
+\box_new:N \l_@@_decl_box
+\dim_new:N \l_@@_decl_x_dim
+\dim_new:N \l_@@_decl_y_dim
+\dim_new:N \l_@@_decl_font_dim
+\fp_new:N \l_@@_decl_scale_fp
 \box_new:N \l_@@_rbox
 \box_new:N \l_@@_aux_box
 \dim_new:N \l_@@_marker_h_dim
@@ -11015,6 +12160,7 @@ The Current Maintainer of this work is Muka Ngae.
 \dim_new:N \l_@@_row_t_dim
 \dim_new:N \l_@@_bw_dim
 \dim_new:N \l_@@_inset_dim
+\bool_new:N \l_@@_declare_set_bool
 \bool_new:N \l_@@_marker_set_bool
 \bool_new:N \l_@@_marker_at_dealer_bool
 \bool_new:N \l_@@_dice_set_bool
@@ -11036,9 +12182,11 @@ The Current Maintainer of this work is Muka Ngae.
 \tl_new:N  \l_@@_cur_seat_wind_tl
 \tl_new:N  \l_@@_cur_outer_tl
 \tl_new:N  \l_@@_cur_flowers_tl
+\tl_new:N  \l_@@_cur_declare_tl
 \bool_new:N \l_@@_cur_muted_bool
 % Table-level stick and centre-panel state (not per-player scratch).
 \bool_new:N \l_@@_stick_deposits_bool
+\bool_new:N \l_@@_counter_display_set_bool
 \bool_new:N \l_@@_rest_set_bool
 \bool_new:N \l_@@_panel_rows_set_bool
 \bool_new:N \l_@@_panel_row_round_bool
@@ -11121,6 +12269,8 @@ The Current Maintainer of this work is Muka Ngae.
 \msg_new:nnn {mahjongkit} {tabletop/bad-outer-label-layout}
   { Unknown~'table.outer-label-layout'~value~'#1';~
     assuming~'natural'. }
+\msg_new:nnn {mahjongkit} {tabletop/bad-river-rows}
+  { Unknown~'table.river-rows'~value~'#1';~expected~auto,~3,~or~4. }
 \msg_new:nnn {mahjongkit} {tabletop/text-row-not-shown}
   {
     The~panel~text~was~set~but~the~'text'~row~is~not~selected~in~
@@ -11232,6 +12382,7 @@ The Current Maintainer of this work is Muka Ngae.
 
 \cs_new_protected:Npn \@@_set_counter_display:n #1
   {
+    \bool_set_true:N \l_@@_counter_display_set_bool
     \str_case:nnF {#1}
       {
         {numbers}{\bool_set_false:N \l_@@_stick_deposits_bool}
@@ -11490,6 +12641,18 @@ The Current Maintainer of this work is Muka Ngae.
     unknown .code:n =
       { \msg_error:nnV {mahjongkit} {api/unknown-key} \l_keys_key_str },
   }
+\cs_new_protected:Npn \@@_set_river_rows:n #1
+  {
+    \tl_set:Nn \l_@@_river_rows_tl {#1}
+    \tl_trim_spaces:N \l_@@_river_rows_tl
+    \str_case:VnF \l_@@_river_rows_tl
+      { {auto}{} {3}{} {4}{} }
+      {
+        \msg_warning:nnx {mahjongkit} {tabletop/bad-river-rows}
+          { \tl_to_str:V \l_@@_river_rows_tl }
+        \tl_set:Nn \l_@@_river_rows_tl {auto}
+      }
+  }
 \keys_define:nn { mjtabletop / table-style }
   {
     background          .tl_set:N = \l_@@_table_color_tl,
@@ -11497,6 +12660,7 @@ The Current Maintainer of this work is Muka Ngae.
     outer-label-layout  .code:n   =
       { \@@_set_outer_label_layout:n {#1} },
     flower-placement    .code:n   = { \@@_set_flower_placement:n {#1} },
+    river-rows          .code:n   = { \@@_set_river_rows:n {#1} },
     unknown .code:n =
       { \msg_error:nnV {mahjongkit} {api/unknown-key} \l_keys_key_str },
   }
@@ -11555,6 +12719,7 @@ The Current Maintainer of this work is Muka Ngae.
     panel-label .tl_set:N   = \l_@@_cur_seat_wind_tl,
     outer-label .tl_set:N   = \l_@@_cur_outer_tl,
     flowers     .tl_set:N   = \l_@@_cur_flowers_tl,
+    declare     .tl_set:N   = \l_@@_cur_declare_tl,
     hand-state  .code:n     = { \@@_set_hand_state:n {#1} },
     hand-muted  .bool_set:N = \l_@@_cur_muted_bool,
     riichi      .bool_set:N = \l_@@_cur_riichi_bool,
@@ -11575,6 +12740,7 @@ The Current Maintainer of this work is Muka Ngae.
   }
 \keys_define:nn { mjtabletop / table }
   {
+    preset               .code:n     = { \__mahjongkit_set_preset:n {#1} },
     players              .code:n     = { \@@_set_players:n {#1} },
     self-wind            .code:n     = { \@@_set_view:n {#1} },
     first-dealer-marker  .code:n     = { \@@_set_dealer:n {#1} },
@@ -11622,6 +12788,7 @@ The Current Maintainer of this work is Muka Ngae.
         \prop_put:Nnn \l_@@_players_prop {##1-seat-label} {}
         \prop_put:Nnn \l_@@_players_prop {##1-outer}  {}
         \prop_put:Nnn \l_@@_players_prop {##1-flowers} {}
+        \prop_put:Nnn \l_@@_players_prop {##1-declare} {}
         \prop_put:Nnn \l_@@_players_prop {##1-cover}   {}
         \prop_put:Nnn \l_@@_players_prop {##1-count}  {13}
         \prop_put:Nnn \l_@@_players_prop {##1-reveal} {}
@@ -11702,6 +12869,7 @@ The Current Maintainer of this work is Muka Ngae.
     \tl_clear:N \l_@@_cur_seat_wind_tl
     \tl_clear:N \l_@@_cur_outer_tl
     \tl_clear:N \l_@@_cur_flowers_tl
+    \tl_clear:N \l_@@_cur_declare_tl
     \bool_set_false:N \l_@@_cur_muted_bool
     \tl_if_eq:NnTF \l_@@_view_tl {#1}
       { \bool_set_true:N \l_@@_cur_reveal_bool }
@@ -11751,6 +12919,7 @@ The Current Maintainer of this work is Muka Ngae.
     \prop_put:NnV \l_@@_players_prop {#1-seat-label}  \l_@@_cur_seat_wind_tl
     \prop_put:NnV \l_@@_players_prop {#1-outer} \l_@@_cur_outer_tl
     \prop_put:NnV \l_@@_players_prop {#1-flowers} \l_@@_cur_flowers_tl
+    \prop_put:NnV \l_@@_players_prop {#1-declare} \l_@@_cur_declare_tl
     \prop_put:Nnx \l_@@_players_prop {#1-cover} { \bool_if:NT
     \l_@@_cur_muted_bool {true} }
     \prop_put:Nnx \l_@@_players_prop {#1-count}
@@ -11911,8 +13080,9 @@ The Current Maintainer of this work is Muka Ngae.
 %  Comma-separated entries, six per row, with \texttt{\string|} forcing a
 %  row break within the allowed rows.  An entry may contain several tiles,
 %  so the row count is not a tile count.  The river uses at most three rows
-%  of six entries (eighteen), or four rows (twenty-four) with the Chinese
-%  tile set \texttt{cn} (MCR); entries beyond the limit, and any
+%  of six entries (eighteen), or four rows (twenty-four) with the MCR
+%  preset (or legacy Chinese tile set \texttt{cn} when no preset is active);
+%  \texttt{table.river-rows} can override this; entries beyond the limit, and any
 %  \texttt{\string|} group after the last allowed row, join the final row
 %  instead of creating another row, so surplus beyond the limit is only
 %  possible for an over-long (illegal) river.  The block is then rotated
@@ -11923,11 +13093,28 @@ The Current Maintainer of this work is Muka Ngae.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_set_river_row_limit:
   {
-    % Four rows of six entries hold the legal maximum of twenty-four
-    % discards under MCR (Chinese tile set); other sets keep the three-row
-    % (eighteen-discard) limit.
-    \str_if_eq:VnTF \l__mahjongkit_current_tile_set_tl {cn}
-      { \int_set:Nn \l_@@_river_row_limit_int {4} }
+    % Explicit table.river-rows wins.  Otherwise the preset selects the
+    % limit; with preset=none, retain the legacy rule that the Chinese tile
+    % set allows four rows of six entries (twenty-four discards) while other
+    % sets keep three rows (eighteen discards).
+    \str_case:VnF \l_@@_river_rows_tl
+      {
+        {3}{ \int_set:Nn \l_@@_river_row_limit_int {3} }
+        {4}{ \int_set:Nn \l_@@_river_row_limit_int {4} }
+        {auto}
+          {
+            \str_case:VnF \l__mahjongkit_preset_tl
+              {
+                {riichi}{ \int_set:Nn \l_@@_river_row_limit_int {3} }
+                {mcr}{ \int_set:Nn \l_@@_river_row_limit_int {4} }
+              }
+              {
+                \str_if_eq:VnTF \l__mahjongkit_current_tile_set_tl {cn}
+                  { \int_set:Nn \l_@@_river_row_limit_int {4} }
+                  { \int_set:Nn \l_@@_river_row_limit_int {3} }
+              }
+          }
+      }
       { \int_set:Nn \l_@@_river_row_limit_int {3} }
   }
 \cs_new_protected:Npn \@@_river_push_row:
@@ -12028,7 +13215,8 @@ The Current Maintainer of this work is Muka Ngae.
 
 % Best-effort tile counter for the extended MPSZ notation: each digit is one
 % tile; each uppercase literal counts one tile (a run like ESWN counts four);
-% a custom tile c[...] counts one; ? counts one; r is a no-count modifier
+% each mapped Unicode tile counts one; a custom tile c[...] counts one;
+% ? counts one; r is a no-count modifier
 % (red five); = adds one extra tile to the next counted tile or group; Cq
 % (concealed quad) adds three extra tiles, so Cq5p counts four; and
 % "annotations" are skipped.  Each hand/meld/river/dora field is counted
@@ -12127,12 +13315,26 @@ The Current Maintainer of this work is Muka Ngae.
                         {C} { \tl_put_right:Nn \l_@@_cnt_up_tl {C} }
                       }
                       {
-                        \regex_match:nnTF { \A [0-9] \Z } {##1}
-                          { \@@_cnt_flush: \int_incr:N \l_@@_digit_int }
+                        \prop_get:NnNTF \g__mahjongkit_unicode_tile_prop {##1}
+                          \l_tmpa_tl
                           {
-                            \regex_match:nnTF { \A [A-Z] \Z } {##1}
-                              { \tl_put_right:Nn \l_@@_cnt_up_tl {##1} }
-                              { \@@_cnt_flush: }
+                            \@@_cnt_flush:
+                            \int_incr:N \l_@@_count_int
+                            \bool_if:NT \l_@@_eq_bool
+                              { \int_incr:N \l_@@_count_int
+                                \bool_set_false:N \l_@@_eq_bool }
+                            \bool_if:NT \l_@@_cq_bool
+                              { \int_add:Nn \l_@@_count_int {3}
+                                \bool_set_false:N \l_@@_cq_bool }
+                          }
+                          {
+                            \regex_match:nnTF { \A [0-9] \Z } {##1}
+                              { \@@_cnt_flush: \int_incr:N \l_@@_digit_int }
+                              {
+                                \regex_match:nnTF { \A [A-Z] \Z } {##1}
+                                  { \tl_put_right:Nn \l_@@_cnt_up_tl {##1} }
+                                  { \@@_cnt_flush: }
+                              }
                           }
                       }
                   }
@@ -12212,6 +13414,7 @@ The Current Maintainer of this work is Muka Ngae.
 \cs_new_protected:Npn \@@_stat_text:nn #1#2
   {
     \group_begin:
+      \rmfamily
       \bool_set_true:N \l_@@_ctx_stat_bool
       \tl_set:Nn \l_@@_ctx_stat_kind_tl {#1}
       \tl_set:Nn \l_@@_ctx_stat_number_tl {#2}
@@ -12223,50 +13426,61 @@ The Current Maintainer of this work is Muka Ngae.
   {
     % Round line: an explicit panel.round-text replaces the automatic
     % format/round template; both are evaluated with the round context bound so
-    % \mjgetcontext works in either.  The line is set at ~1.5x the base
-    % panel font so it reads as the panel's primary line without filling the
-    % panel width; no weight is forced (no \bfseries), so the enclosing font
-    % weight is inherited.  The group restores the base font for the rows
-    % that follow.
+    % \mjgetcontext works in either.  The line is the panel's primary heading:
+    % serif at ~1.5x the base panel font with a little extra leading.  Keep
+    % the regular weight: Computer Modern's bold face is bold extended and
+    % looks noticeably flat beside the tile artwork.  The heading is typeset
+    % at the panel's internal design size and scaled by 11/7 so it uses the
+    % same optical font proportions as the rest of the panel.  The group
+    % restores the base font for the rows that follow.
     \begingroup
+      \rmfamily
       \fontsize
-        { \dim_eval:n { \l_@@_tile_h_dim / 2 } }
-        { \dim_eval:n { \l_@@_tile_h_dim * 3 / 5 } }
+        { \dim_use:N \l_@@_panel_font_dim }
+        { \dim_eval:n { \l_@@_panel_font_dim * 2 } }
       \selectfont
-      \@@_round_ctx_begin:
-      \tl_if_blank:VTF \l_@@_round_name_tl
-        { \__mahjongkit_intl_use:n { format/round } }
-        { \tl_use:N \l_@@_round_name_tl }
+      \scalebox{ \fp_eval:n { 11 / 7 } }
+        {
+          \@@_round_ctx_begin:
+          \tl_if_blank:VTF \l_@@_round_name_tl
+            { \__mahjongkit_intl_use:n { format/round } }
+            { \tl_use:N \l_@@_round_name_tl }
+        }
     \endgroup
   }
 
+\cs_new_protected:Npn \@@_remaining_value:
+  {
+    \@@_compute_remaining:
+    \int_compare:nNnTF { \l_@@_total_tiles_int } > { 0 }
+      {
+        \int_set:Nn \l_@@_remaining_value_int
+          { \l_@@_total_tiles_int - \l_@@_count_int }
+      }
+      {
+        \bool_if:NTF \l_@@_three_bool
+          {
+            \int_set:Nn \l_@@_remaining_value_int
+              { 108 - \l_@@_count_int }
+          }
+          {
+            \int_set:Nn \l_@@_remaining_value_int
+              { 136 - \l_@@_count_int }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rest_line:
+  {
+    \@@_remaining_value:
+    \@@_stat_text:nn {rest}
+      { \int_use:N \l_@@_remaining_value_int }
+  }
 \cs_new_protected:Npn \@@_center_text:
   {
     \bool_if:NT \l_@@_panel_row_round_bool
       { \@@_round_line: }
-    \bool_if:NF \l_@@_stick_deposits_bool
-      {
-        % Always show each enabled line (including 0), so the panel layout
-        % is stable.
-        \bool_if:NT \l_@@_panel_row_honba_bool
-          { \par \@@_stat_text:nn {cont} { \int_use:N \l_@@_honba_int } }
-        \bool_if:NT \l_@@_panel_row_kyoutaku_bool
-          { \par \@@_stat_text:nn {bet} { \int_use:N \l_@@_kyoutaku_int } }
-      }
     \bool_if:NT \l_@@_panel_row_rest_bool
-      {
-        \@@_compute_remaining:
-        \par \@@_stat_text:nn {rest}
-          {
-            \int_compare:nNnTF { \l_@@_total_tiles_int } > { 0 }
-              { \int_eval:n { \l_@@_total_tiles_int - \l_@@_count_int } }
-              {
-                \bool_if:NTF \l_@@_three_bool
-                  { \int_eval:n { 108 - \l_@@_count_int } }
-                  { \int_eval:n { 136 - \l_@@_count_int } }
-              }
-          }
-      }
+      { \par \@@_rest_line: }
   }
 
 % Place a rotated piece by the centre of its TeX box.
@@ -12278,29 +13492,46 @@ The Current Maintainer of this work is Muka Ngae.
 
 \cs_new_protected:Npn \@@_seat_name:n #1
   {
-    \bool_set_false:N \l_tmpa_bool
-    \bool_if:NT \l_@@_three_bool
-      { \tl_if_eq:nnT {#1} {north} { \bool_set_true:N \l_tmpa_bool } }
-    \bool_if:NF \l_tmpa_bool
-      {
-        \prop_get:NnN \l_@@_players_prop {#1-seat-label} \l_tmpa_tl
-        \tl_if_empty:NTF \l_tmpa_tl
-          { \__mahjongkit_intl_use:n { label/table/seat/#1 } }
-          { \tl_use:N \l_tmpa_tl }
-      }
+    \group_begin:
+      \bool_set_false:N \l_tmpa_bool
+      \bool_if:NT \l_@@_three_bool
+        { \tl_if_eq:nnT {#1} {north} { \bool_set_true:N \l_tmpa_bool } }
+      \bool_if:NF \l_tmpa_bool
+        {
+          \prop_get:NnN \l_@@_players_prop {#1-seat-label} \l_tmpa_tl
+          \rmfamily
+          \fontsize
+            { \dim_use:N \l_@@_panel_font_dim }
+            { \dim_eval:n { \l_@@_panel_font_dim * 10 / 7 } }
+          \selectfont
+          \scalebox{ \fp_eval:n { 6 / 7 } }
+            {
+              \tl_if_empty:NTF \l_tmpa_tl
+                { \__mahjongkit_intl_use:n { label/table/seat/#1 } }
+                { \tl_use:N \l_tmpa_tl }
+            }
+        }
+    \group_end:
   }
 \cs_generate_variant:Nn \@@_seat_name:n { V }
 
 \cs_new_protected:Npn \@@_seat_score:n #1
   {
-    \bool_set_false:N \l_tmpa_bool
-    \bool_if:NT \l_@@_three_bool
-      { \tl_if_eq:nnT {#1} {north} { \bool_set_true:N \l_tmpa_bool } }
-    \bool_if:NF \l_tmpa_bool
-      {
-        \prop_get:NnN \l_@@_players_prop {#1-score} \l_tmpa_tl
-        \tl_if_empty:NF \l_tmpa_tl { \tl_use:N \l_tmpa_tl }
-      }
+    \group_begin:
+      \rmfamily
+      \fontsize
+        { \dim_eval:n { \l_@@_panel_font_dim * 20 / 21 } }
+        { \dim_eval:n { \l_@@_panel_font_dim * 10 / 7 } }
+      \selectfont
+      \bool_set_false:N \l_tmpa_bool
+      \bool_if:NT \l_@@_three_bool
+        { \tl_if_eq:nnT {#1} {north} { \bool_set_true:N \l_tmpa_bool } }
+      \bool_if:NF \l_tmpa_bool
+        {
+          \prop_get:NnN \l_@@_players_prop {#1-score} \l_tmpa_tl
+          \tl_if_empty:NF \l_tmpa_tl { \tl_use:N \l_tmpa_tl }
+        }
+    \group_end:
   }
 \cs_generate_variant:Nn \@@_seat_score:n { V }
 
@@ -12416,9 +13647,10 @@ The Current Maintainer of this work is Muka Ngae.
       }
     \hbox_set:Nn \l_@@_deposit_num_box
       {
+        \rmfamily
         \fontsize
-          { \dim_eval:n { \l_@@_tile_h_dim / 3 } }
-          { \dim_eval:n { \l_@@_tile_h_dim * 2 / 5 } }
+          { \dim_use:N \l_@@_panel_font_dim }
+          { \dim_eval:n { \l_@@_panel_font_dim * 10 / 7 } }
         \selectfont
         \int_eval:n {#2}
       }
@@ -12442,6 +13674,173 @@ The Current Maintainer of this work is Muka Ngae.
           { \box_use:N \l_@@_deposit_num_box }
       }
     \box_set_eq:NN #3 \l_@@_aux_box
+  }
+% Remaining-tile marker: a tile-back icon followed by the computed rest value.
+\cs_new_protected:Npn \@@_rest_marker_box:N #1
+  {
+    \@@_remaining_value:
+    \hbox_set:Nn \l_@@_center_back_box
+      {
+        \@@_tiles_at:nn
+          { \dim_eval:n { \l_@@_tile_h_dim * 3 / 5 } } {X}
+      }
+    \hbox_set:Nn \l_@@_center_back_num_box
+      {
+        \rmfamily
+        \fontsize
+          { \dim_use:N \l_@@_panel_font_dim }
+          { \dim_eval:n { \l_@@_panel_font_dim * 10 / 7 } }
+        \selectfont
+        \int_use:N \l_@@_remaining_value_int
+      }
+    \dim_set:Nn \l_tmpa_dim
+      {
+        ( \box_dp:N \l_@@_center_back_box
+          - \box_ht:N \l_@@_center_back_box ) / 2
+      }
+    \dim_set:Nn \l_tmpb_dim
+      {
+        ( \box_dp:N \l_@@_center_back_num_box
+          - \box_ht:N \l_@@_center_back_num_box ) / 2
+      }
+    \hbox_set:Nn \l_@@_aux_box
+      {
+        \raisebox { \l_tmpa_dim }
+          { \box_use:N \l_@@_center_back_box }
+        \hspace { \l_@@_center_side_dim / 40 }
+        \raisebox { \l_tmpb_dim }
+          { \box_use:N \l_@@_center_back_num_box }
+      }
+    \box_set_eq:NN #1 \l_@@_aux_box
+  }
+% Compact-panel status block: stacked counters on the left, a rule, and the
+% tile-back remaining count on the right.
+\cs_new_protected:Npn \@@_build_compact_status:
+  {
+    \box_clear:N \l_@@_center_counter_box
+    \box_clear:N \l_@@_center_status_left_box
+    \box_clear:N \l_@@_center_rest_box
+    \bool_if:nT
+      { \l_@@_panel_row_kyoutaku_bool || \l_@@_panel_row_honba_bool }
+      {
+        \bool_if:NTF \l_@@_stick_deposits_bool
+          {
+            \bool_if:NT \l_@@_panel_row_kyoutaku_bool
+              {
+                \@@_deposit_row:nnn {1000} { \l_@@_kyoutaku_int }
+                  \l_@@_center_top_deposit_box
+              }
+            \bool_if:NT \l_@@_panel_row_honba_bool
+              {
+                \@@_deposit_row:nnn {100} { \l_@@_honba_int }
+                  \l_@@_center_bottom_deposit_box
+              }
+          }
+          {
+            \bool_if:NT \l_@@_panel_row_kyoutaku_bool
+              {
+                \hbox_set:Nn \l_@@_center_top_deposit_box
+                  {
+                    \@@_stat_text:nn {bet}
+                      { \int_use:N \l_@@_kyoutaku_int }
+                  }
+              }
+            \bool_if:NT \l_@@_panel_row_honba_bool
+              {
+                \hbox_set:Nn \l_@@_center_bottom_deposit_box
+                  {
+                    \@@_stat_text:nn {cont}
+                      { \int_use:N \l_@@_honba_int }
+                  }
+              }
+          }
+        \vbox_set:Nn \l_@@_center_status_left_box
+          {
+            \offinterlineskip
+            \bool_set_false:N \l_tmpa_bool
+            \box_if_empty:NF \l_@@_center_top_deposit_box
+              {
+                \hbox { \box_use:N \l_@@_center_top_deposit_box }
+                \bool_set_true:N \l_tmpa_bool
+              }
+            \box_if_empty:NF \l_@@_center_bottom_deposit_box
+              {
+                \bool_if:NT \l_tmpa_bool
+                  {
+                    \vskip \dim_eval:n
+                      { \l_@@_panel_gap_dim * 3 / 5 }
+                  }
+                \hbox { \box_use:N \l_@@_center_bottom_deposit_box }
+              }
+          }
+      }
+    \bool_if:NT \l_@@_panel_row_rest_bool
+      { \@@_rest_marker_box:N \l_@@_center_rest_box }
+    \bool_set_false:N \l_tmpa_bool
+    \box_if_empty:NF \l_@@_center_status_left_box
+      { \bool_set_true:N \l_tmpa_bool }
+    \bool_set_false:N \l_tmpb_bool
+    \box_if_empty:NF \l_@@_center_rest_box
+      { \bool_set_true:N \l_tmpb_bool }
+    \bool_if:nTF { \l_tmpa_bool && \l_tmpb_bool }
+      {
+        \dim_set:Nn \l_@@_status_left_shift_dim
+          {
+            ( \box_dp:N \l_@@_center_status_left_box
+              - \box_ht:N \l_@@_center_status_left_box ) / 2
+          }
+        \dim_set:Nn \l_@@_status_right_shift_dim
+          {
+            ( \box_dp:N \l_@@_center_rest_box
+              - \box_ht:N \l_@@_center_rest_box ) / 2
+          }
+        \dim_set:Nn \l_@@_status_divider_dim
+          {
+            \dim_max:nn
+              {
+                \box_ht:N \l_@@_center_status_left_box
+                + \box_dp:N \l_@@_center_status_left_box
+              }
+              {
+                \box_ht:N \l_@@_center_rest_box
+                + \box_dp:N \l_@@_center_rest_box
+              }
+          }
+        \dim_set:Nn \l_@@_status_gap_dim
+          { \l_@@_center_side_dim / 28 }
+        \hbox_set:Nn \l_@@_center_counter_box
+          {
+            \raisebox { \l_@@_status_left_shift_dim }
+              { \box_use:N \l_@@_center_status_left_box }
+            \hspace { \l_@@_status_gap_dim }
+            \textcolor { \l_@@_text_color_tl }
+              {
+                \rule
+                  [ \dim_eval:n { - \l_@@_status_divider_dim / 2 } ]
+                  { \l_@@_tile_h_dim / 45 }
+                  { \l_@@_status_divider_dim }
+              }
+            \hspace { \l_@@_status_gap_dim }
+            \raisebox { \l_@@_status_right_shift_dim }
+              { \box_use:N \l_@@_center_rest_box }
+          }
+      }
+      {
+        \bool_if:NTF \l_tmpa_bool
+          {
+            \box_set_eq:NN \l_@@_center_counter_box
+              \l_@@_center_status_left_box
+          }
+          {
+            \bool_if:NT \l_tmpb_bool
+              {
+                \box_set_eq:NN \l_@@_center_counter_box
+                  \l_@@_center_rest_box
+              }
+          }
+      }
+    \box_clear:N \l_@@_center_rest_box
+    \box_clear:N \l_@@_center_status_left_box
   }
 
 % The combined centre text block (custom panel text plus automatic lines)
@@ -12492,22 +13891,159 @@ The Current Maintainer of this work is Muka Ngae.
       }
   }
 
+\cs_new_protected:Npn \@@_compact_add_width:N #1
+  {
+    \box_if_empty:NF #1
+      {
+        \dim_set:Nn \l_tmpa_dim { \box_wd:N #1 }
+        \dim_set:Nn \l_@@_stack_wd_dim
+          { \dim_max:nn { \l_@@_stack_wd_dim } { \l_tmpa_dim } }
+      }
+  }
+\cs_new_protected:Npn \@@_compact_stack_row:N #1
+  {
+    \box_if_empty:NF #1
+      {
+        \bool_if:NT \l_@@_compact_row_seen_bool
+          { \vskip \l_@@_panel_gap_dim }
+        \hbox_to_wd:nn { \l_@@_stack_wd_dim }
+          { \hss \box_use:N #1 \hss }
+        \bool_set_true:N \l_@@_compact_row_seen_bool
+      }
+  }
+\cs_new_protected:Npn \@@_center_build_compact:
+  {
+    \box_clear:N \l_@@_center_round_box
+    \box_clear:N \l_@@_center_rest_box
+    \box_clear:N \l_@@_center_counter_box
+    \box_clear:N \l_@@_center_text_box
+    \box_clear:N \l_@@_center_dora_box
+    \box_clear:N \l_@@_center_ura_box
+    \box_clear:N \l_@@_center_top_deposit_box
+    \box_clear:N \l_@@_center_bottom_deposit_box
+    \box_clear:N \l_@@_center_stack_box
+    \bool_if:NT \l_@@_panel_row_round_bool
+      { \hbox_set:Nn \l_@@_center_round_box { \@@_round_line: } }
+    \bool_if:NT \l_@@_panel_row_dora_bool
+      { \@@_dora_row_box:Vn \l_@@_dora_tl \l_@@_center_dora_box }
+    \bool_if:NT \l_@@_panel_row_ura_bool
+      { \@@_dora_row_box:Vn \l_@@_uradora_tl \l_@@_center_ura_box }
+    \@@_build_compact_status:
+    \bool_if:NT \l_@@_panel_row_text_bool
+      {
+        \tl_if_blank:VF \l_@@_center_text_tl
+          {
+            \vbox_set:Nn \l_@@_center_text_box
+              {
+                \dim_set:Nn \l_tmpa_dim
+                  { \l_@@_center_side_dim * 62 / 100 }
+                \hsize = \l_tmpa_dim
+                \parindent = \z@
+                \leftskip = \z@
+                \rightskip = \z@
+                \centering
+                \let\newline\\
+                \group_begin:
+                  \@@_round_ctx_begin:
+                  \tl_use:N \l_@@_center_text_tl
+                \group_end:
+              }
+          }
+      }
+    \dim_zero:N \l_@@_stack_wd_dim
+    \@@_compact_add_width:N \l_@@_center_round_box
+    \@@_compact_add_width:N \l_@@_center_dora_box
+    \@@_compact_add_width:N \l_@@_center_ura_box
+    \@@_compact_add_width:N \l_@@_center_counter_box
+    \@@_compact_add_width:N \l_@@_center_text_box
+    \bool_set_false:N \l_@@_compact_row_seen_bool
+    \vbox_set:Nn \l_@@_center_stack_box
+      {
+        \offinterlineskip
+        \@@_compact_stack_row:N \l_@@_center_round_box
+        \@@_compact_stack_row:N \l_@@_center_dora_box
+        \@@_compact_stack_row:N \l_@@_center_ura_box
+        \@@_compact_stack_row:N \l_@@_center_counter_box
+        \@@_compact_stack_row:N \l_@@_center_text_box
+      }
+    \dim_compare:nNnT
+      { \box_ht:N \l_@@_center_stack_box
+        + \box_dp:N \l_@@_center_stack_box } > { \l_@@_stack_band_dim }
+      {
+        \hbox_set:Nn \l_tmpa_box
+          {
+            \resizebox { ! } { \l_@@_stack_band_dim }
+              { \box_use:N \l_@@_center_stack_box }
+          }
+        \box_set_eq:NN \l_@@_center_stack_box \l_tmpa_box
+      }
+    \bool_if:NT \l_@@_panel_measure_bool
+      {
+        \iow_term:x
+          {
+            PANEL-STACK= \dim_to_decimal_in_unit:nn
+              { \box_ht:N \l_@@_center_stack_box
+                + \box_dp:N \l_@@_center_stack_box } { 1pt }
+            \space PANEL-BAND= \dim_to_decimal_in_unit:nn
+              { \l_@@_stack_band_dim } { 1pt }
+          }
+        \dim_compare:nNnTF
+          { \box_ht:N \l_@@_center_stack_box
+            + \box_dp:N \l_@@_center_stack_box }
+          > { \l_@@_stack_band_dim }
+          { \iow_term:n { PANEL-STACK-OVER-BAND } }
+          { \iow_term:n { PANEL-STACK-WITHIN-BAND } }
+      }
+    \@@_put_centre:nnn
+      { \l_@@_half_dim } { \l_@@_half_dim }
+      { \l_@@_center_stack_box }
+  }
+
 \cs_new:Npn \@@_pt:n #1 { \dim_to_decimal_in_unit:nn {#1} {1pt} }
 
 \cs_new_protected:Npn \@@_center_box:
   {
     \begingroup
+    % Typeset the panel at the document's normal optical size and scale it
+    % back to the tile-relative panel size.  Latin Modern and Computer
+    % Modern ship separate optical designs for small sizes; using the 5pt/6pt
+    % optical faces directly makes the panel text noticeably wider at the
+    % same final size.  Working at the current text size keeps the panel's
+    % glyph proportions identical to ordinary body text.
+    \dim_set:Nn \l_@@_panel_font_dim
+      { \dim_eval:n { \use:c { f@size } pt } }
+    \fp_set:Nn \l_@@_center_scale_fp
+      {
+        \dim_to_fp:n { \l_@@_panel_font_dim } * 20
+        / ( 7 * \dim_to_fp:n { \l_@@_tile_h_dim } )
+      }
+    \dim_set:Nn \l_@@_tile_h_dim
+      {
+        \fp_to_dim:n
+          { \dim_to_fp:n { \l_@@_tile_h_dim } * \l_@@_center_scale_fp }
+      }
+    \dim_set:Nn \l_@@_tile_w_dim
+      {
+        \fp_to_dim:n
+          { \dim_to_fp:n { \l_@@_tile_w_dim } * \l_@@_center_scale_fp }
+      }
+    \dim_set:Nn \l_@@_center_w_dim
+      {
+        \fp_to_dim:n
+          { \dim_to_fp:n { \l_@@_center_w_dim } * \l_@@_center_scale_fp }
+      }
     \setlength{\fboxsep}{ \l_@@_tile_h_dim / 16 }
     \setlength{\fboxrule}{ \l_@@_tile_h_dim / 26 }
     \dim_set:Nn \l_@@_center_side_dim
       { \l_@@_center_w_dim - \fboxsep - \fboxsep - \fboxrule - \fboxrule }
+    \rmfamily
     \fontsize
-      { \dim_eval:n { \l_@@_tile_h_dim / 3 } }
-      { \dim_eval:n { \l_@@_tile_h_dim * 2 / 5 } }
+      { \dim_use:N \l_@@_panel_font_dim }
+      { \dim_eval:n { \l_@@_panel_font_dim * 10 / 7 } }
       \selectfont
     \color{ \l_@@_text_color_tl }
     \dim_set:Nn \l_@@_half_dim { \l_@@_center_side_dim / 2 }
-    \dim_set:Nn \l_@@_panel_gap_dim { \l_@@_tile_h_dim / 10 }
+    \dim_set:Nn \l_@@_panel_gap_dim { \l_@@_tile_h_dim / 7 }
     % The four edge-centre scores are centred 0.088 of the panel side from
     % their edge; reserve twice that (0.176 of the panel side) plus 0.44
     % times the tile height (0.22 times the tile height at each edge) as
@@ -12523,6 +14059,8 @@ The Current Maintainer of this work is Muka Ngae.
           { 1pt }
       }
     \setlength{\unitlength}{1pt}
+    \scalebox{ \fp_eval:n { 1 / \l_@@_center_scale_fp } }
+      {
     \fcolorbox{ \l_@@_wind_color_tl }{ \l_@@_wind_color_tl }
       {
         \begin{minipage}[c][\l_@@_center_side_dim][c]{\l_@@_center_side_dim}
@@ -12532,11 +14070,17 @@ The Current Maintainer of this work is Muka Ngae.
                 \@@_pt:n{\l_@@_center_side_dim} )
             \box_clear:N \l_@@_center_text_nat_box
             \box_clear:N \l_@@_center_text_box
+            \box_clear:N \l_@@_center_round_box
+            \box_clear:N \l_@@_center_rest_box
+            \box_clear:N \l_@@_center_counter_box
             \box_clear:N \l_@@_center_dora_box
             \box_clear:N \l_@@_center_ura_box
             \box_clear:N \l_@@_center_top_deposit_box
             \box_clear:N \l_@@_center_bottom_deposit_box
             \box_clear:N \l_@@_center_stack_box
+            \bool_if:NTF \l_@@_compact_panel_bool
+              { \@@_center_build_compact: }
+              {
             \@@_center_text_box:
             \bool_if:NT \l_@@_panel_row_dora_bool
               {
@@ -12569,6 +14113,55 @@ The Current Maintainer of this work is Muka Ngae.
                       }
                   }
               }
+            \bool_if:NF \l_@@_stick_deposits_bool
+              {
+                \bool_if:nT
+                  {
+                    \l_@@_panel_row_kyoutaku_bool
+                    || \l_@@_panel_row_honba_bool
+                  }
+                  {
+                    \hbox_set:Nn \l_@@_center_counter_box
+                      {
+                        \bool_if:NT \l_@@_panel_row_kyoutaku_bool
+                          {
+                            \@@_stat_text:nn {bet}
+                              { \int_use:N \l_@@_kyoutaku_int }
+                          }
+                        \bool_if:nT
+                          {
+                            \l_@@_panel_row_kyoutaku_bool
+                            && \l_@@_panel_row_honba_bool
+                          }
+                          { \hspace { \l_@@_center_side_dim / 16 } }
+                        \bool_if:NT \l_@@_panel_row_honba_bool
+                          {
+                            \@@_stat_text:nn {cont}
+                              { \int_use:N \l_@@_honba_int }
+                          }
+                      }
+                  }
+              }
+            \bool_set_false:N \l_tmpa_bool
+            \box_if_empty:NF \l_@@_center_top_deposit_box
+              { \bool_set_true:N \l_tmpa_bool }
+            \box_if_empty:NF \l_@@_center_bottom_deposit_box
+              { \bool_set_true:N \l_tmpa_bool }
+            \bool_if:NT \l_tmpa_bool
+              {
+                \hbox_set:Nn \l_@@_center_counter_box
+                  {
+                    \box_if_empty:NF \l_@@_center_top_deposit_box
+                      { \box_use:N \l_@@_center_top_deposit_box }
+                    \box_if_empty:NF \l_@@_center_top_deposit_box
+                      {
+                        \box_if_empty:NF \l_@@_center_bottom_deposit_box
+                          { \hspace { \l_@@_center_side_dim / 16 } }
+                      }
+                    \box_if_empty:NF \l_@@_center_bottom_deposit_box
+                      { \box_use:N \l_@@_center_bottom_deposit_box }
+                  }
+              }
             % Measure the natural rows (everything except the text) and
             % the gaps that will separate the present rows.
             \int_zero:N \l_tmpa_int
@@ -12587,19 +14180,12 @@ The Current Maintainer of this work is Muka Ngae.
                   { \box_ht:N \l_@@_center_ura_box
                     + \box_dp:N \l_@@_center_ura_box }
               }
-            \box_if_empty:NF \l_@@_center_top_deposit_box
+            \box_if_empty:NF \l_@@_center_counter_box
               {
                 \int_incr:N \l_tmpa_int
                 \dim_add:Nn \l_@@_stack_rows_dim
-                  { \box_ht:N \l_@@_center_top_deposit_box
-                    + \box_dp:N \l_@@_center_top_deposit_box }
-              }
-            \box_if_empty:NF \l_@@_center_bottom_deposit_box
-              {
-                \int_incr:N \l_tmpa_int
-                \dim_add:Nn \l_@@_stack_rows_dim
-                  { \box_ht:N \l_@@_center_bottom_deposit_box
-                    + \box_dp:N \l_@@_center_bottom_deposit_box }
+                  { \box_ht:N \l_@@_center_counter_box
+                    + \box_dp:N \l_@@_center_counter_box }
               }
             \int_set:Nn \l_tmpb_int { \l_tmpa_int }
             \dim_set:Nn \l_@@_text_avail_dim
@@ -12683,14 +14269,10 @@ The Current Maintainer of this work is Muka Ngae.
             \dim_set:Nn \l_@@_stack_wd_dim
               { \dim_max:nn { \l_@@_stack_wd_dim } { \l_tmpa_dim } }
             \dim_set:Nn \l_tmpa_dim
-              { \box_wd:N \l_@@_center_top_deposit_box }
+              { \box_wd:N \l_@@_center_counter_box }
             \dim_set:Nn \l_@@_stack_wd_dim
               { \dim_max:nn { \l_@@_stack_wd_dim } { \l_tmpa_dim } }
-            \dim_set:Nn \l_tmpa_dim
-              { \box_wd:N \l_@@_center_bottom_deposit_box }
-            \dim_set:Nn \l_@@_stack_wd_dim
-              { \dim_max:nn { \l_@@_stack_wd_dim } { \l_tmpa_dim } }
-            % Measured stack: dora, ura, text, top deposit, bottom deposit.
+            % Measured stack: dora, ura, text, combined counter row.
             \bool_set_false:N \l_tmpa_bool
             \vbox_set:Nn \l_@@_center_stack_box
               {
@@ -12734,7 +14316,7 @@ The Current Maintainer of this work is Muka Ngae.
                       }
                     \bool_set_true:N \l_tmpa_bool
                   }
-                \box_if_empty:NF \l_@@_center_top_deposit_box
+                \box_if_empty:NF \l_@@_center_counter_box
                   {
                     \bool_if:NT \l_tmpa_bool
                       { \vskip \l_@@_panel_gap_dim }
@@ -12742,20 +14324,7 @@ The Current Maintainer of this work is Muka Ngae.
                       { \l_@@_stack_wd_dim }
                       {
                         \hss
-                        \box_use:N \l_@@_center_top_deposit_box
-                        \hss
-                      }
-                    \bool_set_true:N \l_tmpa_bool
-                  }
-                \box_if_empty:NF \l_@@_center_bottom_deposit_box
-                  {
-                    \bool_if:NT \l_tmpa_bool
-                      { \vskip \l_@@_panel_gap_dim }
-                    \hbox_to_wd:nn
-                      { \l_@@_stack_wd_dim }
-                      {
-                        \hss
-                        \box_use:N \l_@@_center_bottom_deposit_box
+                        \box_use:N \l_@@_center_counter_box
                         \hss
                       }
                     \bool_set_true:N \l_tmpa_bool
@@ -12781,9 +14350,11 @@ The Current Maintainer of this work is Muka Ngae.
             \@@_put_centre:nnn
               { \l_@@_half_dim } { \l_@@_half_dim }
               { \l_@@_center_stack_box }
+              }
             \@@_center_labels:
           \end{picture}
         \end{minipage}
+      }
       }
     \endgroup
   }
@@ -13469,6 +15040,68 @@ The Current Maintainer of this work is Muka Ngae.
       }
   }
 
+% Declaration badge: a dark rounded-look label with white bold serif text,
+% scaled from the document's normal optical size and placed near the seat.
+\cs_new_protected:Npn \@@_declaration_seat:nnnn #1#2#3#4
+  {
+    \prop_get:NnN \l_@@_players_prop {#1-declare} \l_tmpa_tl
+    \tl_if_blank:VTF \l_tmpa_tl
+      { }
+      {
+        \group_begin:
+        \hbox_set:Nn \l_@@_decl_raw_box
+          {
+            \textcolor { white }
+              {
+                \rmfamily
+                \fontseries { b } \selectfont
+                \tl_use:N \l_tmpa_tl
+              }
+          }
+        \dim_set:Nn \l_@@_decl_font_dim
+          { \dim_eval:n { \use:c { f@size } pt } }
+        \fp_set:Nn \l_@@_decl_scale_fp
+          {
+            \dim_to_fp:n { \l_@@_tile_h_dim * 62 / 100 }
+            / \dim_to_fp:n { \l_@@_decl_font_dim }
+          }
+        \hbox_set:Nn \l_@@_decl_scaled_box
+          {
+            \scalebox { \fp_eval:n { \l_@@_decl_scale_fp } }
+              { \box_use:N \l_@@_decl_raw_box }
+          }
+        \setlength { \fboxsep }
+          { \l_@@_tile_h_dim * 8 / 100 }
+        \hbox_set:Nn \l_@@_decl_box
+          {
+            \colorbox { black!80 }
+              {
+                \hspace { \l_@@_tile_h_dim * 20 / 100 }
+                \box_use:N \l_@@_decl_scaled_box
+                \hspace { \l_@@_tile_h_dim * 20 / 100 }
+              }
+          }
+        \hbox_set:Nn \l_@@_rbox
+          {
+            \rotatebox [origin=c] {#2}
+              { \box_use:N \l_@@_decl_box }
+          }
+        \@@_put_centre:nnn {#3} {#4} { \l_@@_rbox }
+        \group_end:
+      }
+  }
+\cs_new_protected:Npn \@@_prepare_declarations:
+  {
+    \bool_set_false:N \l_@@_declare_set_bool
+    \clist_map_inline:nn {east,south,west,north}
+      {
+        \prop_get:NnN \l_@@_players_prop {##1-declare} \l_tmpa_tl
+        \tl_if_blank:VTF \l_tmpa_tl
+          { }
+          { \bool_set_true:N \l_@@_declare_set_bool }
+      }
+  }
+
 \cs_new_protected:Npn \@@_dealer_marker:
   {
     % The first-dealer marker is the round-wind plate (\mjwind), placed in
@@ -13518,11 +15151,13 @@ The Current Maintainer of this work is Muka Ngae.
     \@@_corner_angle:NN \l_@@_dealer_corner_tl \l_@@_dealer_angle_tl
     \@@_prepare_dice:
     \@@_prepare_stick_stack:
+    \@@_prepare_declarations:
     \bool_if:nTF
       {
         \l_@@_marker_set_bool
         || \l_@@_dice_set_bool
         || \l_@@_stick_stack_set_bool
+        || \l_@@_declare_set_bool
       }
       {
         \dim_set:Nn \l_@@_bw_dim { \box_wd:N \l_@@_body_box }
@@ -13651,6 +15286,45 @@ The Current Maintainer of this work is Muka Ngae.
                   \@@_put_centre:nnn
                     { \l_@@_corner_x_dim } { \l_@@_corner_y_dim }
                     { \l_@@_stick_stack_rot_box }
+                }
+              \bool_if:NT \l_@@_declare_set_bool
+                {
+                  \dim_set:Nn \l_@@_decl_x_dim
+                    { \l_@@_bw_dim / 2 }
+                  \dim_set:Nn \l_@@_decl_y_dim
+                    {
+                      -\box_dp:N \l_@@_body_box
+                      + \l_@@_tile_h_dim * 275 / 100
+                    }
+                  \exp_args:NV \@@_declaration_seat:nnnn
+                    \l_@@_bottom_tl {0}
+                    { \l_@@_decl_x_dim } { \l_@@_decl_y_dim }
+                  \dim_set:Nn \l_@@_decl_y_dim
+                    {
+                      \box_ht:N \l_@@_body_box
+                      - \l_@@_tile_h_dim * 275 / 100
+                    }
+                  \exp_args:NV \@@_declaration_seat:nnnn
+                    \l_@@_top_tl {180}
+                    { \l_@@_decl_x_dim } { \l_@@_decl_y_dim }
+                  \dim_set:Nn \l_@@_decl_x_dim
+                    { \l_@@_tile_h_dim * 275 / 100 }
+                  \dim_set:Nn \l_@@_decl_y_dim
+                    {
+                      ( \box_ht:N \l_@@_body_box
+                        - \box_dp:N \l_@@_body_box ) / 2
+                    }
+                  \exp_args:NV \@@_declaration_seat:nnnn
+                    \l_@@_left_tl {270}
+                    { \l_@@_decl_x_dim } { \l_@@_decl_y_dim }
+                  \dim_set:Nn \l_@@_decl_x_dim
+                    {
+                      \l_@@_bw_dim
+                      - \l_@@_tile_h_dim * 275 / 100
+                    }
+                  \exp_args:NV \@@_declaration_seat:nnnn
+                    \l_@@_right_tl {90}
+                    { \l_@@_decl_x_dim } { \l_@@_decl_y_dim }
                 }
             \end{picture}
           }
@@ -13931,28 +15605,90 @@ The Current Maintainer of this work is Muka Ngae.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_auto_panel_rows:
   {
-    \bool_set_true:N \l_@@_panel_row_round_bool
-    \bool_set_true:N \l_@@_panel_row_honba_bool
-    \bool_set_true:N \l_@@_panel_row_kyoutaku_bool
-    \bool_if:NTF \l_@@_rest_set_bool
-      { \bool_set_true:N \l_@@_panel_row_rest_bool }
-      { \bool_set_false:N \l_@@_panel_row_rest_bool }
-    \tl_if_empty:NTF \l_@@_dora_tl
-      { \bool_set_false:N \l_@@_panel_row_dora_bool }
-      { \bool_set_true:N \l_@@_panel_row_dora_bool }
-    \tl_if_empty:NTF \l_@@_uradora_tl
-      { \bool_set_false:N \l_@@_panel_row_ura_bool }
-      { \bool_set_true:N \l_@@_panel_row_ura_bool }
-    \bool_set_false:N \l_@@_panel_row_text_bool
+    \str_if_eq:VnTF \l__mahjongkit_preset_tl {mcr}
+      {
+        \bool_set_true:N \l_@@_panel_row_round_bool
+        \bool_set_false:N \l_@@_panel_row_honba_bool
+        \bool_set_false:N \l_@@_panel_row_kyoutaku_bool
+        \bool_if:NTF \l_@@_rest_set_bool
+          { \bool_set_true:N \l_@@_panel_row_rest_bool }
+          { \bool_set_false:N \l_@@_panel_row_rest_bool }
+        \bool_set_false:N \l_@@_panel_row_dora_bool
+        \bool_set_false:N \l_@@_panel_row_ura_bool
+        \bool_set_false:N \l_@@_panel_row_text_bool
+      }
+      {
+        \str_if_eq:VnTF \l__mahjongkit_preset_tl {riichi}
+          {
+            % Riichi compact preset: round, 5-slot dora row, optional 5-slot
+            % ura row, Rest, and the counter row (kyoutaku then honba).
+            \bool_set_true:N \l_@@_panel_row_round_bool
+            \bool_set_true:N \l_@@_panel_row_honba_bool
+            \bool_set_true:N \l_@@_panel_row_kyoutaku_bool
+            \bool_set_true:N \l_@@_panel_row_rest_bool
+            \bool_set_true:N \l_@@_panel_row_dora_bool
+            \tl_if_empty:NTF \l_@@_uradora_tl
+              { \bool_set_false:N \l_@@_panel_row_ura_bool }
+              { \bool_set_true:N \l_@@_panel_row_ura_bool }
+            \bool_set_false:N \l_@@_panel_row_text_bool
+          }
+          {
+            \bool_set_true:N \l_@@_panel_row_round_bool
+            \bool_set_true:N \l_@@_panel_row_honba_bool
+            \bool_set_true:N \l_@@_panel_row_kyoutaku_bool
+            \bool_if:NTF \l_@@_rest_set_bool
+              { \bool_set_true:N \l_@@_panel_row_rest_bool }
+              { \bool_set_false:N \l_@@_panel_row_rest_bool }
+            \tl_if_empty:NTF \l_@@_dora_tl
+              { \bool_set_false:N \l_@@_panel_row_dora_bool }
+              { \bool_set_true:N \l_@@_panel_row_dora_bool }
+            \tl_if_empty:NTF \l_@@_uradora_tl
+              { \bool_set_false:N \l_@@_panel_row_ura_bool }
+              { \bool_set_true:N \l_@@_panel_row_ura_bool }
+            \bool_set_false:N \l_@@_panel_row_text_bool
+          }
+      }
   }
 \cs_new_protected:Npn \@@_resolve_panel_rows:
   {
     \bool_if:NF \l_@@_panel_rows_set_bool
       { \@@_auto_panel_rows: }
   }
+\cs_new_protected:Npn \@@_resolve_counter_display:
+  {
+    \bool_if:NF \l_@@_counter_display_set_bool
+      {
+        \str_if_eq:VnT \l__mahjongkit_preset_tl {riichi}
+          { \bool_set_true:N \l_@@_stick_deposits_bool }
+      }
+  }
+\cs_new_protected:Npn \@@_resolve_rest_base:
+  {
+    % rest.base=auto leaves total_tiles at zero; a preset supplies its
+    % base.  With preset=none the renderer keeps the legacy 136/108
+    % fallback and existing output is unchanged.
+    \int_compare:nNnT { \l_@@_total_tiles_int } = {0}
+      {
+        \str_case:VnF \l__mahjongkit_preset_tl
+          {
+            {riichi}
+              {
+                \bool_if:NTF \l_@@_three_bool
+                  { \int_set:Nn \l_@@_total_tiles_int {108} }
+                  { \int_set:Nn \l_@@_total_tiles_int {136} }
+              }
+            {mcr}
+              {
+                \int_set:Nn \l_@@_total_tiles_int {144}
+              }
+          }
+          { }
+      }
+  }
 
 \cs_new_protected:Npn \@@_setup:n #1
   {
+    \bool_set_false:N \l__mahjongkit_tile_set_explicit_bool
     \dim_set:Nn \l_@@_tile_h_dim {1.7ex}
     \tl_set:Nn \l_@@_view_tl {east}
     \tl_clear:N \l_@@_table_color_tl
@@ -13976,6 +15712,7 @@ The Current Maintainer of this work is Muka Ngae.
     \tl_clear:N \l_@@_rel_opposite_tl
     \tl_clear:N \l_@@_rel_prev_tl
     \bool_set_false:N \l_@@_stick_deposits_bool
+    \bool_set_false:N \l_@@_counter_display_set_bool
     \bool_set_false:N \l_@@_rest_set_bool
     \bool_set_false:N \l_@@_panel_rows_set_bool
     \bool_set_false:N \l_@@_panel_row_round_bool
@@ -13987,6 +15724,7 @@ The Current Maintainer of this work is Muka Ngae.
     \bool_set_false:N \l_@@_panel_row_text_bool
     \bool_set_false:N \l_@@_tile_back_color_set_bool
     \bool_set_false:N \l_@@_tile_back_image_set_bool
+    \tl_set:Nn \l_@@_river_rows_tl {auto}
     \int_set:Nn \l_@@_players_int {4}
     \tl_clear:N \l_@@_dealer_tl
     \bool_set_true:N \l_@@_tilebg_bool
@@ -13995,6 +15733,12 @@ The Current Maintainer of this work is Muka Ngae.
     \prop_clear:N \l_@@_players_prop
     \@@_init_players:
     \keys_set:nn { mjtabletop / table } {#1}
+    \bool_set_false:N \l_@@_compact_panel_bool
+    \str_if_eq:VnT \l__mahjongkit_preset_tl {riichi}
+      { \bool_set_true:N \l_@@_compact_panel_bool }
+    \str_if_eq:VnT \l__mahjongkit_preset_tl {mcr}
+      { \bool_set_true:N \l_@@_compact_panel_bool }
+    \@@_resolve_counter_display:
     \@@_resolve_panel_rows:
     \bool_if:nT
       { \l_@@_tile_back_color_set_bool && \l_@@_tile_back_image_set_bool }
@@ -14027,6 +15771,7 @@ The Current Maintainer of this work is Muka Ngae.
       }
     \bool_set:Nn \l_@@_three_bool { \int_compare_p:nNn { \l_@@_players_int
     } = {3} }
+    \@@_resolve_rest_base:
     \bool_if:NT \l_@@_three_bool
       {
         \tl_if_eq:NnT \l_@@_view_tl {north}

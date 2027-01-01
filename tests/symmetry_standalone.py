@@ -97,6 +97,8 @@ SCENARIOS = [
     scenario("kan", hand=H10, extra="melds={=111m}"),
     scenario("kans4", hand=H2, extra="melds={=111m,=555p,=111s,=111z}"),
     scenario("jp", labels=WIND_JP, centre=INFO_JP),
+    scenario("declare", extra="declare=Riichi"),
+    scenario("declare-cjk", extra=r"declare={\zh 立直}"),
 ]
 
 

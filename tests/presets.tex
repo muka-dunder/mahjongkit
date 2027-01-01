@@ -1,0 +1,113 @@
+% tests/presets.tex
+%
+% Regression fixture for the riichi/mcr presets: readback, preset-aware
+% tile-set/rest/panel/counter defaults, explicit overrides in either order,
+% and legacy preset=none behaviour.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\input{tabletop-probes}
+
+\ExplSyntaxOn
+\NewDocumentCommand \probePreset { m m }
+  {
+    \group_begin:
+    \__mjtabletop_setup:n {#2}
+    \iow_term:x { P-#1-preset=\tl_to_str:V \l__mahjongkit_preset_tl }
+    \iow_term:x { P-#1-tileset=\tl_to_str:V \l__mahjongkit_current_tile_set_tl }
+    \iow_term:x { P-#1-total=\int_use:N \l__mjtabletop_total_tiles_int }
+    \bool_if:NTF \l__mjtabletop_stick_deposits_bool
+      { \iow_term:n { P-#1-sticks=T } }
+      { \iow_term:n { P-#1-sticks=F } }
+    \bool_if:NTF \l__mjtabletop_counter_display_set_bool
+      { \iow_term:n { P-#1-counter-set=T } }
+      { \iow_term:n { P-#1-counter-set=F } }
+    \bool_if:NTF \l__mjtabletop_panel_row_round_bool
+      { \iow_term:n { P-#1-row-round=T } }
+      { \iow_term:n { P-#1-row-round=F } }
+    \bool_if:NTF \l__mjtabletop_panel_row_honba_bool
+      { \iow_term:n { P-#1-row-honba=T } }
+      { \iow_term:n { P-#1-row-honba=F } }
+    \bool_if:NTF \l__mjtabletop_panel_row_kyoutaku_bool
+      { \iow_term:n { P-#1-row-kyoutaku=T } }
+      { \iow_term:n { P-#1-row-kyoutaku=F } }
+    \bool_if:NTF \l__mjtabletop_panel_row_rest_bool
+      { \iow_term:n { P-#1-row-rest=T } }
+      { \iow_term:n { P-#1-row-rest=F } }
+    \bool_if:NTF \l__mjtabletop_panel_row_dora_bool
+      { \iow_term:n { P-#1-row-dora=T } }
+      { \iow_term:n { P-#1-row-dora=F } }
+    \bool_if:NTF \l__mjtabletop_panel_row_ura_bool
+      { \iow_term:n { P-#1-row-ura=T } }
+      { \iow_term:n { P-#1-row-ura=F } }
+    \bool_if:NTF \l__mjtabletop_compact_panel_bool
+      { \iow_term:n { P-#1-compact=T } }
+      { \iow_term:n { P-#1-compact=F } }
+    \__mjtabletop_set_river_row_limit:
+    \iow_term:x { P-#1-riverrows=\int_use:N \l__mjtabletop_river_row_limit_int }
+    \group_end:
+  }
+\ExplSyntaxOff
+
+\begin{document}
+\ExplSyntaxOn
+\iow_term:x { GET-DEFAULT-preset=\mjget{preset},tileset=\mjget{tile-set} }
+\group_begin:
+\mjsetup{preset=riichi}
+\iow_term:x { GET-RIICHI-preset=\mjget{preset},tileset=\mjget{tile-set} }
+\group_end:
+\group_begin:
+\mjsetup{preset=mcr}
+\iow_term:x { GET-MCR-preset=\mjget{preset},tileset=\mjget{tile-set} }
+\group_end:
+\iow_term:x { GET-RESTORED-preset=\mjget{preset},tileset=\mjget{tile-set} }
+
+\probePreset{MCR}{preset=mcr}
+\probePreset{MCR-DORA}{preset=mcr,dora-indicators={5p},rest={base=auto}}
+\probePreset{RIICHI}{preset=riichi}
+\probePreset{RIICHI-SANMA}{preset=riichi,players=3}
+\probePreset{RIICHI-DORA}{preset=riichi,dora-indicators={5p},rest={base=auto}}
+\probePreset{RIICHI-NUM}{preset=riichi,panel={counter-display=numbers}}
+\probePreset{MCR-ROWS}{preset=mcr,panel={rows={round,honba,dora-indicators}}}
+\probePreset{MCR-REST120}{preset=mcr,rest={base=120},panel={rows={round,rest}}}
+\probePreset{MCR-RIVER3}{preset=mcr,table={river-rows=3}}
+\probePreset{RIICHI-RIVER4}{preset=riichi,table={river-rows=4}}
+\probePreset{ORDER1}{preset=mcr,tiles={set=jp}}
+\probePreset{ORDER2}{tiles={set=jp},preset=mcr}
+\probePreset{ORDER3}{preset=riichi,tiles={set=cn}}
+\probePreset{ORDER4}{tiles={set=cn},preset=riichi}
+\probePreset{NONE}{preset=none}
+\probePreset{NONE-CN}{preset=none,tiles={set=cn}}
+\group_begin:
+\mjsetup{tile-set=cn}
+\probePreset{INHERIT-CN}{}
+\group_end:
+\probePreset{BAD-RIVER}{preset=mcr,table={river-rows=5}}
+
+% A rendered MCR table with preset auto-panel: must not show Bet/Cont.
+\begin{mjtable}
+  preset=mcr,
+  self-wind=east,
+  round={wind=E,number=1},
+  rest={base=auto},
+  self={hand=234m567m789m34p22s,river={5p,4s}},
+\end{mjtable}
+\clearpage
+% A rendered riichi preset panel with explicit numeric counters: the
+% compact status block stacks kyoutaku/honba on the left and shows the
+% tile-back remaining marker on the right.
+\begin{mjtable}
+  preset=riichi,
+  self-wind=east,
+  round={wind=E,number=1},
+  counters={honba=7,kyoutaku=9},
+  dora-indicators={5p},
+  uradora-indicators={1m},
+  rest={base=auto},
+  panel={counter-display=numbers},
+  self={hand=234m567m789m34p22s,river={5p,4s}},
+\end{mjtable}
+\ExplSyntaxOff
+\end{document}

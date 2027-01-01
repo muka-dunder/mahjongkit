@@ -23,18 +23,37 @@ nested="$(unzip -Z1 "$ZIP" | grep -E '^mahjongkit/.+/' || true)"
 for f in \
   mahjongkit.dtx mahjongkit.ins mahjongkitdoc.sty mahjongkit.pdf \
   mahjongkit-zh.tex mahjongkit-zh.pdf \
-  README.md THIRD-PARTY.md LICENSE \
+  mahjongkit-ja.tex mahjongkit-ja.pdf \
+  README.md README-zh.md README-ja.md THIRD-PARTY.md LICENSE \
   mahjongkit-i18n-zh.tex mahjongkit-i18n-ja.tex \
   mahjongkit-i18n-zh.pdf mahjongkit-i18n-ja.pdf \
   mahjongkit-tiles-jp.pdf mahjongkit-tiles-cn.pdf \
   mahjongkit-tile-bodies.pdf mahjongkit-face-overlays.pdf \
   mahjongkit-sticks.pdf mahjongkit-auxiliary-symbols.pdf \
   mahjongkit-banner.png \
-  mahjongkit-gallery-tiles.png \
-  mahjongkit-gallery-notation.png \
-  mahjongkit-gallery-tabletop.png \
+  mahjongkit-gallery-notation-annotation.png \
+  mahjongkit-gallery-notation-custom-stack.png \
+  mahjongkit-gallery-notation-hand.png \
+  mahjongkit-gallery-notation-inline.png \
+  mahjongkit-gallery-notation-quad.png \
+  mahjongkit-gallery-notation-stacked.png \
+  mahjongkit-gallery-notation-veil.png \
   mahjongkit-gallery-record.png \
-  mahjongkit-gallery-symbols.png
+  mahjongkit-gallery-river.png \
+  mahjongkit-gallery-symbols-circles.png \
+  mahjongkit-gallery-symbols-cn-sticks.png \
+  mahjongkit-gallery-symbols-dice.png \
+  mahjongkit-gallery-symbols-jp-sticks.png \
+  mahjongkit-gallery-symbols-winds.png \
+  mahjongkit-gallery-tabletop-3p.png \
+  mahjongkit-gallery-tabletop-4p.png \
+  mahjongkit-gallery-tiles-back.png \
+  mahjongkit-gallery-tiles-cn-honours.png \
+  mahjongkit-gallery-tiles-cn-suits.png \
+  mahjongkit-gallery-tiles-flowers.png \
+  mahjongkit-gallery-tiles-jp-honours.png \
+  mahjongkit-gallery-tiles-jp-suits.png \
+  mahjongkit-gallery-tiles-red.png
 do
   test -f "$BASE/$f" || fail "CTAN archive missing mahjongkit/$f"
 done
@@ -66,7 +85,7 @@ python3 "$ROOT/tests/check-ctan-hygiene.py" "$ZIP" "$ROOT" || exit 1
 
 # Relative PDF links must resolve beside the shipped PDFs.
 python3 "$ROOT/tests/check-pdf-links.py" "$BASE" \
-  mahjongkit.pdf mahjongkit-zh.pdf \
+  mahjongkit.pdf mahjongkit-zh.pdf mahjongkit-ja.pdf \
   mahjongkit-i18n-zh.pdf mahjongkit-i18n-ja.pdf
 
 # Generate the package style from the shipped sources, as CTAN does not

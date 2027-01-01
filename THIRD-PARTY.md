@@ -13,13 +13,13 @@ The bundled tile artwork is derived from third-party fonts whose licence terms
 are described below.  They permit use, copying, modification, and
 redistribution, including commercial use; the fonts are provided "as is"
 without warranty.  The tile sheets `mahjongkit-tiles-jp.pdf` and
-`mahjongkit-tiles-cn.pdf` — including the red pages derived from them — are
-distributed under their respective upstream font licence terms described
-below and are not part of the LPPL-licensed work.
+`mahjongkit-tiles-cn.pdf` — including the red pages and joker page derived
+from them — are distributed under their respective upstream font licence terms
+described below and are not part of the LPPL-licensed work.
 
 ## Japanese tile sheet
 
-`mahjongkit-tiles-jp.pdf` — including the red pages derived from it — is adapted
+`mahjongkit-tiles-jp.pdf` — including the red pages and joker page derived from it — is adapted
 from **GL-MahjongTile** by Gutenberg Labo:
 
 - https://github.com/Gutenberg-Labo/DingbatFonts
@@ -51,7 +51,7 @@ THESE FONTS ARE PROVIDED "AS IS" WITHOUT WARRANTY.
 
 ## Chinese tile sheet
 
-`mahjongkit-tiles-cn.pdf` — including the red pages derived from it — is adapted
+`mahjongkit-tiles-cn.pdf` — including the red pages and joker page derived from it — is adapted
 from the **I.Mahjong** font family by 內木一郎 (SyaoranHinata):
 
 - https://github.com/SyaoranHinata/I.Mahjong

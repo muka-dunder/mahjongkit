@@ -1,6 +1,6 @@
 # mahjongkit -- Mahjong Tile Typesetting in LaTeX
 #
-# Targets: all, sty, pdf, pdf-zh, pdf-full, i18n-pdf, test,
+# Targets: all, sty, pdf, pdf-zh, pdf-ja, pdf-full, i18n-pdf, showcase, test,
 # test-tabletop, test-engines, check-install, check-ctan, check-visual,
 # panel-center, tabletop-cjk, symmetry, symmetry-standalone, golden-visual,
 # l3build-unpack, l3build-doc, l3build-ctan, tds, dist, release,
@@ -19,6 +19,8 @@ STY     = mahjongkit.sty
 PDF     = mahjongkit.pdf
 ZH_DOC  = mahjongkit-zh.tex
 ZH_PDF  = mahjongkit-zh.pdf
+JA_DOC  = mahjongkit-ja.tex
+JA_PDF  = mahjongkit-ja.pdf
 PDFFULL = mahjongkit-implementation.pdf
 CMDS    = mahjongkit.cmds
 
@@ -37,10 +39,31 @@ SYMBOLS = $(BG) mahjongkit-face-overlays.pdf mahjongkit-sticks.pdf \
           mahjongkit-auxiliary-symbols.pdf
 RUNTIME_PDFS = $(TILE_JP) $(TILE_CN) $(SYMBOLS)
 
-# Documentation images (banner + gallery screenshots referenced by README.md)
-DOC_IMAGES = mahjongkit-banner.png mahjongkit-gallery-tiles.png \
-             mahjongkit-gallery-notation.png mahjongkit-gallery-tabletop.png \
-             mahjongkit-gallery-record.png mahjongkit-gallery-symbols.png
+# Documentation images (banner + README example renders)
+DOC_IMAGES = mahjongkit-banner.png \
+             mahjongkit-gallery-notation-annotation.png \
+             mahjongkit-gallery-notation-custom-stack.png \
+             mahjongkit-gallery-notation-hand.png \
+             mahjongkit-gallery-notation-inline.png \
+             mahjongkit-gallery-notation-quad.png \
+             mahjongkit-gallery-notation-stacked.png \
+             mahjongkit-gallery-notation-veil.png \
+             mahjongkit-gallery-record.png \
+             mahjongkit-gallery-river.png \
+             mahjongkit-gallery-symbols-circles.png \
+             mahjongkit-gallery-symbols-cn-sticks.png \
+             mahjongkit-gallery-symbols-dice.png \
+             mahjongkit-gallery-symbols-jp-sticks.png \
+             mahjongkit-gallery-symbols-winds.png \
+             mahjongkit-gallery-tabletop-3p.png \
+             mahjongkit-gallery-tabletop-4p.png \
+             mahjongkit-gallery-tiles-back.png \
+             mahjongkit-gallery-tiles-cn-honours.png \
+             mahjongkit-gallery-tiles-cn-suits.png \
+             mahjongkit-gallery-tiles-flowers.png \
+             mahjongkit-gallery-tiles-jp-honours.png \
+             mahjongkit-gallery-tiles-jp-suits.png \
+             mahjongkit-gallery-tiles-red.png
 
 # Localisation guides (sources and built PDFs)
 I18N_TEXS = mahjongkit-i18n-zh.tex mahjongkit-i18n-ja.tex
@@ -48,10 +71,14 @@ I18N_PDFS = mahjongkit-i18n-zh.pdf mahjongkit-i18n-ja.pdf
 I18N_DOCS = $(I18N_TEXS) $(I18N_PDFS)
 
 # Shared manual metadata and source files (CTAN/TDS)
-DOC_FILES = README.md THIRD-PARTY.md LICENSE
+DOC_FILES = README.md README-zh.md README-ja.md THIRD-PARTY.md LICENSE
 SOURCE_FILES = $(DTX) $(INS) mahjongkitdoc.sty
 
 # Source distribution extras (never in CTAN/TDS)
+SHOWCASE_FILES = showcase/build.sh showcase/README.md \
+                 showcase/classical/ja-wabon.tex showcase/classical/riichi-mahjong.tex \
+                 showcase/classical/assets/_seal-riichi.tex \
+                 showcase/classical/assets/seal-riichi.pdf
 SOCIAL_PREVIEW = mahjongkit-social-preview.png
 
 # Package version and date, parsed from \ProvidesExplPackage in the .dtx
@@ -64,9 +91,9 @@ TAG ?=
 # l3build is optional; the Makefile remains the test/visual harness.
 L3BUILD ?= l3build
 
-.PHONY: all sty pdf pdf-zh pdf-full i18n-pdf tds dist release release-l3build check-version test test-tabletop test-engines check-install check-ctan check-visual panel-center tabletop-cjk symmetry symmetry-standalone golden-visual l3build-unpack l3build-doc l3build-ctan clean
+.PHONY: all sty pdf pdf-zh pdf-ja pdf-full i18n-pdf showcase tds dist release release-l3build check-version test test-tabletop test-engines check-install check-ctan check-visual panel-center tabletop-cjk symmetry symmetry-standalone golden-visual l3build-unpack l3build-doc l3build-ctan clean
 
-all: sty pdf pdf-zh
+all: sty pdf pdf-zh pdf-ja
 
 sty: $(STY)
 
@@ -85,6 +112,17 @@ $(ZH_PDF): $(ZH_DOC) $(STY) mahjongkitdoc.sty $(TILE_JP) $(TILE_CN) $(SYMBOLS)
 	makeindex -o mahjongkit-zh-keys.ind mahjongkit-zh-keys.idx
 	xelatex -interaction=nonstopmode -halt-on-error $(ZH_DOC)
 	xelatex -interaction=nonstopmode -halt-on-error $(ZH_DOC)
+
+# Japanese translation of the English manual.  The English manual above remains
+# the primary/authoritative documentation.
+pdf-ja: $(JA_PDF)
+
+$(JA_PDF): $(JA_DOC) $(STY) mahjongkitdoc.sty $(TILE_JP) $(TILE_CN) $(SYMBOLS)
+	xelatex -interaction=nonstopmode -halt-on-error $(JA_DOC)
+	xelatex -interaction=nonstopmode -halt-on-error $(JA_DOC)
+	makeindex -o mahjongkit-ja-keys.ind mahjongkit-ja-keys.idx
+	xelatex -interaction=nonstopmode -halt-on-error $(JA_DOC)
+	xelatex -interaction=nonstopmode -halt-on-error $(JA_DOC)
 
 # The manual embeds the tile, background and symbol PDFs in its examples, so
 # it must be rebuilt when any of them (or the doc style) changes -- otherwise
@@ -116,6 +154,12 @@ i18n-pdf: $(I18N_PDFS)
 $(I18N_PDFS): %.pdf: %.tex $(STY) mahjongkitdoc.sty $(RUNTIME_PDFS)
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error $<
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error $<
+
+# Classical showcase documents under showcase/ (included in the source
+# distribution, not in CTAN/TDS bundles or CI; needs LuaTeX-CN fonts).
+# Outputs go to showcase/build/.
+showcase: sty
+	bash showcase/build.sh
 
 test: sty
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
@@ -149,6 +193,8 @@ test: sty
 	@grep -qF 'COUNT-Win=1' tests/count.log
 	@grep -qF 'COUNT-?=1' tests/count.log
 	@grep -qF 'COUNT-??=2' tests/count.log
+	@grep -qF 'COUNT-Jok=1' tests/count.log
+	@grep -qF 'COUNT-CqJok=4' tests/count.log
 	@grep -qF 'COUNT-Cq?=4' tests/count.log
 	@grep -qF 'COUNT-=?=2' tests/count.log
 	@grep -qF 'COUNT-Cq5p=4' tests/count.log
@@ -167,6 +213,10 @@ test: sty
 	@grep -qF 'COUNT-c[joker]123m=4' tests/count.log
 	@grep -qF 'COUNT-Ec[joker]=2' tests/count.log
 	@echo "tile count test: PASS"
+	@bash tests/analysis.sh
+	@bash tests/tilelist.sh
+	@bash tests/presets.sh
+	@bash tests/declare.sh
 	@bash tests/golden.sh
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/aka.tex
@@ -247,6 +297,19 @@ test: sty
 	@test -e tests/question.pdf
 	@echo "question-mark tile test: PASS"
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
+	  -output-directory=tests tests/joker.tex
+	@grep -q 'JOKER-OK' tests/joker.log
+	@grep -qF 'JOKER-CLASS=custom//joker' tests/joker.log
+	@grep -qF 'JOKER-LIST=1m,Jok,Jok,5p,5p,Jok' tests/joker.log
+	@grep -q '<use mahjongkit-tiles-jp.pdf, page 78>' tests/joker.log
+	@grep -q '<use mahjongkit-tiles-cn.pdf, page 78>' tests/joker.log
+	@! grep -q 'Package mahjongkit Warning' tests/joker.log
+	@! grep -q 'Package mahjongkit Error' tests/joker.log
+	@! grep -q 'Missing character' tests/joker.log
+	@test -e tests/joker.pdf
+	@echo "joker tile test: PASS"
+	@bash tests/unicode.sh
+	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/custom-tile.tex
 	@grep -q 'CUSTOM-TILE-OK' tests/custom-tile.log
 	@! grep -q 'CUSTOM-.*=FAIL' tests/custom-tile.log
@@ -287,6 +350,7 @@ test: sty
 	@! pdftotext -f 3 -l 3 tests/panel-counters.pdf - | grep -qF 'Bet'
 	@pdftotext -f 4 -l 4 tests/panel-counters.pdf - | grep -qF 'Cont.'
 	@pdftotext -f 4 -l 4 tests/panel-counters.pdf - | grep -qF 'Bet'
+	@pdftotext -f 4 -l 4 -layout tests/panel-counters.pdf - | grep -qE 'Bet 2 +Cont\. 1'
 	@pdftotext -f 5 -l 5 tests/panel-counters.pdf - | grep -qF '7'
 	@! pdftotext -f 5 -l 5 tests/panel-counters.pdf - | grep -qF '9'
 	@pdftotext -f 6 -l 6 tests/panel-counters.pdf - | grep -qF '9'
@@ -666,7 +730,7 @@ panel-center: sty
 	python3 tests/check-panel-center.py
 
 # CJK examples (require xeCJK + Noto CJK fonts).
-tabletop-cjk: sty pdf-zh
+tabletop-cjk: sty pdf-zh pdf-ja
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/topview.tex
 	@! grep -q 'render/unknown-tile' tests/topview.log
@@ -681,6 +745,11 @@ tabletop-cjk: sty pdf-zh
 	@pdftotext mahjongkit-zh.pdf - | tr -d '\n ' | grep -qF '英文版为权威版本'
 	@pdftotext mahjongkit-zh.pdf - | grep -qF '键索引'
 	@test -e mahjongkit-zh.pdf
+	@! grep -q 'Missing character' mahjongkit-ja.log
+	@pdftotext mahjongkit-ja.pdf - | grep -qF '日本語マニュアル'
+	@pdftotext mahjongkit-ja.pdf - | tr -d '\n ' | grep -qF '英語原版を正とします'
+	@pdftotext mahjongkit-ja.pdf - | grep -qF 'キー索引'
+	@test -e mahjongkit-ja.pdf
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/locale-cjk.tex
 	@! grep -q 'Package mahjongkit Error' tests/locale-cjk.log
@@ -710,6 +779,7 @@ tabletop-cjk: sty pdf-zh
 	@bash tests/tabletop-cjk.sh
 	@echo "CJK tabletop examples: PASS"
 	@echo "Simplified Chinese manual: PASS"
+	@echo "Japanese manual: PASS"
 
 # Rotational-symmetry regression (needs XeLaTeX, ImageMagick, poppler,
 # Python+Pillow+NumPy, plus xeCJK and Noto CJK fonts for the cjk fixture).
@@ -734,9 +804,9 @@ check-visual: sty
 tds: $(TDS)
 
 # TDS bundle: runtime, documentation, and sources only (no tests/tools/showcase).
-TDS_DOC_FILES = $(DOC_FILES) $(PDF) $(ZH_DOC) $(ZH_PDF) $(I18N_DOCS) $(DOC_IMAGES)
+TDS_DOC_FILES = $(DOC_FILES) $(PDF) $(ZH_DOC) $(ZH_PDF) $(JA_DOC) $(JA_PDF) $(I18N_DOCS) $(DOC_IMAGES)
 
-$(TDS): $(STY) $(PDF) $(ZH_PDF) $(ZH_DOC) $(I18N_DOCS) $(RUNTIME_PDFS) $(DOC_IMAGES) $(DOC_FILES)
+$(TDS): $(STY) $(PDF) $(ZH_PDF) $(ZH_DOC) $(JA_PDF) $(JA_DOC) $(I18N_DOCS) $(RUNTIME_PDFS) $(DOC_IMAGES) $(DOC_FILES)
 	rm -f $(TDS)
 	rm -rf mahjongkit.tds
 	mkdir -p mahjongkit.tds/$(TEXDIR) mahjongkit.tds/$(DOCDIR) mahjongkit.tds/$(SRCDIR)
@@ -748,26 +818,37 @@ $(TDS): $(STY) $(PDF) $(ZH_PDF) $(ZH_DOC) $(I18N_DOCS) $(RUNTIME_PDFS) $(DOC_IMA
 
 dist: $(DIST)
 
-# Source distribution: package, docs, tests (sources/helpers only), and the
-# social preview.  Generated test artefacts, caches, and build workspaces are
-# never copied.  tests/README.md (and any tests/*.md) are picked up by the
-# wildcard once present.
+# Source distribution: package, docs, tests (sources/helpers only), tools,
+# showcase, and the social preview.  Generated test artefacts, caches, and
+# build workspaces are never copied.  tests/README.md (and any tests/*.md)
+# are picked up by the wildcard once present; tools/README.md arrives with
+# the recursive tools/ copy.
 DIST_TEST_FILES = $(wildcard tests/*.tex tests/*.sh tests/*.py tests/*.md) \
                   tests/golden-expected.txt tests/cq-edge-expected.txt
+TOOLS_FILES = $(shell find tools -type f \
+                 ! -path '*/__pycache__/*' ! -path '*/.ruff_cache/*' \
+                 ! -name '*.pyc' ! -name '*.pyo' 2>/dev/null | LC_ALL=C sort)
 
-$(DIST): $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(RUNTIME_PDFS) \
+$(DIST): $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(JA_PDF) $(JA_DOC) $(RUNTIME_PDFS) \
          $(DOC_FILES) $(DOC_IMAGES) $(I18N_DOCS) $(TDS) \
-         Makefile build.lua $(SOCIAL_PREVIEW) \
-         $(DIST_TEST_FILES) tests/golden/visual.png
+         Makefile build.lua $(SHOWCASE_FILES) $(SOCIAL_PREVIEW) \
+         $(DIST_TEST_FILES) tests/golden/visual.png $(TOOLS_FILES)
 	rm -f $(DIST)
 	rm -rf mahjongkit
-	mkdir -p mahjongkit/tests/golden
-	cp $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(RUNTIME_PDFS) \
+	mkdir -p mahjongkit/tests/golden mahjongkit/showcase/classical/assets
+	cp $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(JA_PDF) $(JA_DOC) $(RUNTIME_PDFS) \
 	  $(DOC_FILES) $(DOC_IMAGES) $(I18N_DOCS) $(SOCIAL_PREVIEW) \
 	  mahjongkitdoc.sty mahjongkit/
 	cp Makefile build.lua mahjongkit/
 	cp $(DIST_TEST_FILES) mahjongkit/tests/
 	cp tests/golden/visual.png mahjongkit/tests/golden/
+	cp -R tools mahjongkit/tools
+	find mahjongkit/tools -type d \( -name __pycache__ -o -name .ruff_cache \) \
+	  -prune -exec rm -rf {} +
+	find mahjongkit/tools -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
+	cp showcase/build.sh showcase/README.md mahjongkit/showcase/
+	cp showcase/classical/*.tex mahjongkit/showcase/classical/
+	cp showcase/classical/assets/_seal-riichi.tex showcase/classical/assets/seal-riichi.pdf mahjongkit/showcase/classical/assets/
 	cp $(TDS) mahjongkit/
 	zip -q -r $(DIST) mahjongkit
 	rm -rf mahjongkit
@@ -780,6 +861,14 @@ check-version:
 	@grep -qF "**Version $(VERSION) " README.md || { echo "ERROR: README.md headline version out of sync"; exit 1; }
 	@grep -qF "$(DATE)" README.md || { echo "ERROR: README.md date out of sync"; exit 1; }
 	@grep -qF "the package version ($(VERSION))" README.md || { echo "ERROR: README.md contact version out of sync"; exit 1; }
+	@grep -qF "![Version: $(VERSION)](https://img.shields.io/badge/version-$(VERSION)-blue.svg)" README-zh.md || { echo "ERROR: README-zh.md badge version out of sync"; exit 1; }
+	@grep -qF "**版本 $(VERSION) " README-zh.md || { echo "ERROR: README-zh.md headline version out of sync"; exit 1; }
+	@grep -qF "$(DATE)" README-zh.md || { echo "ERROR: README-zh.md date out of sync"; exit 1; }
+	@grep -qF "宏包版本（$(VERSION)）" README-zh.md || { echo "ERROR: README-zh.md contact version out of sync"; exit 1; }
+	@grep -qF "![Version: $(VERSION)](https://img.shields.io/badge/version-$(VERSION)-blue.svg)" README-ja.md || { echo "ERROR: README-ja.md badge version out of sync"; exit 1; }
+	@grep -qF "**バージョン $(VERSION) " README-ja.md || { echo "ERROR: README-ja.md headline version out of sync"; exit 1; }
+	@grep -qF "$(DATE)" README-ja.md || { echo "ERROR: README-ja.md date out of sync"; exit 1; }
+	@grep -qF "パッケージのバージョン（$(VERSION)）" README-ja.md || { echo "ERROR: README-ja.md contact version out of sync"; exit 1; }
 	@grep -qF "\\item[$(VERSION)]" $(DTX) || { echo "ERROR: Changes entry missing for $(VERSION)"; exit 1; }
 	@grep -qF "\\item[$(VERSION)]" $(ZH_DOC) || { echo "ERROR: Chinese Changes entry missing for $(VERSION)"; exit 1; }
 	@grep -qF "\\hfill $(DATE)" $(ZH_DOC) || { echo "ERROR: Chinese manual date out of sync"; exit 1; }
@@ -787,6 +876,7 @@ check-version:
 	@grep -qF "\\date{$(DATE)}" mahjongkit-i18n-ja.tex || { echo "ERROR: Japanese i18n guide date out of sync"; exit 1; }
 	@grep -qF "\\pkg{mahjongkit} $(VERSION)" mahjongkit-i18n-zh.tex || { echo "ERROR: Chinese i18n guide version out of sync"; exit 1; }
 	@grep -qF "\\pkg{mahjongkit} $(VERSION)" mahjongkit-i18n-ja.tex || { echo "ERROR: Japanese i18n guide version out of sync"; exit 1; }
+	@grep -qF "\`mahjongkit\` $(VERSION)" showcase/README.md || { echo "ERROR: showcase README version out of sync"; exit 1; }
 	@if [ -n "$(TAG)" ]; then \
 	  case "$(TAG)" in \
 	    v$(VERSION)|$(VERSION)) echo "version OK: $(VERSION) ($(DATE))";; \
@@ -810,7 +900,7 @@ release: check-version
 	$(MAKE) dist
 	@echo
 	@echo "=== mahjongkit $(VERSION) release bundle ==="
-	@ls -lh $(STY) $(PDF) $(ZH_PDF) $(TDS) $(DIST)
+	@ls -lh $(STY) $(PDF) $(ZH_PDF) $(JA_PDF) $(TDS) $(DIST)
 
 # Hybrid l3build path: l3build does DocStrip/doc/CTAN packaging; the
 # Makefile remains the source of truth for the custom test/visual gates.
@@ -820,7 +910,7 @@ l3build-unpack:
 l3build-doc:
 	$(L3BUILD) doc
 
-l3build-ctan: $(PDF) $(ZH_PDF) i18n-pdf
+l3build-ctan: $(PDF) $(ZH_PDF) $(JA_PDF) i18n-pdf
 	$(L3BUILD) ctan
 
 # Validate the CTAN upload archive (layout, forbidden files, install compile).
@@ -843,7 +933,7 @@ release-l3build: check-version
 	@ls -lh build/distrib/ctan/mahjongkit-ctan.zip build/distrib/tds/mahjongkit.tds.zip mahjongkit-ctan.zip
 
 clean:
-	rm -f $(STY) $(PDF) $(ZH_PDF) $(PDFFULL) $(CMDS) \
+	rm -f $(STY) $(PDF) $(ZH_PDF) $(JA_PDF) $(PDFFULL) $(CMDS) \
 	  mahjongkit.dvi mahjongkit.tds.zip mahjongkit.zip mahjongkit-ctan.zip \
 	  *.cmds *.aux *.glo *.gls *.hd *.idx *.ilg *.ind *.out *.toc *.log *.lpz \
 	  *.xdv *.lof *.lot *.fls *.fdb_latexmk *.synctex* *.nav *.snm *.vrb
@@ -852,7 +942,7 @@ clean:
 	  tests/*.lof tests/*.lot tests/*.fls tests/*.fdb_latexmk \
 	  tests/*.synctex* tests/*-actual.txt tests/i18n-zh.* tests/i18n-ja.*
 	rm -rf tests/tabletop-results tests/__pycache__ .ruff_cache
-	rm -rf mahjongkit.tds mahjongkit build symmetry-report symmetry-standalone
-	find tests -type d -name __pycache__ -prune -exec rm -rf {} +
-	find tests -type d -name .ruff_cache -prune -exec rm -rf {} +
-	find tests -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
+	rm -rf mahjongkit.tds mahjongkit build symmetry-report symmetry-standalone showcase/build
+	find tools tests -type d -name __pycache__ -prune -exec rm -rf {} +
+	find tools tests -type d -name .ruff_cache -prune -exec rm -rf {} +
+	find tools tests -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete

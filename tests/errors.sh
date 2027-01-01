@@ -112,6 +112,7 @@ check 'render unknown'   '\mjdeftileset{only}{tile-pdf=mahjongkit-tiles-jp.pdf, 
 check 'tile invalid name' '\mjdeftile{bad-name}{alias=1m}' '' 1 'Invalid custom tile name' ''
 check 'tile digit start'  '\mjdeftile{1bad}{alias=1m}' '' 1 'Invalid custom tile name' ''
 check 'tile reserved name' '\mjdeftile{E}{alias=1m}' '' 1 'conflicts with a built-in' ''
+check 'tile reserved joker' '\mjdeftile{Jok}{alias=1m}' '' 1 'conflicts with a built-in' ''
 check 'tile both options' '\mjdeftile{joker}{alias=1m, page=1}' '' 1 "cannot set both 'alias'" ''
 check 'tile bad page'     '\mjdeftile{joker}{page=abc}' '' 1 "Invalid page 'abc'" ''
 check 'tile zero page'    '\mjdeftile{joker}{page=0}' '' 1 "Invalid page '0'" ''

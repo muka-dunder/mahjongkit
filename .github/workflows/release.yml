@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-assets
-          cp mahjongkit.pdf mahjongkit-zh.pdf mahjongkit.zip mahjongkit.tds.zip release-assets/
+          cp mahjongkit.pdf mahjongkit-zh.pdf mahjongkit-ja.pdf mahjongkit.zip mahjongkit.tds.zip release-assets/
 
       - name: Verify l3build packaging
         run: |
@@ -52,6 +52,7 @@ jobs:
           make check-ctan
           cp mahjongkit-ctan.zip release-assets/
           sha256sum release-assets/mahjongkit.pdf release-assets/mahjongkit-zh.pdf \
+            release-assets/mahjongkit-ja.pdf \
             release-assets/mahjongkit.zip \
             release-assets/mahjongkit.tds.zip release-assets/mahjongkit-ctan.zip \
             > release-assets/SHA256SUMS
@@ -64,6 +65,7 @@ jobs:
           path: |
             release-assets/mahjongkit.pdf
             release-assets/mahjongkit-zh.pdf
+            release-assets/mahjongkit-ja.pdf
             release-assets/mahjongkit.zip
             release-assets/mahjongkit.tds.zip
             release-assets/mahjongkit-ctan.zip

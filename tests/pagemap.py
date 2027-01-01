@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify every page-map entry against the bundled 77-page tile sheets.
+"""Verify every page-map entry against the bundled 78-page tile sheets.
 
 For each name in \\c_@@_tile_page_prop, render the corresponding page
 through the internal tile renderer (not the public tokenizer) and check
@@ -78,14 +78,17 @@ ALIASES = {'%df' % i: 34 + i for i in range(1, 9)}
 
 def main():
     pairs = load_map()
-    if len(pairs) != 84 + len(ALIASES):
+    if len(pairs) != 85 + len(ALIASES):
         print('FAIL: expected %d page-map entries, got %d'
-              % (84 + len(ALIASES), len(pairs)))
+              % (85 + len(ALIASES), len(pairs)))
         return 1
     canonical = [(k, p) for k, p in pairs if k not in ALIASES]
     pages = [int(p) for _, p in canonical]
-    if len(canonical) != 84 or sorted(set(pages)) != list(range(1, 78)):
-        print('FAIL: canonical page map does not cover 1..77')
+    if len(canonical) != 85 or sorted(set(pages)) != list(range(1, 79)):
+        print('FAIL: canonical page map does not cover 1..78')
+        return 1
+    if dict(pairs).get('Jok') != '78':
+        print('FAIL: joker Jok does not map to page 78')
         return 1
     by_name = dict(pairs)
     for name, page in ALIASES.items():

@@ -306,11 +306,13 @@ TSWLatexianTemp*
 /mahjongkit.sty
 /mahjongkit.pdf
 /mahjongkit-zh.pdf
+/mahjongkit-ja.pdf
 /mahjongkit-implementation.pdf
 /mahjongkit-implementation.cmds
 /mahjongkit-implementation-keys.*
 /mahjongkit-keys.*
 /mahjongkit-zh-keys.*
+/mahjongkit-ja-keys.*
 *.cmds
 *.lpz
 *.xwm

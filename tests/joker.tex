@@ -1,0 +1,72 @@
+% tests/joker.tex
+%
+% Regression fixture for the joker tile "Jok" in the JP and CN tile sets,
+% including modifiers, concealed quads, stacks, classifiers, tabletop and
+% record integration.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\begin{document}
+
+\section*{Joker tile: JP and CN}
+
+\noindent JP:
+\mjtiles[4ex]{1mJok9m}\quad
+\mjtiles[4ex]{123mJok}\quad
+\mjtiles[4ex]{<Jok>}\quad
+\mjtiles[4ex]{-Jok}\quad
+\mjtiles[4ex]{=Jok}\quad
+\mjtiles[4ex]{CqJok}\quad
+\mjtiles[4ex]{5[Jok]5p}\quad
+\mjtiles[4ex]{X}
+
+\medskip
+\noindent CN:
+{\mjsetup{tile-set=cn}%
+\mjtiles[4ex]{1mJok9m}\quad
+\mjtiles[4ex]{123mJok}\quad
+\mjtiles[4ex]{<Jok>}\quad
+\mjtiles[4ex]{-Jok}\quad
+\mjtiles[4ex]{=Jok}\quad
+\mjtiles[4ex]{CqJok}\quad
+\mjtiles[4ex]{5[Jok]5p}\quad
+\mjtiles[4ex]{X}}
+
+\medskip
+\noindent Classifiers:
+\typeout{JOKER-CLASS=\mjsuitof{Jok}/\mjrankof{Jok}/\mjtypeof{Jok}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \jokerlist:n #1
+  {
+    \__mahjongkit_tile_list:n {#1}
+    \iow_term:x
+      { JOKER-LIST=\seq_use:Nn \l__mahjongkit_tile_list_seq {,} }
+  }
+\ExplSyntaxOff
+\ExplSyntaxOn\jokerlist:n {1m Jok CqJok 5[Jok]5p <Jok>}\ExplSyntaxOff
+
+\medskip
+\begin{mjtable}
+  self-wind=east,
+  round={wind=E, number=1},
+  rest={base=auto},
+  panel={rows={round,rest}},
+  self={hand=123mJok, river={1m,Jok}, score=25000, hand-state=revealed},
+  next={hand=123m456p, river={Jok}, score=25000},
+  opposite={melds={-123m,Jok}, river={9m,Jok}, score=25000},
+  prev={hand=123m, river={Jok}, score=25000},
+\end{mjtable}
+
+\medskip
+\begin{mjrecord}
+  tiles   = {height=2ex},
+  deal    = 123mJok,
+  draw    = {C@Jok,4p},
+  discard = {Jok,-Jok},
+  final   = 123mJok
+\end{mjrecord}
+
+\typeout{JOKER-OK}
+\end{document}

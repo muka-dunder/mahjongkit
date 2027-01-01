@@ -32,11 +32,23 @@ bundle. Run the targets from the repository root; they are defined in the
 
 - Core parser, rendering, and API fixtures: tokenizer and order
   (`tokenizer*.tex`), tile counting and page checks (`count.tex`, `pages.sh`,
-  `pagemap.py`, `question.tex`), red tiles (`aka.tex`), diagnostics (`edge.sh`,
-  `errors.sh`, `regression.tex`), options and public API (`api.tex`,
-  `options.tex`, `splitting.tex`, `record-marks.tex`), and examples
-  (`riichi.tex`, `guobiao.tex`, `sanma*.tex`, `moves-22.tex`, `moves-four.tex`,
-  `tsumo.tex`, `scale.tex`).
+  `pagemap.py`, `question.tex`, `joker.tex`), Unicode Mahjong Tiles literals
+  (`unicode.tex`, `unicode.sh`), red tiles (`aka.tex`), diagnostics
+  (`edge.sh`, `errors.sh`, `regression.tex`), options and public API
+  (`api.tex`, `options.tex`, `splitting.tex`, `record-marks.tex`), and
+  examples (`riichi.tex`, `guobiao.tex`, `sanma*.tex`, `moves-22.tex`,
+  `moves-four.tex`, `tsumo.tex`, `scale.tex`).
+- `tests/presets.tex`, `tests/presets-option-mcr.tex`,
+  `tests/presets-option-order.tex`, and `tests/presets.sh` cover the
+  `riichi`/`mcr` presets, readback, explicit override order independence,
+  preset-aware rest/panel/counter/river defaults, and legacy `preset=none`.
+- `tests/analysis.tex` and `tests/analysis.sh` cover tile classifiers
+  (`\mjsuitof`, `\mjrankof`, `\mjtypeof`) and custom-tile metadata.
+- `tests/tilelist.tex` and `tests/tilelist.sh` cover plain and marked tile
+  extraction (`\mjtilelist`, `\mjmarkedtilelist`), including annotations,
+  veils, stacking, concealed quads, and comma-safe list items.
+- `tests/declare.tex` and `tests/declare.sh` cover per-seat top-view
+  declaration badges, including blank values and geometry invariance.
 - `tests/moves-notes.tex` covers the `mjrecord` environment `notes` key:
   centered turn-marker-row markers, automatic note-block output,
   hyperref links, the left-aligned endnote block,

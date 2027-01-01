@@ -1,0 +1,80 @@
+% tests/unicode.tex
+%
+% Regression fixture for Unicode Mahjong Tiles literals (XeLaTeX/LuaLaTeX):
+% canonical extraction, U+FE0F swallowing, classifiers, rendering and
+% record/table integration.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\ExplSyntaxOn
+\cs_new_protected:Npn \uniprobes:nn #1#2
+  {
+    \__mahjongkit_tile_list:n {#2}
+    \iow_term:x
+      { UNI-PLAIN-#1=\seq_use:Nn \l__mahjongkit_tile_list_seq {,} }
+  }
+\cs_new_protected:Npn \unimarked:nn #1#2
+  {
+    \__mahjongkit_marked_tile_list:n {#2}
+    \__mahjongkit_marked_tile_list_to_tl:
+    \iow_term:x
+      {
+        UNI-MARKED-#1=
+        \tl_to_str:V \l__mahjongkit_extract_result_tl
+      }
+  }
+\ExplSyntaxOff
+\begin{document}
+\ExplSyntaxOn
+\uniprobes:nn {characters}{🀇🀈🀉🀊🀋🀌🀍🀎🀏}
+\uniprobes:nn {bamboos}{🀐🀑🀒🀓🀔🀕🀖🀗🀘}
+\uniprobes:nn {circles}{🀙🀚🀛🀜🀝🀞🀟🀠🀡}
+\uniprobes:nn {winds}{🀀🀁🀂🀃}
+\uniprobes:nn {dragons}{🀄🀅🀆}
+\uniprobes:nn {flowers}{🀢🀣🀤🀥🀦🀧🀨🀩}
+\uniprobes:nn {special}{🀪🀫}
+\uniprobes:nn {vs16}{🀄️🀇️}
+\uniprobes:nn {mixed}{1m🀇E🀀Cq🀄<🀈>5[🀉]5p}
+\unimarked:nn {mixed}{-"A"🀇<🀈>=🀉Cq🀄}
+\iow_term:x { UNI-CLASS-C=\mjsuitof{🀇}/\mjrankof{🀇}/\mjtypeof{🀇} }
+\iow_term:x { UNI-CLASS-E=\mjsuitof{🀀}/\mjrankof{🀀}/\mjtypeof{🀀} }
+\iow_term:x { UNI-CLASS-F=\mjsuitof{🀦}/\mjrankof{🀦}/\mjtypeof{🀦} }
+\iow_term:x { UNI-CLASS-J=\mjsuitof{🀪}/\mjrankof{🀪}/\mjtypeof{🀪} }
+\iow_term:x { UNI-CLASS-B=\mjsuitof{🀫}/\mjrankof{🀫}/\mjtypeof{🀫} }
+\ExplSyntaxOff
+
+\noindent Unicode literals:
+\mjtiles[3ex]{1m🀇🀈🀉🀀🀄🀦🀪🀫}\quad
+\mjtiles[3ex]{Cq🀇 <🀈> -🀉 5[🀊]5p}\par
+\noindent CN:
+{\mjsetup{tile-set=cn}%
+\mjtiles[3ex]{1m🀇🀈🀉🀀🀄🀦🀪🀫}\quad
+\mjtiles[3ex]{Cq🀇 <🀈> -🀉 5[🀊]5p}\par}
+
+\noindent Hand and river:
+\mjhand[3ex]{🀇🀈🀉🀀🀄🀦 // -🀊🀋🀌}\par
+\mjriver[cols=4]{🀇,🀈,🀉,🀄,🀦,🀪}\par
+
+\begin{mjrecord}
+  tiles   = {height=2ex},
+  deal    = 🀇🀈🀉🀀🀄,
+  draw    = {C@🀇,4p},
+  discard = {🀈,-🀉},
+  final   = 🀇🀈🀉🀀🀄
+\end{mjrecord}
+
+\begin{mjtable}
+  self-wind=east,
+  round={wind=E, number=1},
+  rest={base=auto},
+  panel={rows={round,rest}},
+  self={hand=🀇🀈🀉🀀🀄, river={1m,🀇}, score=25000, hand-state=revealed},
+  next={hand=123m456p, river={🀄}, score=25000},
+  opposite={melds={-123m,🀦}, river={9m,🀪}, score=25000},
+  prev={hand=123m, river={🀫}, score=25000},
+\end{mjtable}
+
+\typeout{UNICODE-OK}
+\end{document}

@@ -1,0 +1,55 @@
+% tests/analysis.tex
+%
+% Regression fixture for expandable tile classifiers and custom-tile metadata.
+\documentclass{article}
+\usepackage{mahjongkit}
+
+% Custom-tile metadata examples.
+\mjdeftile{my4m}{page=4, suit=m, rank=4}
+\mjdeftile{my5p}{page=14, suit=p, rank=5}
+\mjdeftile{myeast}{page=28, suit=z, rank=1}
+\mjdeftile{myhatsu}{page=33, kind=dragon, rank=6}
+\mjdeftile{myflower}{page=35, kind=flower}
+\mjdeftile{joker}{page=40, kind=joker}
+\mjdeftile{plain}{page=40}
+\mjdeftile{redalias}{alias=r5m}
+
+\begin{document}
+\typeout{SUIT-5m=\mjsuitof{5m}}
+\typeout{SUIT-r5p=\mjsuitof{r5p}}
+\typeout{SUIT-0p=\mjsuitof{0p}}
+\typeout{SUIT-Wh=\mjsuitof{Wh}}
+\typeout{SUIT-rE=\mjsuitof{rE}}
+\typeout{SUIT-Spr=\mjsuitof{Spr}}
+\typeout{SUIT-1f=\mjsuitof{1f}}
+\typeout{SUIT-X=\mjsuitof{X}}
+\typeout{SUIT-Jok=\mjsuitof{Jok}}
+\typeout{SUIT-Q=\mjsuitof{?}}
+\typeout{SUIT-multi=\mjsuitof{5m6m}}
+\typeout{SUIT-space=\mjsuitof{ 5m }}
+\typeout{TYPE-5m=\mjtypeof{5m}}
+\typeout{TYPE-Wh=\mjtypeof{Wh}}
+\typeout{TYPE-R=\mjtypeof{R}}
+\typeout{TYPE-Spr=\mjtypeof{Spr}}
+\typeout{TYPE-X=\mjtypeof{X}}
+\typeout{TYPE-Jok=\mjtypeof{Jok}}
+\typeout{TYPE-Q=\mjtypeof{?}}
+\typeout{TYPE-multi=\mjtypeof{5m6m}}
+\typeout{RANK-7s=\mjrankof{7s}}
+\typeout{RANK-r5s=\mjrankof{r5s}}
+\typeout{RANK-1z=\mjrankof{1z}}
+\typeout{RANK-Wh=\mjrankof{Wh}}
+\typeout{RANK-Jok=[\mjrankof{Jok}]}
+\typeout{RANK-Spr=[\mjrankof{Spr}]}
+\typeout{RANK-multi=[\mjrankof{5m6m}]}
+\typeout{META-4m=\mjsuitof{c[my4m]}/\mjrankof{c[my4m]}/\mjtypeof{c[my4m]}}
+\typeout{META-5p=\mjsuitof{c[my5p]}/\mjrankof{c[my5p]}/\mjtypeof{c[my5p]}}
+\typeout{META-east=\mjsuitof{c[myeast]}/\mjrankof{c[myeast]}/\mjtypeof{c[myeast]}}
+\typeout{META-hatsu=\mjsuitof{c[myhatsu]}/\mjrankof{c[myhatsu]}/\mjtypeof{c[myhatsu]}}
+\typeout{META-flower=\mjsuitof{c[myflower]}/\mjrankof{c[myflower]}/\mjtypeof{c[myflower]}}
+\typeout{META-joker=\mjsuitof{c[joker]}/\mjrankof{c[joker]}/\mjtypeof{c[joker]}}
+\typeout{META-plain=\mjsuitof{c[plain]}/\mjrankof{c[plain]}/\mjtypeof{c[plain]}}
+\typeout{META-alias=\mjsuitof{c[redalias]}/\mjrankof{c[redalias]}/\mjtypeof{c[redalias]}}
+\typeout{META-unknown=\mjsuitof{c[nope]}/\mjrankof{c[nope]}/\mjtypeof{c[nope]}}
+\noindent Classifiers: \mjsuitof{5m}, \mjrankof{r5p}, \mjtypeof{Wh}\par
+\end{document}
