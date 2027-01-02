@@ -1,19 +1,19 @@
-# mahjongkit — LaTeX で麻雀牌を組版する
+# mahjongkit — LaTeX で麻雀を組版する
 
 [![Licence: LPPL 1.3 or later](https://img.shields.io/badge/licence-LPPL%201.3%20or%20later-blue.svg)](https://www.latex-project.org/lppl/lppl-1-3/)
 [![LaTeX3](https://img.shields.io/badge/LaTeX3-expl3-008080.svg)](https://www.latex-project.org/latex3/)
 [![CTAN: mahjongkit](https://img.shields.io/badge/CTAN-mahjongkit-blue.svg)](https://ctan.org/pkg/mahjongkit)
-![Version: 1.1.1](https://img.shields.io/badge/version-1.1.1-blue.svg)
+![Version: 1.1.2](https://img.shields.io/badge/version-1.1.2-blue.svg)
 
-**バージョン 1.1.1 — リーチ／MCR プリセット、カスタム牌メタデータ付きの展開可能な牌分類子、プリセットに応じた牌卓の既定値、`table.river-rows`、ドキュメントの修正、2027-01-01。**
+**バージョン 1.1.2（2027-01-02）：**MCR の前方副露行、`table.meld-placement=auto|hand|front|left`、宣言の重なりに関する記述。
 
 [English](README.md) · [简体中文](README-zh.md) · [日本語](README-ja.md)
 
 [クイックスタート](#クイックスタート) · [使用例](#使用例) · [インストール](#インストール) · [機能](#機能) · [コマンド](#コマンド) · [ドキュメント](#ドキュメント) · [ライセンスとクレジット](#ライセンスとクレジット)
 
-![mahjongkit — LaTeX で麻雀牌を組版する：LaTeX ソース付きの副露を含む手牌と、符計算の組版例](mahjongkit-banner.png)
+![mahjongkit — LaTeX で麻雀を組版する：日本式牌の四行対局記録と四人俯瞰牌卓、上部に絵柄入り牌二枚、淡い「麻雀」の透かし](mahjongkit-banner.png)
 
-**mahjongkit** は、簡潔な拡張 MPSZ 記法から日本式・中国式の麻雀牌を LaTeX3 で組版します。同じ記法で、インラインの牌、四行式の対局記録、単独の河、四人／三人の俯瞰牌卓までを一貫して描画できます。
+**mahjongkit** は、日本式・中国式麻雀の手牌、河、対局記録、牌卓の図を、簡潔な拡張 MPSZ 記法で組版します。インラインの牌から四人／三人の俯瞰牌卓まで、同じ記法で扱えます。
 
 ## クイックスタート
 
@@ -155,7 +155,7 @@ source/latex/mahjongkit/:  mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
 
 ## 機能
 
-- **ひとつの記法を全体で。** 拡張 MPSZ はインラインの牌、手牌、河、対局記録、牌卓を駆動します。
+- **共通の記法。** 拡張 MPSZ はインラインの牌、手牌、河、対局記録、牌卓を駆動します。
   数牌、字牌、花牌、赤牌、牌の背、ジョーカー（`Jok`）、表向きの未知の牌（`?`）は
   どこでも使えます。`<...>` は灰色マスク、`(...)` は牌間スキップの制御、注記は牌の上に
   置かれ、`Cq` で暗槓を書きます。インラインの手牌と対局記録では `//` で副露を区切れます。
@@ -190,7 +190,7 @@ source/latex/mahjongkit/:  mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
 | `\mjtiles[height]{mpsz}` / `\mjhand[height]{mpsz}` | インラインの牌／中央揃えの表示。既定は `3ex` と `5ex` |
 | `\mjesc{tex}` | MPSZ 内に生の TeX を埋め込む |
 | `\mjsetup{key=value,...}` | 実行時の設定とパッケージオプション |
-| `\mjget{key}` | `inline-height`、`inline-align`、`inline-drop`、`inline-raise`、`display-height`、`inter-tile-skip`、`stack-gap`、`tile-set`、`stick-style` を展開可能に読み出す |
+| `\mjget{key}` | `inline-height`、`inline-align`、`inline-drop`、`inline-raise`、`display-height`、`inter-tile-skip`、`stack-gap`、`tile-set`、`preset`、`stick-style` を展開可能に読み出す |
 | `\mjdeftileset{name}{opts}` | カスタム PDF 牌セットを登録（`tile-pdf`、`bg-pdf`、`aspect-ratio`、`page-map`。`page-map` のカスタム名は `c[name]` として使う） |
 | `\mjdeftile{name}{opts}` | カスタム牌 `c[name]` を別名（`alias=...`）またはページ（`page=...`、任意で `tile-set=...`、`kind`/`suit`/`rank` メタデータ）に対応付ける |
 | `\mjsuitof{tile}`, `\mjrankof{tile}`, `\mjtypeof{tile}` | 1 枚の牌の花色・ランク・種類を展開可能に問い合わせる（別名、赤牌、カスタム牌メタデータに対応） |
@@ -218,10 +218,10 @@ source/latex/mahjongkit/:  mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
 
 ## ほかのパッケージとの比較
 
-[`mahjonggame`](https://ctan.org/pkg/mahjonggame) が最も近い牌卓全体のパッケージで、
+牌卓全体を扱うパッケージでは [`mahjonggame`](https://ctan.org/pkg/mahjonggame) が最も近く、
 [`mahjong`](https://ctan.org/pkg/mahjong) と
 [`mahjong-tiles`](https://ctan.org/pkg/mahjong-tiles) は記法レベルの選択肢です。
-`mahjongkit` はその重なりを狙って設計されており、インラインの文章から完成した牌卓まで、
+`mahjongkit` はその重なりを狙った設計で、インラインの文章から完成した牌卓まで、
 ひとつの MPSZ 記法とひとつの牌アセットセットで扱え、TikZ や `ctex` を必要としません。
 
 | 機能 | **mahjongkit** | [`mahjonggame`](https://ctan.org/pkg/mahjonggame) | [`mahjong`](https://ctan.org/pkg/mahjong) / [`mahjong-tiles`](https://ctan.org/pkg/mahjong-tiles) |
@@ -266,13 +266,13 @@ pdfTeX の DVI モードでは、mahjongkit が `graphicx` と `xcolor` より�
 不具合報告、機能要望、ドキュメントの修正は、CTAN のパッケージページ
 <https://ctan.org/pkg/mahjongkit> に記載のプロジェクトまたはメンテナの連絡先まで
 お寄せください。報告には、エンジンと TeX Live のバージョン、
-パッケージのバージョン（1.1.1）、最小再現例を添えてください。このパッケージは
+パッケージのバージョン（1.1.2）、最小再現例を添えてください。このパッケージは
 Muka Ngae がメンテナンスしています。
 
 ## ライセンスとクレジット
 
 mahjongkit は LaTeX Project Public License 1.3 以降で配布されています。LPPL 1.3c の
-全文は [LICENSE](LICENSE) にあります。Copyright (C) 2025–2026 Muka Ngae。この作品の
+全文は [LICENSE](LICENSE) にあります。Copyright (C) 2025–2027 Muka Ngae。この作品の
 LPPL メンテナンス状態は `maintained` で、現在のメンテナは Muka Ngae です。
 
 日本式の牌面シート `mahjongkit-tiles-jp.pdf`（赤牌ページを含む）は、Gutenberg Labo の
@@ -288,8 +288,15 @@ GL-MahjongTile の上流条件に従って配布されます。すなわち、�
 ください。
 
 牌の背景、その他の記号 PDF、マスク、色を変えた牌の背、疑問符牌の牌面、バナーと作例
-画像、および `mahjongkit-social-preview.png` は、LPPL 1.3 以降で配布されるオリジナルの
-パッケージ／ドキュメント用アートワークです。`tests/`、`tools/`、`showcase/` 配下の
+画像と編集用 SVG ソース（`mahjongkit-banner.svg`、`mahjongkit-social-preview.svg`）、
+および `mahjongkit-social-preview.png` は、LPPL 1.3 以降で配布されるオリジナルの
+パッケージ／ドキュメント用アートワークです。バナーは、ワードマークに
+[**TeX Gyre Schola**](https://www.gust.org.pl/projects/e-foundry/tex-gyre/schola)
+（GUST Font License、LPPL 1.3c 以降と同等）、「麻雀」の透かしに Lingdong Huang による
+[**QIJI（齊伋體）**](https://github.com/LingDong-/qiji-font)（SIL Open Font
+License 1.1）を使用しています。著作権表示とライセンス全文は
+[THIRD-PARTY.md](THIRD-PARTY.md) を参照してください。編集用 SVG ソースはリポジトリ内のみに
+置き、どの配布バンドルにも含めません。ソーシャルプレビュー PNG はソース配布にのみ含まれます。`tests/`、`tools/`、`showcase/` 配下の
 ソースとスクリプト（`showcase/classical/assets/seal-riichi.pdf` と
 `_seal-riichi.tex` を含む）も、参照している第三者アセットを除き LPPL 1.3 以降です。
 これらはソース配布には含まれますが、CTAN や TDS のバンドルには含まれません。

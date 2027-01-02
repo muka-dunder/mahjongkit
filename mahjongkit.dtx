@@ -1,6 +1,6 @@
 % \iffalse meta-comment
 %
-% Copyright (C) 2025-2026 Muka Ngae
+% Copyright (C) 2025-2027 Muka Ngae
 %
 % This file may be distributed and/or modified under the
 % conditions of the LaTeX Project Public License, either
@@ -41,7 +41,7 @@
 \preamble
 
 This is a generated file.
-Copyright (C) 2025-2026 Muka Ngae
+Copyright (C) 2025-2027 Muka Ngae
 
 This work may be distributed and/or modified under the
 conditions of the LaTeX Project Public License, either version 1.3
@@ -76,7 +76,7 @@ The Current Maintainer of this work is Muka Ngae.
 %<package>\RequirePackage{stackengine}
 %<package>\RequirePackage{xparse}
 %<package>\RequirePackage{xcolor}
-%<package>\ProvidesExplPackage{mahjongkit}{2027-01-01}{1.1.1}{Mahjong tile typesetting}
+%<package>\ProvidesExplPackage{mahjongkit}{2027-01-02}{1.1.2}{Mahjong typesetting}
 %<package>\RequirePackage{graphicx}
 %<package>
 %<*driver>
@@ -128,23 +128,24 @@ The Current Maintainer of this work is Muka Ngae.
 % \begin{documentation}
 %
 % \begin{abstract}
-% \pkg{mahjongkit} typesets Japanese and Chinese mahjong tiles from compact
-% MPSZ notation, both inline and in full table diagrams.  It supports
-% translucent grey veils, lying and stacked meld tiles, concealed quads,
-% text annotations, honour shorthands, eight flowers, seven separator
-% levels, a recolourable tile back, a joker tile, and a face-up unknown
-% question-mark tile.  It also renders score sticks and round-wind plates, builds a
-% declarative four-row play-by-play table with optional column notes, and
-% draws a four- or three-player top-view table with hands, melds, discard
-% rivers, and a central information panel; a standalone discard-river
-% command is included.
+% \pkg{mahjongkit} typesets Japanese and Chinese mahjong hands, rivers,
+% records, and table diagrams.  One compact extended MPSZ notation covers
+% them all, from inline tiles to four- or three-player top-view tables.
+% Tiles support translucent grey veils, lying and stacked meld tiles,
+% concealed quads, text annotations, honour shorthands, eight flowers,
+% seven separator levels, a recolourable tile back, a joker tile, and a
+% face-up unknown question-mark tile.  The package also renders score
+% sticks and round-wind plates.  A declarative four-row play-by-play
+% record supports optional column notes, and a standalone discard-river
+% command is included.  The top-view table shows hands, melds, discard
+% rivers, and a central information panel.
 % Japanese and Chinese tile sets are built in, and custom sets can be
-% registered from multi-page PDFs.  Malformed input is reported with
-% clear, human-readable diagnostics, so ordinary hands need only the
+% registered from multi-page PDFs.  Malformed input is reported in the
+% log with an explanatory message, and ordinary hands need only the
 % notation described in this manual.  Dimensions can be set at load time
 % or at runtime via \cs{mjsetup}.  Chinese and Japanese localisation guides
-% (i18n) and a full Chinese translation of this manual are included; for
-% i18n please refer to those documents, indexed in
+% (i18n) and full Chinese and Japanese translations of this manual are
+% included; for i18n please refer to those documents, indexed in
 % \S\ref{sec:i18n-guides}.
 % \end{abstract}
 %
@@ -180,8 +181,9 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % \textbf{For i18n (localisation):} see the
 % \href{mahjongkit-i18n-zh.pdf}{Chinese localisation guide},
-% the \href{mahjongkit-i18n-ja.pdf}{Japanese localisation guide}, and the
-% \href{mahjongkit-zh.pdf}{Chinese manual}.
+% the \href{mahjongkit-i18n-ja.pdf}{Japanese localisation guide},
+% the \href{mahjongkit-zh.pdf}{Chinese manual}, and the
+% \href{mahjongkit-ja.pdf}{Japanese manual}.
 % \end{tcolorbox}
 
 % \clearpage
@@ -191,12 +193,12 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % Mahjong is a tile-based game with roots in China and a worldwide
 % following.  Players, analysts, and authors often need to embed tile
-% sequences in documents---strategy articles, tournament reports,
+% sequences in documents: strategy articles, tournament reports,
 % rulebooks, or academic work.  The MPSZ system (Man, Pin, Sou,
 % Zi/honours) provides a compact algebraic notation for tiles, but
 % advanced players also expect visual cues: rotated meld tiles,
 % stacked promoted quads (\emph{kakan}), veiled substitution markers, and
-% annotations.  These require more than simple character substitution.
+% annotations.
 %
 % Several packages already render mahjong with \LaTeX{}:
 % \href{https://ctan.org/pkg/mahjong}{\pkg{mahjong}} by Daniel Schmitz
@@ -213,7 +215,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \begin{description}
 %   \item[Strategy-writing notation.]
 %     A translucent grey veil (\texttt{<\ldots>}) covers tiles that
-%     represent possible draws, discards, or uncertain positions---a
+%     represent possible draws, discards, or uncertain positions, a
 %     standard visual cue in riichi analysis.  It applies to suited,
 %     honour, flower and back tiles.  Annotations accept arbitrary
 %     \LaTeX{} (math, colour, \cs{mjesc}), so tiles can carry
@@ -229,10 +231,10 @@ The Current Maintainer of this work is Muka Ngae.
 %     per-column endnotes can be attached with the \texttt{notes} key.
 %   \item[Top-view tables and standalone rivers.]
 %     The \texttt{mjtable} environment draws a four/three-player table and
-%     wind-panel layout with the extended MPSZ used throughout \pkg{mahjongkit}---red
-%     fives, lying and called tiles, called quads (\emph{daiminkan}),
+%     wind-panel layout with the extended MPSZ used throughout \pkg{mahjongkit}:
+%     red fives, lying and called tiles, called quads (\emph{daiminkan}),
 %     promoted quads (\emph{kakan}), concealed quads (\emph{ankan}),
-%     annotations, and the grey \texttt{<...>} veil---so prose and tables
+%     annotations, and the grey \texttt{<...>} veil.  Prose and tables
 %     share one notation and one set of tile assets.  \cs{mjriver} renders
 %     a discard river outside a table, with configurable columns and row
 %     gap.  Sanma, flowers, multi-dora, deposit sticks, a remaining-tile
@@ -299,6 +301,10 @@ The Current Maintainer of this work is Muka Ngae.
 %   \item[Chinese manual]
 %     {\sloppy \href{mahjongkit-zh.pdf}{\file{mahjongkit-zh.pdf}}
 %     (source \file{mahjongkit-zh.tex}) is the full Chinese translation of
+%     this manual.\par}
+%   \item[Japanese manual]
+%     {\sloppy \href{mahjongkit-ja.pdf}{\file{mahjongkit-ja.pdf}}
+%     (source \file{mahjongkit-ja.tex}) is the full Japanese translation of
 %     this manual.\par}
 % \end{description}
 % The localisation API itself (\cs{mjsetlocale}, \cs{mjgetlocale},
@@ -439,7 +445,7 @@ The Current Maintainer of this work is Muka Ngae.
 %
 %
 %
-% The basic idea is simple: each tile is written as its \textbf{number} followed by its
+% Each tile is written as its \textbf{number} followed by its
 % \textbf{suit letter}.  The four suits are:
 % \begin{itemize}
 %   \item \suit{m} = Man (Characters, \mjtiles{123456789m})
@@ -1195,8 +1201,8 @@ The Current Maintainer of this work is Muka Ngae.
 % }
 
 % \ParaExample[Ryanmen completion probability]{
-% From a probabilistic perspective, a ryanmen is also easier to
-% complete: \mjtiles{23m} can be completed by \emph{either}
+% A ryanmen is also easier to complete:
+% \mjtiles{23m} can be completed by \emph{either}
 % \mjtiles{1m} or \mjtiles{4m}, so its completion probability is the
 % sum of the individual draw probabilities:
 % \[ p_{\text{comp}}(\mjtiles{23m}) = p_{\text{get}}(\mjtiles{1m}) + p_{\text{get}}(\mjtiles{4m}) \]
@@ -2588,9 +2594,29 @@ The Current Maintainer of this work is Muka Ngae.
 % \texttt{panel.rows=auto} & round, dora (five slots), ura when indicators are given, then kyoutaku/honba stacked left and the tile-back remaining count right & round and the tile-back remaining count when \texttt{rest} is given; honba, kyoutaku, dora, and ura hidden \\
 % \texttt{panel.counter-display} default & \texttt{sticks} & \texttt{numbers} \\
 % \texttt{table.river-rows=auto} & 3 rows of 6 & 4 rows of 6 \\
+% \texttt{table.meld-placement}\allowbreak\texttt{=auto} & \texttt{hand} (inline beside hand) & \texttt{front} (separate row between hand and centre; MCR 3.6.5) \\
 % flowers and deposits & flowers allowed but not required; existing riichi stick and deposit-stack behavior & flowers counted in \emph{Rest}; no riichi requirement; an empty deposit stack draws nothing \\
 % \bottomrule
 % \end{tabularx}
+%
+% \medskip
+% The \texttt{mcr} preset also resolves \texttt{table.meld-placement=auto}
+% to \texttt{front}: exposed melds are drawn in a separate row in front of
+% the concealed hand (between the hand and the centre), following MCR rule
+% 3.6.5.  The hand band is deepened by one tile row plus a quarter-tile gap
+% so that a full four-row river stays clear of the melds, and the table
+% remains square and rotationally symmetric.  The called tile is still
+% encoded by the position of \csym{-} (left, middle, or right within the
+% meld) in the \texttt{melds} notation.  Explicit
+% \texttt{table.meld-placement=hand} restores the single inline row, and
+% \texttt{table.meld-placement=front} forces the MCR layout under any
+% preset.  Explicit \texttt{table.meld-placement=left} draws exposed melds
+% on the player's left-hand side of the concealed hand, following the
+% traditional Hong Kong clear-chapter placement of the meld area at the
+% lower-left corner of the table; no preset selects it by default.  In
+% \texttt{front} mode the \texttt{declare} overlay keeps its fixed offset
+% between hand and river and can overlap the meld row; keep declaration
+% text short or use \texttt{hand} placement when this matters.
 %
 % \medskip
 % Under the \texttt{riichi} preset the centre panel uses a compact vertical
@@ -2683,7 +2709,7 @@ The Current Maintainer of this work is Muka Ngae.
 % \texttt{stick-stack} & \texttt{auto}/\allowbreak\texttt{none}/\allowbreak group (\texttt{auto}) & point-stick stack above the dealer's dice (and wind plate if it shares the corner); group keys \texttt{riichi-sticks}, \texttt{honba-sticks} take \texttt{auto}, \texttt{none}, or a non-negative integer \\
 % \texttt{rest} & group (\texttt{base=auto}) & \emph{Rest} tile base; \texttt{auto} uses 136 (108 in sanma), or the preset base (144 for \texttt{mcr}) \\
 % \texttt{tiles} & group & \texttt{set}, \texttt{height}, \texttt{face-background}, \texttt{back-color} or \texttt{back-image} (give only one of the two back settings) \\
-% \texttt{table} & group & \texttt{background}, \texttt{fit=\{width=\dots\}} or \texttt{fit=\{scale=\dots\}} (give only one), \texttt{outer-label-layout=natural\textbar band}, \texttt{flower-placement=hand\textbar river}, and \texttt{river-rows=auto\textbar 3\textbar 4} \\
+% \texttt{table} & group & \texttt{background}, \texttt{fit=\{width=\dots\}} or \texttt{fit=\{scale=\dots\}} (give only one), \texttt{outer-label-layout=natural\textbar band}, \texttt{flower-placement=hand\textbar river}, \texttt{meld-placement=auto\textbar hand\textbar front\textbar left}, and \texttt{river-rows=auto\textbar 3\textbar 4} \\
 % \texttt{panel} & group & \texttt{background}, \texttt{foreground}, \texttt{rows=auto\textbar\{\dots\}}, \texttt{text=\dots}, \texttt{round-text=\dots}, and \texttt{counter-display=numbers\textbar sticks} \\
 % \texttt{self}, \texttt{next}, \texttt{opposite}, \texttt{prev} & key--value & per-seat data, relative to \texttt{self-wind} (below) \\
 % \bottomrule
@@ -2730,6 +2756,24 @@ The Current Maintainer of this work is Muka Ngae.
 %     row~4 with the Chinese MCR set), and extending to the player's right.
 %     Use \texttt{table.flower-placement=hand} to keep flowers in the seat's
 %     hand block instead.
+%   \item \texttt{table.meld-placement} controls where exposed melds are
+%     drawn: \texttt{auto} (the default) selects \texttt{front} under
+%     \texttt{preset=mcr} and \texttt{hand} otherwise; \texttt{hand} keeps
+%     melds inline beside the concealed hand; \texttt{front} places them on
+%     a separate row between the hand and the centre, following MCR rule
+%     3.6.5; \texttt{left} places them on the player's left-hand side of
+%     the concealed hand, following the traditional Hong Kong
+%     clear-chapter meld area at the lower-left corner of the table (no
+%     preset selects it by default).  Explicit values override the preset
+%     regardless of key order.
+%     In \texttt{front} mode the hand band grows by one tile row plus a
+%     quarter-tile gap, keeping a full four-row river clear of the melds.
+%     The called tile's 90-degree rotation and left/middle/right position
+%     still come from the \texttt{melds} notation (\csym{-}).
+%   \item \texttt{declare} in \texttt{front} meld mode keeps its fixed
+%     offset between the hand and the river, so the badge can overlap the
+%     front meld row; keep declarations short or use
+%     \texttt{table.meld-placement=hand} when this matters.
 %   \item \texttt{rest.base=auto} uses 136, or 108 for \texttt{players=3};
 %     with \texttt{preset=mcr} it uses 144.  \emph{Rest} subtracts revealed
 %     seats' concealed tiles (or
@@ -2852,13 +2896,14 @@ The Current Maintainer of this work is Muka Ngae.
 %     on the inner side of the river.
 %   \item \texttt{declare} draws a declaration badge for that seat: white bold
 %     text in a dark box, placed between the hand and the river near the seat
-%     and rotated to face it (bottom 0, right 90, top 180, left 270),
-%     matching the declaration overlay in \pkg{mjrecord}'s HTML top view.
+%     and rotated to face it (bottom 0, right 90, top 180, left 270).
 %     The value is arbitrary TeX and may contain localized text; an empty or
 %     blank value draws nothing.  The badge is an overlay and does not change
 %     the table geometry; very long text is not wrapped, so keep declarations
-%     short.  It is independent of the \texttt{riichi} boolean that draws the
-%     riichi stick.
+%     short.  With \texttt{table.meld-placement=front} (the \texttt{mcr}
+%     preset default) the badge can overlap the front meld row.  It is
+%     independent of the \texttt{riichi} boolean that draws the riichi
+%     stick.
 %   \item With \texttt{players=3}, the seat that resolves to the empty
 %     North position is \texttt{prev} for an East view, \texttt{opposite}
 %     for South, and \texttt{next} for West.  Data on that seat is ignored
@@ -3261,6 +3306,8 @@ The Current Maintainer of this work is Muka Ngae.
 % This MCR example uses the Chinese tile faces, a 144-tile base including
 % eight flowers, a panel showing only round and remaining tiles, and Chinese
 % dice with red 1 and 4; the meld and veil notation is the same as above.
+% The \texttt{mcr} preset draws exposed melds in a separate row in front of
+% each hand (between the hand and the centre), following MCR rule 3.6.5.
 %
 % \paragraph{LaTeX source}
 % \begin{verbatim}
@@ -3564,8 +3611,9 @@ The Current Maintainer of this work is Muka Ngae.
 % keys warn with \texttt{localisation/unknown-key} and are ignored.  For i18n
 % recipes and the complete key lists, refer to the
 % \href{mahjongkit-i18n-zh.pdf}{Chinese localisation guide},
-% \href{mahjongkit-i18n-ja.pdf}{Japanese localisation guide}, and
-% \href{mahjongkit-zh.pdf}{Chinese manual}.\par}
+% \href{mahjongkit-i18n-ja.pdf}{Japanese localisation guide},
+% \href{mahjongkit-zh.pdf}{Chinese manual}, and
+% \href{mahjongkit-ja.pdf}{Japanese manual}.\par}
 %
 % \medskip
 % \textbf{The column-note block does not appear.}
@@ -3642,6 +3690,18 @@ The Current Maintainer of this work is Muka Ngae.
 % \section{Changes}
 %
 % \begin{description}
+% \item[1.1.2] MCR front-row meld placement, left meld placement switch, and validation.  \hfill 2027-01-02
+%   \begin{itemize}
+%   \item Added \texttt{table.meld-placement=auto\textbar hand\textbar
+%     front\textbar left} with preset-aware resolution: the \texttt{mcr}
+%     preset defaults to \texttt{front} (a separate meld row between hand
+%     and centre, MCR rule 3.6.5), with the hand band deepened so a full
+%     four-row river stays clear; \texttt{hand} keeps inline placement, and
+%     \texttt{left} supports the traditional Hong Kong left-side meld area.
+%     Explicit values override the preset regardless of key order.
+%   \item Documented that declaration badges may overlap the front meld
+%     row.
+%   \end{itemize}
 % \item[1.1.1] Riichi and MCR presets, expandable tile classification with custom-tile metadata, and documentation fixes.  \hfill 2027-01-01
 %   \begin{itemize}
 %   \item Added the \texttt{preset} key (\texttt{none}, \texttt{riichi}, or
@@ -3659,8 +3719,7 @@ The Current Maintainer of this work is Muka Ngae.
 %     \texttt{suit}, and \texttt{rank} metadata on \cs{mjdeftile}.
 %   \item Fixed pagination of the \cs{mjdeftile} examples and highlighted
 %     custom-literal syntax in the BNF grammar.
-%   \item Added Simplified Chinese and Japanese README translations and
-%     synchronized the CTAN/TDS documentation manifests and checks.
+%   \item Added Simplified Chinese and Japanese README translations.
 %   \item Fixed overfull tables and verbatim lines, PDF bookmark strings,
 %     and page breaks across the English, Chinese, and Japanese manuals and
 %     localisation guides.
@@ -3682,11 +3741,7 @@ The Current Maintainer of this work is Muka Ngae.
 %     keeps them in the hand block.
 %   \item Record turn markers now default to multiples of six (6, 12, 18,
 %     \dots) up to the effective column count.
-%   \item Rendered tile boxes are cached, custom-tile parsing no longer
-%     uses \pkg{l3regex}, and \pkg{graphbox} is no longer required.
-%   \item Documentation and localisation guides were reorganised, aligned
-%     with the implementation, and stripped of internal packaging and PDF
-%     layout details.
+%   \item \pkg{l3regex} and \pkg{graphbox} are no longer required.
 %   \item {\sloppy The top-view key API is redesigned: \texttt{mjtable} is
 %     primary environment with a single key list.  Keys are grouped by object (\texttt{round}, \texttt{counters},
 %     \texttt{dora-indicators}, \texttt{uradora-indicators}, \texttt{rest},
@@ -3795,10 +3850,8 @@ The Current Maintainer of this work is Muka Ngae.
 
 % \section{Implementation}\label{sec:implementation}
 
-% The implementation is organized bottom-up, from low-level
-% rendering to the public API, so you can read from top to bottom
-% building up understanding.  Functions are grouped by concern
-% rather than by numbered layers.
+% The implementation is organized bottom-up, from low-level rendering
+% to the public API.  Functions are grouped by concern.
 %
 % \DescribeMacro{mahjongkit Module}
 % \begin{itemize}
@@ -3824,7 +3877,7 @@ The Current Maintainer of this work is Muka Ngae.
 
 % \subsection{mahjongkit Module}
 %
-% Core package for mahjong tile typesetting: rendering, parsing,
+% Core package for mahjong typesetting: rendering, parsing,
 % and the public interface commands.
 %
 % BNF-to-function mapping for the LL(1) parser (see
@@ -6053,7 +6106,6 @@ The Current Maintainer of this work is Muka Ngae.
 %    \end{macrocode}
 
 % \subsubsection{EMIT --- central dispatch}
-% This is the core of the LL(1) dispatch.
 % The tokenizer sends typed tokens here; \cs{@@_emit:nn} branches on
 % \cs{l_@@_collecting_bool} to select one of two processing paths:
 % \begin{description}
@@ -6080,9 +6132,7 @@ The Current Maintainer of this work is Muka Ngae.
 %  \end{syntax}
 %   Branches on \cs{l_@@_collecting_bool} to select the processing
 %   path: DIRECT (non-collecting, fire-and-forget) or COLLECT
-%   (value-block, collect-and-flush).  This split IS the LL(1) parse
-%   table: the current token type and the collecting flag determine
-%   the path.
+%   (value-block, collect-and-flush).
 %
 %   The two parameters are:
 %   \begin{description}
@@ -7281,9 +7331,9 @@ The Current Maintainer of this work is Muka Ngae.
 %   The \emph{next} call to \cs{@@_shift_char:n} decides whether it was a
 %   single \texttt{/} (emit \texttt{SEP}/, clear the pending slash, then
 %   process the next char) or a double \texttt{//} (emit
-%   \texttt{SEP}//, clear the pending slash).  This is a pragmatic
-%   alternative to adding a dedicated tokenizer state for slash
-%   resolution.  A |V| variant is generated below but currently has no
+%   \texttt{SEP}//, clear the pending slash).  This avoids adding a
+%   dedicated tokenizer state for slash resolution.  A |V| variant is
+%   generated below but currently has no
 %   caller.
 %
 %   \begin{description}
@@ -10225,7 +10275,7 @@ The Current Maintainer of this work is Muka Ngae.
 %
 % \subsection{Tile Inspection}
 %
-% The functions below provide lightweight, expandable tile classifiers
+% The functions below provide expandable tile classifiers
 % and a protected hand-analysis layer.  Hand analysis assumes the generic
 % 13-tile baseline (standard four-meld-plus-pair, seven distinct pairs,
 % or thirteen orphans); it does not branch on regional rules.
@@ -11983,8 +12033,8 @@ The Current Maintainer of this work is Muka Ngae.
 % Top-view table diagram.  This module composes the core tile renderer
 % into a full table for three or four players: concealed hands, melds,
 % discard rivers, flowers, and a central information panel.  It
-% deliberately reuses the core \cs{__mahjongkit_tiles:nn} pipeline, so
-% any registered tile set works.
+% reuses the core \cs{__mahjongkit_tiles:nn} pipeline, so any registered
+% tile set works.
 
 % \subsubsection{mjtabletop State}
 %
@@ -12066,7 +12116,16 @@ The Current Maintainer of this work is Muka Ngae.
 \tl_new:N \l_@@_river_rows_tl
 \tl_set:Nn \l_@@_river_rows_tl {auto}
 \bool_new:N \l_@@_flower_river_bool
-\box_new:N \l_@@_flower_tmp_box
+% Optional meld placement: front of hand (MCR), left of hand (HK), or inline.
+\tl_new:N   \l_@@_meld_placement_tl
+\tl_set:Nn  \l_@@_meld_placement_tl {auto}
+\bool_new:N \l_@@_meld_front_bool
+\bool_new:N \l_@@_meld_left_bool
+\dim_new:N  \l_@@_meld_row_gap_dim
+\box_new:N  \l_@@_hand_row_box
+\box_new:N  \l_@@_meld_row_box
+\box_new:N  \l_@@_hand_block_box
+\box_new:N  \l_@@_flower_tmp_box
 \box_new:N \l_@@_flower_rot_box
 \tl_new:N \l_@@_flower_tl
 \dim_new:N \l_@@_flower_w_dim
@@ -12609,6 +12668,37 @@ The Current Maintainer of this work is Muka Ngae.
   }
 \msg_new:nnn {mahjongkit} {tabletop/bad-flower-placement}
   { Unknown~'table.flower-placement'~value~'#1';~using~'river'. }
+\cs_new_protected:Npn \@@_set_meld_placement:n #1
+  {
+    \tl_set:Nn \l_@@_meld_placement_tl {#1}
+    \tl_trim_spaces:N \l_@@_meld_placement_tl
+    \str_case:VnF \l_@@_meld_placement_tl
+      { {auto}{} {hand}{} {front}{} {left}{} }
+      {
+        \msg_warning:nnx {mahjongkit} {tabletop/bad-meld-placement}
+          { \tl_to_str:V \l_@@_meld_placement_tl }
+        \tl_set:Nn \l_@@_meld_placement_tl {auto}
+      }
+  }
+\msg_new:nnn {mahjongkit} {tabletop/bad-meld-placement}
+  { Unknown~'table.meld-placement'~value~'#1';~using~'auto'. }
+\cs_new_protected:Npn \@@_resolve_meld_placement:
+  {
+    \bool_set_false:N \l_@@_meld_front_bool
+    \bool_set_false:N \l_@@_meld_left_bool
+    \str_case:VnF \l_@@_meld_placement_tl
+      {
+        {hand}  { }
+        {front} { \bool_set_true:N \l_@@_meld_front_bool }
+        {left}  { \bool_set_true:N \l_@@_meld_left_bool }
+        {auto}
+          {
+            \str_if_eq:VnT \l__mahjongkit_preset_tl {mcr}
+              { \bool_set_true:N \l_@@_meld_front_bool }
+          }
+      }
+      { }
+  }
 \cs_new_protected:Npn \@@_set_outer_label_layout:n #1
   {
     \str_case:nnF {#1}
@@ -12660,6 +12750,7 @@ The Current Maintainer of this work is Muka Ngae.
     outer-label-layout  .code:n   =
       { \@@_set_outer_label_layout:n {#1} },
     flower-placement    .code:n   = { \@@_set_flower_placement:n {#1} },
+    meld-placement      .code:n   = { \@@_set_meld_placement:n {#1} },
     river-rows          .code:n   = { \@@_set_river_rows:n {#1} },
     unknown .code:n =
       { \msg_error:nnV {mahjongkit} {api/unknown-key} \l_keys_key_str },
@@ -13051,9 +13142,17 @@ The Current Maintainer of this work is Muka Ngae.
         \tl_if_empty:NTF \l_tmpa_tl
           { \@@_hand_only_box:nn {#1}{#2} }
           {
-            \@@_hand_only_box:nn {#1}{#2}
-            \hspace{\l_@@_meld_gap_dim}
-            \@@_melds_box:n {#1}
+            \bool_if:NTF \l_@@_meld_left_bool
+              {
+                \@@_melds_box:n {#1}
+                \hspace{\l_@@_meld_gap_dim}
+                \@@_hand_only_box:nn {#1}{#2}
+              }
+              {
+                \@@_hand_only_box:nn {#1}{#2}
+                \hspace{\l_@@_meld_gap_dim}
+                \@@_melds_box:n {#1}
+              }
           }
         \bool_if:NF \l_@@_flower_river_bool
           {
@@ -13067,6 +13166,78 @@ The Current Maintainer of this work is Muka Ngae.
       }
   }
 \cs_generate_variant:Nn \@@_hand_box:nn { Vn }
+%    \end{macrocode}
+% \end{function}
+
+% \begin{function}{\@@_tile_strut:, \@@_front_hand_block:nn}
+%  \cs{@@_tile_strut:} is a zero-width strut with the height and depth of a
+%  normal tile box, used to reserve the meld row and hand row even when a
+%  seat has no melds or no tiles.  \cs{@@_front_hand_block:nn} builds the
+%  MCR-style two-row seat block: the meld row sits on the inner side (top
+%  in the local frame) and the concealed hand on the outer side (bottom),
+%  with the hand row keeping its inline radial inset.  \meta{seat} is the
+%  wind key and the second argument is forwarded to
+%  \cs{@@_hand_only_box:nn}.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tile_strut:
+  {
+    \vrule width 0pt
+      height \dim_max:nn { 0pt }
+        { \l_@@_tile_h_dim / 2 + 0.580645161ex }
+      depth  \dim_max:nn { 0pt }
+        { \l_@@_tile_h_dim / 2 - 0.580645161ex }
+  }
+\cs_new_protected:Npn \@@_front_hand_row_box:nn #1#2
+  {
+    \hbox_set:Nn \l_@@_hand_row_box
+      {
+        \@@_tile_strut:
+        \@@_hand_only_box:nn {#1}{#2}
+        \bool_if:NF \l_@@_flower_river_bool
+          {
+            \prop_get:NnN \l_@@_players_prop {#1-flowers} \l_tmpc_tl
+            \tl_if_empty:NF \l_tmpc_tl
+              {
+                \hspace{\l_@@_meld_gap_dim}
+                \@@_tiles_at:nV { \l_@@_tile_h_dim } \l_tmpc_tl
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_front_meld_row_box:n #1
+  {
+    \hbox_set:Nn \l_@@_meld_row_box
+      { \@@_tile_strut: \@@_melds_box:n {#1} }
+  }
+\cs_new_protected:Npn \@@_front_hand_block:nn #1#2
+  {
+    \@@_front_meld_row_box:n {#1}
+    \@@_front_hand_row_box:nn {#1}{#2}
+    \dim_set:Nn \l_tmpa_dim
+      {
+        \dim_max:nn
+          { \box_wd:N \l_@@_meld_row_box }
+          { \box_wd:N \l_@@_hand_row_box }
+      }
+    \vbox_set:Nn \l_@@_hand_block_box
+      {
+        \offinterlineskip
+        \hbox_to_wd:nn { \l_tmpa_dim }
+          { \hss \box_use:N \l_@@_meld_row_box \hss }
+        \vskip \l_@@_meld_row_gap_dim
+        \hbox_to_wd:nn { \l_tmpa_dim }
+          { \hss \box_use:N \l_@@_hand_row_box \hss }
+      }
+    \box_use:N \l_@@_hand_block_box
+  }
+\cs_generate_variant:Nn \@@_front_hand_block:nn { Vn }
+\cs_new_protected:Npn \@@_seat_hand_box:nn #1#2
+  {
+    \bool_if:NTF \l_@@_meld_front_bool
+      { \@@_front_hand_block:nn {#1}{#2} }
+      { \@@_hand_box:nn {#1}{#2} }
+  }
+\cs_generate_variant:Nn \@@_seat_hand_box:nn { Vn }
 %    \end{macrocode}
 % \end{function}
 
@@ -13225,8 +13396,6 @@ The Current Maintainer of this work is Muka Ngae.
 % \texttt{tests/count.tex} (source distribution).
 \cs_new_protected:Npn \@@_count_tiles:n #1
   {
-    % Every field is counted independently: an unclosed quote or a digit
-    % without a suit must not leak into the following hand/meld/river field.
     \bool_set_false:N \l_@@_anno_bool
     \bool_set_false:N \l_@@_esc_bool
     \bool_set_false:N \l_@@_eq_bool
@@ -14397,6 +14566,7 @@ The Current Maintainer of this work is Muka Ngae.
     %   river->panel gap C = stick thickness + 2*(h/10)
     \dim_set:Nn \l_@@_river_gap_dim    { \l_@@_tile_h_dim / 40 }
     \dim_set:Nn \l_@@_meld_gap_dim     { \l_@@_tile_w_dim / 2 }
+    \dim_set:Nn \l_@@_meld_row_gap_dim { \l_@@_tile_h_dim / 4 }
     \dim_set:Nn \l_@@_stick_len_dim { \l_@@_tile_h_dim * 5 / 2 }
     \hbox_set:Nn \l_@@_stick_box
       { \resizebox{ \l_@@_stick_len_dim } {!} { \mjstick{1000} } }
@@ -14409,6 +14579,14 @@ The Current Maintainer of this work is Muka Ngae.
     \dim_set:Nn \l_@@_outer_gap_dim    { \l_@@_tile_h_dim / 3 }
     \dim_set:Nn \l_@@_center_w_dim     { \l_@@_tile_w_dim * 6 }
     \dim_set:Nn \l_@@_hand_thick_dim   { \l_@@_tile_h_dim * 3 / 2 }
+    % A front meld row adds one tile row plus its gap between the hand and
+    % the centre.  The hand row keeps its inline radial inset, and the
+    % deeper hand band keeps the four-row MCR river clear of the melds.
+    \bool_if:NT \l_@@_meld_front_bool
+      {
+        \dim_add:Nn \l_@@_hand_thick_dim
+          { \l_@@_tile_h_dim * 5 / 4 }
+      }
     \dim_set:Nn \l_@@_chan_dim         { \l_@@_tile_h_dim * 5 }
     \dim_set:Nn \l_@@_panel_dim        { \l_@@_center_w_dim }
     \dim_set:Nn \l_@@_core_dim
@@ -14682,13 +14860,13 @@ The Current Maintainer of this work is Muka Ngae.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_table_body:
   {
-    \hbox_set:Nn \l_@@_top_box { \@@_hand_box:Vn \l_@@_top_tl {
+    \hbox_set:Nn \l_@@_top_box { \@@_seat_hand_box:Vn \l_@@_top_tl {
     \c_false_bool } }
-    \hbox_set:Nn \l_@@_bottom_box { \@@_hand_box:Vn \l_@@_bottom_tl {
+    \hbox_set:Nn \l_@@_bottom_box { \@@_seat_hand_box:Vn \l_@@_bottom_tl {
     \c_false_bool } }
-    \hbox_set:Nn \l_@@_left_box { \@@_hand_box:Vn \l_@@_left_tl {
+    \hbox_set:Nn \l_@@_left_box { \@@_seat_hand_box:Vn \l_@@_left_tl {
     \c_false_bool } }
-    \hbox_set:Nn \l_@@_right_box { \@@_hand_box:Vn \l_@@_right_tl {
+    \hbox_set:Nn \l_@@_right_box { \@@_seat_hand_box:Vn \l_@@_right_tl {
     \c_false_bool } }
     \bool_if:NT \l_@@_three_bool
       {
@@ -15725,6 +15903,9 @@ The Current Maintainer of this work is Muka Ngae.
     \bool_set_false:N \l_@@_tile_back_color_set_bool
     \bool_set_false:N \l_@@_tile_back_image_set_bool
     \tl_set:Nn \l_@@_river_rows_tl {auto}
+    \tl_set:Nn \l_@@_meld_placement_tl {auto}
+    \bool_set_false:N \l_@@_meld_front_bool
+    \bool_set_false:N \l_@@_meld_left_bool
     \int_set:Nn \l_@@_players_int {4}
     \tl_clear:N \l_@@_dealer_tl
     \bool_set_true:N \l_@@_tilebg_bool
@@ -15738,6 +15919,7 @@ The Current Maintainer of this work is Muka Ngae.
       { \bool_set_true:N \l_@@_compact_panel_bool }
     \str_if_eq:VnT \l__mahjongkit_preset_tl {mcr}
       { \bool_set_true:N \l_@@_compact_panel_bool }
+    \@@_resolve_meld_placement:
     \@@_resolve_counter_display:
     \@@_resolve_panel_rows:
     \bool_if:nT

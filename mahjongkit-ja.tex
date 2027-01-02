@@ -1,6 +1,6 @@
 % mahjongkit-ja.tex -- mahjongkit パッケージマニュアルの日本語訳。
 %
-% Copyright (C) 2025-2026 Muka Ngae
+% Copyright (C) 2025-2027 Muka Ngae
 %
 % This file may be distributed and/or modified under the
 % conditions of the LaTeX Project Public License, either
@@ -67,13 +67,13 @@
 
 \begin{documentation}
 \begin{abstract}
-\pkg{mahjongkit} は、日本式と中国式の麻雀牌を、簡潔な MPSZ 記法からインラインでも牌卓全体の図でも組版します。半透明の灰色のマスク、横向きや重ね置きの副露牌、暗槓、テキスト注記、字牌の省略記法、8 枚の花牌、7 段階の区切り記号、色を変更できる牌の背、ジョーカー、表向きの未知の牌を表す疑問符牌に対応します。点棒と場風板も描画し、列注記を任意で付けられる宣言的な四行式牌譜を組み立て、\ruby{手牌}{テハイ}、\ruby{副露}{フーロ}、\ruby{河}{かわ}、中央の情報パネルを備えた四人／三人の俯瞰牌卓を描画します。単独の河コマンドも含まれています。
+\pkg{mahjongkit} は、日本式・中国式麻雀の手牌、河、対局記録、牌卓の図を、簡潔な拡張 MPSZ 記法で組版します。インラインの牌から四人／三人の俯瞰牌卓まで、同じ記法で扱えます。半透明の灰色のマスク、横向きや重ね置きの副露牌、暗槓、テキスト注記、字牌の省略記法、8 枚の花牌、7 段階の区切り記号、色を変更できる牌の背、ジョーカー、表向きの未知の牌を表す疑問符牌に対応します。点棒と場風板も描画し、列注記を任意で付けられる宣言的な四行式牌譜を組み立て、\ruby{手牌}{テハイ}、\ruby{副露}{フーロ}、\ruby{河}{かわ}、中央の情報パネルを備えた四人／三人の俯瞰牌卓を描画します。単独の河コマンドも含まれています。
 日本式と中国式の牌セットは組み込みで、複数ページの PDF からカスタムセットを登録できます。不正な入力は、分かりやすいエラーメッセージで報告されるため、通常の手牌には本マニュアルで説明する記法だけを使えば済みます。寸法は読み込み時または実行時に \cs{mjsetup} で設定できます。
 
 \medskip
 \noindent\textbf{バージョンについて：}本マニュアルは英語原版 \href{mahjongkit.pdf}{mahjongkit.pdf} の日本語訳であり、英語原版と同じバージョン・日付で公開されています。相違がある場合は英語原版を正とします。
 
-\noindent\textbf{i18n（ローカライズ）については：}日本語ローカライズガイド（\href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}）、中国語ローカライズガイド（\href{mahjongkit-i18n-zh.pdf}{mahjongkit-i18n-zh.pdf}）、英語原版マニュアル（\href{mahjongkit.pdf}{mahjongkit.pdf}、ソース \file{mahjongkit.dtx}）を参照してください。一覧は \S\ref{sec:i18n-guides} にあります。
+\noindent\textbf{i18n（ローカライズ）については：}日本語ローカライズガイド（\href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}）、中国語ローカライズガイド（\href{mahjongkit-i18n-zh.pdf}{mahjongkit-i18n-zh.pdf}）、英語原版マニュアル（\href{mahjongkit.pdf}{mahjongkit.pdf}、ソース \file{mahjongkit.dtx}）、中国語版マニュアル（\href{mahjongkit-zh.pdf}{mahjongkit-zh.pdf}）を参照してください。一覧は \S\ref{sec:i18n-guides} にあります。
 \end{abstract}
 
 \begin{tcolorbox}[breakable, colback=blue!5, colframe=blue!50!black, title={\small クイックスタート}, beforeafter skip=0pt]
@@ -100,7 +100,7 @@ pdfTeX を DVI モードで使う場合（\texttt{latex} コマンドを含む�
 \mjtiles{123m456p789s}\quad
 \mjhand{123m456p789s11z; -234s}
 
-\textbf{i18n（ローカライズ）について：}日本語ローカライズガイド（\href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}）、中国語ローカライズガイド（\href{mahjongkit-i18n-zh.pdf}{mahjongkit-i18n-zh.pdf}）、英語原版マニュアル（\href{mahjongkit.pdf}{mahjongkit.pdf}）を参照してください。
+\textbf{i18n（ローカライズ）について：}日本語ローカライズガイド（\href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}）、中国語ローカライズガイド（\href{mahjongkit-i18n-zh.pdf}{mahjongkit-i18n-zh.pdf}）、英語原版マニュアル（\href{mahjongkit.pdf}{mahjongkit.pdf}）、中国語版マニュアル（\href{mahjongkit-zh.pdf}{mahjongkit-zh.pdf}）を参照してください。
 \end{tcolorbox}
 
 \clearpage
@@ -120,11 +120,11 @@ pdfTeX を DVI モードで使う場合（\texttt{latex} コマンドを含む�
   \item[対局記録の書き起こし。]
     \texttt{mjrecord} 環境は、数行のキーと値のデータから、四行式牌譜（\ruby{配牌}{ハイパイ}、ツモ、捨牌、最終形）を生成します。ツモマーク行と捨牌マーク行は別々です。チー、ポン、カン、ロン、ツモ、リーチ、テンパイの記録マークは組み込みで、列注記は \texttt{notes} キーで付けられます。
   \item[俯瞰牌卓と単独の河。]
-    \texttt{mjtable} 環境は、\pkg{mahjongkit} 全体で使われる拡張 MPSZ 記法——赤五、横向きの牌と鳴いた牌、\ruby{大明槓}{ダイミンカン}、\ruby{加槓}{カカン}、\ruby{暗槓}{アンカン}、注記、灰色の \texttt{<...>} マスク——を使って、四人／三人の牌卓と場風板・パネルのレイアウトを描画します。これにより、本文と牌卓で同じ記法と同じ牌アセットを共有できます。\cs{mjriver} は、列数と行間を設定できる単独の河を牌卓の外側に描画します。三麻、花牌、複数ドラ、\ruby{供託}{キョウタク}棒、残り枚数、牌ごとにマスクを重ねる機能にも対応します。牌卓の描画には標準の \LaTeX{} グラフィックスと \texttt{picture} だけを使い、TikZ や \pkg{ctex} は使いません。
+    \texttt{mjtable} 環境は、\pkg{mahjongkit} 全体で使われる拡張 MPSZ 記法（赤五、横向きの牌と鳴いた牌、\ruby{大明槓}{ダイミンカン}、\ruby{加槓}{カカン}、\ruby{暗槓}{アンカン}、注記、灰色の \texttt{<...>} マスク）を使って、四人／三人の牌卓と場風板・パネルのレイアウトを描画します。これにより、本文と牌卓で同じ記法と同じ牌アセットを共有できます。\cs{mjriver} は、列数と行間を設定できる単独の河を牌卓の外側に描画します。三麻、花牌、複数ドラ、\ruby{供託}{キョウタク}棒、残り枚数、牌ごとにマスクを重ねる機能にも対応します。牌卓の描画には標準の \LaTeX{} グラフィックスと \texttt{picture} だけを使い、TikZ や \pkg{ctex} は使いません。
   \item[牌セットと色を変更できる牌の背。]
     日本式（角丸）と中国式（枠付き）の牌セットが組み込みです。\cs{mjdeftileset} とユーザーが用意する複数ページの PDF でカスタムセットを登録できます。省略可能なページマップが標準外の並び順を扱います。\texttt{back-color} と \texttt{back-bg} キーで、牌面とは独立に牌の背の色を変更できます。
   \item[数牌と字牌の赤牌。]
-    \ruby{数牌}{シューパイ}と\ruby{字牌}{ジハイ}にはすべて\ruby{赤}{あか}版があります。3 種類の数牌すべての \aka{r1}--\aka{r9} と 7 種の字牌が対象で、いずれも赤い印付きで描画されます。\aka{r5} は従来どおり \val{0} と短縮して書けます、\aka{r5z}（\aka{rWh}）は赤い点付きの\ruby{白}{ハク}（\ruby{白ポッチ}{ハクポッチ}、\mjtiles{rWh}）です。花牌、ジョーカー、牌の背には赤牌がありません。
+    \ruby{数牌}{シューパイ}と\ruby{字牌}{ジハイ}にはすべて\ruby{赤}{あか}版があります。3 種類の数牌すべての \aka{r1}--\aka{r9} と 7 種の字牌が対象で、いずれも赤い印付きで描画されます。\aka{r5} は従来どおり \val{0} と短縮して書けます。\aka{r5z}（\aka{rWh}）は赤い点付きの\ruby{白}{ハク}（\ruby{白ポッチ}{ハクポッチ}、\mjtiles{rWh}）です。花牌、ジョーカー、牌の背には赤牌がありません。
   \item[明確なエラーメッセージ。]
     不正な入力は、閉じられていない注記、欠けている花色文字、対応の取れない括弧などについて、ログに説明付きのメッセージを出力し、黙って失敗しません。
   \item[実行時の設定。]
@@ -150,6 +150,9 @@ pdfTeX を DVI モードで使う場合（\texttt{latex} コマンドを含む�
   \item[英語原版マニュアル]
     {\sloppy \href{mahjongkit.pdf}{\file{mahjongkit.pdf}}
     （ソース \file{mahjongkit.dtx}）は英語の原版マニュアルであり、本日本語訳の基になっています。\par}
+  \item[中国語版マニュアル]
+    {\sloppy \href{mahjongkit-zh.pdf}{\file{mahjongkit-zh.pdf}}
+    （ソース \file{mahjongkit-zh.tex}）は本マニュアルの簡体字中国語訳です。\par}
 \end{description}
 ローカライズ API 自体（\cs{mjsetlocale}、\cs{mjgetlocale}、\cs{mjgetcontext}、および \texttt{label/*}/\texttt{format/*} キー）は、\S\ref{sec:mjrecord} と後述の牌卓の各節で説明します。
 
@@ -179,7 +182,7 @@ pdfTeX を DVI モードで使う場合（\texttt{latex} コマンドを含む�
   \item[\cs{mjtilelist}\marg{ex-mpsz}]
     カンマ区切りの素の牌名リストを抽出（視覚的な修飾記号は破棄）。
   \item[\cs{mjmarkedtilelist}\marg{ex-mpsz}]
-    カンマ区切りの自己完結した拡張 MPSZ 牌項目リストを抽出（横置き・積み重ね・注記・グレー遮幕・暗槓の記号を保持）。
+    カンマ区切りの自己完結した拡張 MPSZ 牌項目リストを抽出（横置き・積み重ね・注記・灰色マスク・暗槓の記号を保持）。
   \item[\cs{mjesc}\marg{tex}]
     牌列の中で生の \TeX{} へエスケープします。
   \item[\cs{mjstick}\marg{value}]
@@ -259,7 +262,7 @@ pdfTeX を DVI モードで使う場合（\texttt{latex} コマンドを含む�
 
 
 
-基本的な考え方は単純です：各牌は \textbf{数字} の後に \textbf{花色文字} を
+各牌は \textbf{数字} の後に \textbf{花色文字} を
 続けて書きます。花色文字は次の 4 つです：
 \begin{itemize}
   \item \suit{m} = \ruby{萬子}{マンズ}（\mjtiles{123456789m}）
@@ -271,8 +274,8 @@ pdfTeX を DVI モードで使う場合（\texttt{latex} コマンドを含む�
 「東（東風）」を意味します。同じ花色の牌は、最後の 1 枚を除いて花色文字を
 省略してまとめて書けます：\mjmpsz{112233p} は
 \mjmpsz{1p2p3p1p2p3p} と同じです。赤五は \mjmpsz{r5m}、
-\mjmpsz{r5p}、\mjmpsz{r5s} と書きます---標準の MPSZ では \mjmpsz{0m}、
-\mjmpsz{0p}、\mjmpsz{0s} です。数牌と字牌にはすべてこの種の赤牌版が
+\mjmpsz{r5p}、\mjmpsz{r5s} と書きます（標準の MPSZ では \mjmpsz{0m}、
+\mjmpsz{0p}、\mjmpsz{0s} です）。数牌と字牌にはすべてこの種の赤牌版が
 ありますが、花牌、ジョーカー、牌の背にはありません（\ref{sec:tiles}~節）。
 
 \subsection{牌}\label{sec:tiles}
@@ -431,15 +434,15 @@ pdfTeX を DVI モードで使う場合（\texttt{latex} コマンドを含む�
 \ruby{西}{シャー}（\hon{W}）、\ruby{北}{ペー}（\hon{N}）、\ruby{三元牌}{サンゲンパイ}は \ruby{白}{ハク}（\hon{Wh}）、\ruby{發}{ハツ}（\hon{G}）、\ruby{中}{チュン}（\hon{R}）です。数字形 \mjmpsz{1z}--\mjmpsz{7z}
 も同等のものとして受け付けます。花牌は先頭 3 文字
 （\hon{Spr}、\hon{Sum}、\hon{Aut}、\hon{Win}、\hon{Plu}、\hon{Orc}、
-\hon{Bam}、\hon{Chr}）---春、夏、秋、冬、梅、蘭、
-竹、菊---か、短い \suit{f} 花色
+\hon{Bam}、\hon{Chr}（春、夏、秋、冬、梅、蘭、
+竹、菊））か、短い \suit{f} 花色
 \mjmpsz{1f}--\mjmpsz{8f} を使います。別名は花牌を受け付ける場所なら
 どこでも使え、\mjmpsz{Cq1f} のような暗槓でも使えます。また
 \pkg{mahjong-tiles} の記法に合わせています。
 
 牌の背は \hon{X}、ジョーカーは \hon{Jok} です。ジョーカーは現在の牌セットの
-専用牌面（百搭牌）を使い、花色もランクも持たない独立した literal です。
-マスク、横向き・重ねのスタイル、注記、\mjmpsz{CqJok} にほかの literal 牌と
+専用牌面（百搭牌）を使い、花色もランクも持たない独立したリテラルです。
+マスク、横向き・重ねのスタイル、注記、\mjmpsz{CqJok} にほかのリテラル牌と
 同じように従います。疑問符牌 \mjmpsz{?} は
 表向きの未知の牌で、伏せられた牌の背 \hon{X} とは別のものです。
 通常の牌枠と、現在の牌セットの背景の上にあらかじめ描かれた疑問符の面を
@@ -491,7 +494,7 @@ U+1F02A、U+1F02B & |Jok|、|X| \\
 表~\ref{tab:red-tiles} に両方の牌セットを示します。赤五は \val{0} でも
 書けます：\mjmpsz{0m}、\mjmpsz{0p}、\mjmpsz{0s} は
 \mjmpsz{r5m}、\mjmpsz{r5p}、\mjmpsz{r5s} の省略形です。字牌では、
-\mjmpsz{0z} が \mjmpsz{r5z}---つまり \mjmpsz{rWh}---の
+\mjmpsz{0z} が \mjmpsz{r5z}（つまり \mjmpsz{rWh}）の
 省略形で、赤い点の入った\ruby{白}{ハク}（\ruby{白ポッチ}{ハクポッチ}）です。花牌、ジョーカー、牌の背には
 赤牌はありません。
 
@@ -736,7 +739,7 @@ ASCII 英字で始まり、ASCII 英字・数字・アンダースコアだけ�
   \result{\mjhand{Cq5p}}
   \codesrc{\mjmpsz{Cq5p}}
 \end{CodeExample}
-\mjmpsz{Cq5p} は \mjmpsz{X55pX}（牌の背---値---値---牌の背）と同じ意味です。
+\mjmpsz{Cq5p} は \mjmpsz{X55pX}（牌の背、値、値、牌の背）と同じ意味です。
 内側の牌が異なる場合は、直接 \hon{X} 形式で書きます。
 \begin{CodeExample}[中身の異なる暗槓]
   \result{\mjhand{Xr55pX}}
@@ -981,7 +984,7 @@ XeLaTeX と LuaLaTeX では、\meta{literal} は Unicode の麻雀牌ブロッ�
 }
 
 \ParaExample[両面の完成確率]{
-確率の観点からも、両面は完成しやすい形です。\mjtiles{23m} は
+確率の上でも、両面は完成しやすい形です。\mjtiles{23m} は
 \mjtiles{1m} と \mjtiles{4m} の\emph{どちらでも}完成できるため、
 完成確率はそれぞれのツモ確率の和になります：
 \[ p_{\text{comp}}(\mjtiles{23m}) = p_{\text{get}}(\mjtiles{1m}) + p_{\text{get}}(\mjtiles{4m}) \]
@@ -1572,7 +1575,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （カスタムの幅狭セ
   \cs{mjtilelist} \marg{ex-mpsz} \quad
   \cs{mjmarkedtilelist} \marg{ex-mpsz}
 \end{syntax}
-拡張 MPSZ 文字列から牌面を組版せずに牌名を抽出します。\cs{mjtilelist} は素の牌名のカンマ区切りリストを返し、横置き・積み重ね・注記・グレー遮幕・暗槓・間隔などの視覚的な修飾記号を破棄します。\cs{mjmarkedtilelist} はそれらの記号を保持した自己完結の拡張 MPSZ 項目のカンマ区切りリストを返し、各項目は花括弧で保護されるため注記内のカンマでリストが分割されません。両コマンドは \cs{mjtiles} と同じ tokenizer を使い、保護されています（展開不可）。tokenizer が生成する牌名の綴りを保ちます（たとえば \mjmpsz{0m} は \mjmpsz{r5m} に、Unicode 牌面文字は正規の ASCII 名になります）。暗槓は 1 牌項目として扱われ、カスタム積み重ねの上牌はその牌のスタイル記号として保存されます。
+拡張 MPSZ 文字列から牌面を組版せずに牌名を抽出します。\cs{mjtilelist} は素の牌名のカンマ区切りリストを返し、横置き・積み重ね・注記・灰色マスク・暗槓・間隔などの視覚的な修飾記号を破棄します。\cs{mjmarkedtilelist} はそれらの記号を保持した自己完結の拡張 MPSZ 項目のカンマ区切りリストを返し、各項目は花括弧で保護されるため注記内のカンマでリストが分割されません。両コマンドは \cs{mjtiles} と同じトークナイザを使い、保護されています（展開不可）。トークナイザが生成する牌名の綴りを保ちます（たとえば \mjmpsz{0m} は \mjmpsz{r5m} に、Unicode 牌面文字は正規の ASCII 名になります）。暗槓は 1 牌項目として扱われ、カスタム積み重ねの上牌はその牌のスタイル記号として保存されます。
 \begin{CodeExample}[牌名リストの抽出]
   \result{\mjtilelist{-"A"1m<2p>3s}\quad
     \mjmarkedtilelist{-"A"1m<2p>3s}}
@@ -1779,12 +1782,12 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （カスタムの幅狭セ
     \item カンは独立した列を持ちます。\textbf{ツモ}項目の \act{K}|@| は明槓を表し（鳴いた牌をツモ行に置き、その上にカンのマークを付けます）、\textbf{捨牌}項目の \act{K}|@| は暗槓または加槓を表します（牌を捨牌行に置き、その下にカンのマークを付けます）。このツモ列のもう一方の行は空欄にし（データでは \texttt{\_} を使います）、次の列に\ruby{嶺上牌}{リンシャンハイ}のツモとその後の打牌を記録します。
     \item ツモった花牌をすぐに補花する場合は、その巡の通常の列を使い、ツモ行に補充牌を書きます。独立した列やマーカーは使いません。
     \item 手牌にある花牌を晒す場合は、捨牌行に枚数なしの小文字 \act{f}|@| を書き、独立した列を使います（ツモ行は \texttt{\_}）。マークは捨牌マーク行に表示されます。枚数なしの \act{f}|@| は捨牌マークでのみ有効です。北抜きも同様に、独立した列の \textbf{捨牌}項目に \act{n}|@| を書き、捨牌マーク行に抜きのマークを表示します。次の列には補充のツモ牌と実際の打牌を記録します。
-    \item 向聴数を示す捨牌マーク --- \mjrecordmark{t}（テンパイ）、
+    \item 向聴数を示す捨牌マーク（\mjrecordmark{t}（テンパイ）、
       \mjrecordmark{td}（テンパイ放棄）、\mjrecordmark{t1}（一向聴）、
-      \mjrecordmark{t2}（二向聴）--- は任意で、打牌後の状態を記録します。リーチと放銃のマークは、該当するときは必ず書きます。
+      \mjrecordmark{t2}（二向聴））は任意で、打牌後の状態を記録します。リーチと放銃のマークは、該当するときは必ず書きます。
     \item ツモ和了またはロン和了では、和了牌を和了者の \textbf{ツモ}行に置き、その上にツモまたはロンのマークを付けます。ロンの場合は、放銃牌を放銃者の \textbf{捨牌}行の同じ列に置き、捨牌マーク行に \mjrecordmark{x} を付けます。ほかのプレイヤーはその列を空欄にします（データでは \texttt{\_} を使います）。
   \end{itemize}
-  ツモ行の下の巡数マーカーは固定の列位置（既定では 6 の倍数、6、12、18、24、30、\dots と、列数が許す範囲）で、目盛りの役割を果たします。ある列に \texttt{[n]} の注記マーカーがある場合は、その列の巡数が置き換えられます。
+  ツモ行の下の巡数マーカーは固定の列位置（既定では 6 の倍数、6、12、18、24、30、\dots と、列数が許す範囲）で、目盛りになります。ある列に \texttt{[n]} の注記マーカーがある場合は、その列の巡数が置き換えられます。
 \end{tcolorbox}
 
 \noindent\textbf{マーク一覧：}
@@ -2144,7 +2147,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （カスタムの幅狭セ
 \subsection{プリセット}
 \label{sec:presets}
 
-\texttt{preset} キーは、よく使われるルール体系に合わせて表示の既定値をまとめて選びます。パッケージオプション（\S\ref{sec:package-options}）、\cs{mjsetup}、\texttt{mjtable} のトップレベルキーのいずれでも指定できます。受け付ける値は \texttt{none}（既定）、\texttt{riichi}、\texttt{mcr} で、未知の値はパッケージエラーになります。プリセットが選ぶのはレイアウトの既定値だけです。手牌の妥当性検査、点数の計算、ルール固有の用語の実装は行いません（それは \cs{mjsetlocale} の役割のままです）。
+\texttt{preset} キーは、よく使われるルール体系に合わせて表示の既定値をまとめて選びます。パッケージオプション（\S\ref{sec:package-options}）、\cs{mjsetup}、\texttt{mjtable} のトップレベルキーのいずれでも指定できます。受け付ける値は \texttt{none}（既定）、\texttt{riichi}、\texttt{mcr} で、未知の値はパッケージエラーになります。プリセットが選ぶのはレイアウトの既定値だけです。手牌の妥当性検査、点数の計算、ルール固有の用語の実装は行いません（用語の実装は \cs{mjsetlocale} が担います）。
 
 明示したキーは、\texttt{mjtable} 内での順序に関係なく常にプリセットより優先されます。たとえば \texttt{preset=mcr, tiles=\{set=jp\}} と \texttt{tiles=\{set=jp\}, preset=mcr} は、どちらも日本式の牌セットを使います。\cs{mjget}\{preset\} は現在のプリセットを返し、\cs{mjget}\{tile-set\} は解決後の牌セットを返します。
 
@@ -2159,9 +2162,13 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （カスタムの幅狭セ
 \texttt{panel.rows=auto} & 局、ドラ表示牌（5 枠）、表示牌が与えられていれば裏ドラ表示牌、そのあと左側に供託を本場の上に重ねて置き、右側に牌の背のマーカーと残り枚数を置く & 局と、\texttt{rest} が与えられていれば牌の背の残り枚数；本場・供託・ドラ表示牌・裏ドラ表示牌は非表示 \\
 \texttt{panel.counter-display} の既定値 & \texttt{sticks} & \texttt{numbers} \\
 \texttt{table.river-rows=auto} & 6 項目で 3 行 & 6 項目で 4 行 \\
+\texttt{table.meld-placement}\allowbreak\texttt{=auto} & \texttt{hand}（手牌の横に行内配置） & \texttt{front}（手牌と中央の間の別の行；MCR 3.6.5） \\
 花牌と供託 & 花牌は使用できるが必須ではない；既存のリーチ棒と供託スタックの動作 & 花牌は残り枚数に数える；リーチの要件なし；空の供託スタックは何も描かない \\
 \bottomrule
 \end{tabularx}
+
+\medskip
+\texttt{mcr} プリセットは \texttt{table.meld-placement=auto} も \texttt{front} に解決します：副露は手牌の前方（手牌と中央の間）の別の行に描かれ、MCR ルール 3.6.5 に従います。手牌の帯は牌 1 行分と牌間隔 4 分の 1 だけ深くなり、4 行全部の河が副露と重ならないようになります。牌卓は正方形と回転対称を保ちます。鳴いた牌は \texttt{melds} 記法の \csym{-} の位置（副露内の左・中・右）で引き続き表されます。\texttt{table.meld-placement=hand} を明示すると単一の行内配置に戻り、\texttt{table.meld-placement=front} はどのプリセットでも MCR のレイアウトを強制します。\texttt{table.meld-placement=left} を明示すると副露が門前の手牌の左側に描かれ、伝統的な香港の清章（clear-chapter）配置に従って副露の領域を牌卓の左下隅に置きます。既定でこれを選ぶプリセットはありません。\texttt{front} モードでは \texttt{declare} の重ね表示は固定のオフセットを保つため、副露の行と重なることがあります。その場合は宣言を短くするか、\texttt{table.meld-placement=hand} を使ってください。
 
 \medskip
 \texttt{riichi} プリセットでは、中央パネルはコンパクトな縦積みのレイアウトを使います：\emph{局}、ドラ表示牌の行（常に 5 枠で、牌の背で埋めます）、省略可能な裏ドラ表示牌の行（5 枠）、そして状態ブロックです。状態ブロックでは、左に供託を本場の上に重ね、縦の罫線を置き、右に牌の背のマーカーと残り枚数を表示します。その \texttt{auto} パネルはドラ表示牌と残り枚数のマーカーを常に表示し、裏ドラ表示牌の行は \texttt{uradora-indicators} が指定されたときに現れます。点棒表示では、有効なカウンタは 2 つとも値が 0 でも重ねて描かれます。\texttt{mcr} プリセットも、表示する行については同じコンパクトな積み順を保ちます（局、および \texttt{rest} が指定されていれば牌の背の残り枚数マーカー）。コンパクトな残り枚数マーカーは \texttt{format/table/rest} のラベル文字列を表示しません。このテンプレートは非コンパクトなパネルとカスタムテキストでは引き続き使われます。\texttt{preset=none} では従来の行順（ドラ表示牌／裏ドラ表示牌が局名行の上、カウンタ行がその下）を保ち、供託と本場は 1 行を共有します。
@@ -2222,7 +2229,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （カスタムの幅狭セ
 \texttt{stick-stack} & \texttt{auto}/\allowbreak\texttt{none}/\allowbreak group (\texttt{auto}) & 親のサイコロの上に置く点棒の山（場風板が同じ角を共有する場合はその場風板の上）；グループのキー \texttt{riichi-sticks}、\texttt{honba-sticks} は \texttt{auto}、\texttt{none}、または 0 以上の整数を取る \\
 \texttt{rest} & group (\texttt{base=auto}) & 残り枚数の基数；\texttt{auto} は 136（三麻では 108）、またはプリセットの基数（\texttt{mcr} では 144）を使う \\
 \texttt{tiles} & group & \texttt{set}、\texttt{height}、\texttt{face-background}、\texttt{back-color} または \texttt{back-image}（背の 2 設定はどちらか一方だけ指定する） \\
-\texttt{table} & group & \texttt{background}、\texttt{fit=\{width=\dots\}} または \texttt{fit=\{scale=\dots\}}（どちらか一方だけ）、\texttt{outer-label-layout=natural\textbar band}、\texttt{flower-placement=hand\textbar river}、\texttt{river-rows=auto\textbar 3\textbar 4} \\
+\texttt{table} & group & \texttt{background}、\texttt{fit=\{width=\dots\}} または \texttt{fit=\{scale=\dots\}}（どちらか一方だけ）、\texttt{outer-label-layout=natural\textbar band}、\texttt{flower-placement=hand\textbar river}、\texttt{meld-placement=auto\textbar hand\textbar front\textbar left}、\texttt{river-rows=auto\textbar 3\textbar 4} \\
 \texttt{panel} & group & \texttt{background}、\texttt{foreground}、\texttt{rows=auto\textbar\{\dots\}}、\texttt{text=\dots}、\texttt{round-text=\dots}、\texttt{counter-display=numbers\textbar sticks} \\
 \texttt{self}, \texttt{next}, \texttt{opposite}, \texttt{prev} & key--value & \texttt{self-wind} を基準にした座席ごとのデータ（下記） \\
 \bottomrule
@@ -2256,6 +2263,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （カスタムの幅狭セ
   \item \texttt{table.fit} は \texttt{width=\meta{dimension}} か \texttt{scale=\meta{number}} のどちらかを取ります。両方指定するとエラーです。同様に \texttt{tiles.back-color} と \texttt{tiles.back-image} は排他で、両方指定するとエラーになります。
   \item \texttt{table.outer-label-layout=band} は、各 \texttt{outer-label} を牌卓の辺と同じ幅の固定幅バンドに配置するので、その中で \cs{hfill} や \cs{newline} が使えます。\texttt{natural}（既定）はラベルの自然な幅を使います。
   \item \texttt{table.flower-placement=river}（既定）は、各座席の \texttt{flowers} を捨牌の列（河の領域）に置きます。置き始めは、許される河の最終行（3 行目、中国式（MCR）の牌セットでは 4 行目）の理論上の 6 列目のすぐ先で、そこからそのプレイヤーの右へ伸びます。花牌をその座席の手牌ブロックに残すには、代わりに \texttt{table.flower-placement=hand} を使ってください。
+  \item \texttt{table.meld-placement} は副露を描く位置を制御します：\texttt{auto}（既定）は \texttt{preset=mcr} で \texttt{front}、それ以外で \texttt{hand} を選びます；\texttt{hand} は副露を門前の手牌の横に行内配置し、\texttt{front} は手牌と中央の間の別の行に置きます（MCR ルール 3.6.5）。明示した値はキーの順序に関係なくプリセットより優先されます。\texttt{front} モードでは手牌の帯が牌 1 行分と牌間隔 4 分の 1 だけ広がり、4 行全部の河が副露と重ならないようになります。\texttt{left} は副露を門前の手牌の左側に置き、伝統的な香港の清章（clear-chapter）配置に従って副露の領域を牌卓の左下隅に置きます。既定でこれを選ぶプリセットはありません。鳴いた牌の 90\textdegree{} 回転と左・中・右の位置は、引き続き \texttt{melds} 記法の \csym{-} から決まります。
   \item \texttt{rest.base=auto} は 136（\texttt{players=3} では 108）を使い、\texttt{preset=mcr} では 144 を使います。残り枚数は、公開した座席の門前の牌（伏せた手牌では \texttt{hand-count}）、副露、河（捨牌）、花牌、および列挙した \texttt{dora-indicators} と \texttt{uradora-indicators} の先頭 5 枚を差し引きます。埋め合わせの牌の背と、5 枚を超える分の表示牌は数えません。どちらの表示牌キーも槓ごとに表示牌 1 枚を受け付け、牌の背で 5 枠まで埋めます。6 枚以上を指定すると警告が出て、余分は無視されます。
   \item \texttt{panel.rows} は中央パネルの行を制御します。\texttt{auto}（既定）または \texttt{round}、\texttt{honba}、\texttt{kyoutaku}、\texttt{dora-indicators}、\texttt{uradora-indicators}、\texttt{rest}、\texttt{text} から選んだカンマ区切りの集合を受け付けます。名前の順序は無視され、パネルは決まった上から下への行順を保ちます。明示的なリストは表示の有無だけを指定するものです。\texttt{honba} は \emph{Cont.} 行を、\texttt{kyoutaku} は \emph{Bet} 行（点棒表示では対応する点棒の行）を選ぶので、\texttt{panel.rows=\{round,honba,rest\}} とすると供託の表示が隠れます。\texttt{auto} は便利なプリセットです。\texttt{preset=none} では局名行と 1 行のカウンタ行、表示牌が与えられていればドラ表示牌／裏ドラ表示牌の行、\texttt{rest} が指定されていれば 残り枚数を表示し、カスタムテキストは表示しません。\texttt{preset=riichi} では \S\ref{sec:presets} で説明したコンパクトな順序（局、5 枠のドラ表示牌、省略可能な裏ドラ表示牌、そのあとに供託／本場を左に重ねて牌の背の残り枚数マーカーを右に置く状態ブロック）を使い、ドラ表示牌と残り枚数の行は常に含まれます。\texttt{preset=mcr} では、\texttt{auto} は局名行だけ（および \texttt{rest} が指定されていれば牌の背の残り枚数マーカー）を表示し、明示的なリストで選ばない限りカウンタとドラ表示牌／裏ドラ表示牌の行を隠します。カスタムテキストのブロックは、\texttt{panel.rows} に \texttt{text} を含めると有効になります。\texttt{text} 行を選ばずに \texttt{panel.text} だけを設定すると警告が出て、テキストは無視されます。\texttt{round} 行を選ばずに \texttt{panel.round-text} を設定した場合も、同様に警告が出て無視されます。カスタムブロックは \cs{newline} と \cs{mjtiles} を受け付けます。
   \item \texttt{self-wind}、\texttt{round.wind}、および \texttt{panel-label} で使う風名は、正規の小文字の完全形（\texttt{east}、\texttt{south}、\texttt{west}、\texttt{north}）を使います。略記の \mjmpsz{E}/\mjmpsz{S}/\mjmpsz{W}/\mjmpsz{N} と \mjmpsz{1z}--\mjmpsz{4z} も受け付けます（大文字・小文字は区別されます）。未知の風は警告を出し、\texttt{east}（場風では \mjmpsz{E}）にフォールバックします。
@@ -2267,7 +2275,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （カスタムの幅狭セ
   \item \texttt{panel-label} は見た目だけの設定です。中央パネル内の文字だけを変え、座席の位置や風は変えません。省略するか、\texttt{auto} または \texttt{default} を指定すると、その座席の自風を使います。別の風を指定すると警告が出ます。
   \item \texttt{hand-count=auto} は、伏せた手牌に対して 13 枚の牌の背から副露 1 組につき 3 枚を引いた枚数を描きます。槓は 1 組として数えます。上書きするには整数を指定します。\texttt{hand-state} は \texttt{hidden} か \texttt{revealed} で、\texttt{hand-muted=true} は公開した手牌をグレー表示にし、伏せた手牌では（警告を出して）無視されます。\texttt{self} でも \texttt{hand-state=hidden} を明示的に指定できます。
   \item \texttt{flowers} は既定で、許される河の最終行（3 行目、中国式（MCR）の牌セットでは 4 行目）の理論上の 6 列目のすぐ先に置かれます。\texttt{table.flower-placement=hand} は花牌をその座席の手牌ブロックに残します（上記参照）。\texttt{riichi=true} はリーチ棒を河の内側に描きます。
-  \item \texttt{declare} はその座席の宣言バッジを描きます：暗い箱に白い太字のテキストを入れ、手牌と河の間のその座席の近くに置き、その座席に向くよう回転します（下 0、右 90、上 180、左 270）。\pkg{mjrecord} の HTML 俯瞰表示にある宣言の重ね表示と揃えたものです。値は任意の TeX で、ローカライズ済みのテキストも書けます。空または空白の値では何も描きません。バッジは重ね表示なので牌卓の形状は変わりません。長すぎるテキストは折り返されないため、宣言は短くしてください。リーチ棒を描く \texttt{riichi} の真偽値とは独立しています。
+  \item \texttt{declare} はその座席の宣言バッジを描きます：暗い箱に白い太字のテキストを入れ、手牌と河の間のその座席の近くに置き、その座席に向くよう回転します（下 0、右 90、上 180、左 270）。値は任意の TeX で、ローカライズ済みのテキストも書けます。空または空白の値では何も描きません。バッジは重ね表示なので牌卓の形状は変わりません。長すぎるテキストは折り返されないため、宣言は短くしてください。\texttt{table.meld-placement=front}（\texttt{mcr} プリセットの既定）では、バッジは手牌と河の間の固定のオフセットを保つため、前方の副露の行と重なることがあります。リーチ棒を描く \texttt{riichi} の真偽値とは独立しています。
   \item \texttt{players=3} のとき、空いた北の位置に対応する座席は、東視点では \texttt{prev}、南視点では \texttt{opposite}、西視点では \texttt{next} です。その座席に指定したデータは警告を出して無視され、そこに対応する \texttt{first-dealer-marker} を明示的に指定した場合は警告を出してマーカーを省略します。\texttt{first-dealer-marker=auto} は有効な 3 つの風（東・西・南）に従うので、空いた北には対応しません。三麻では \texttt{self-wind=north} は使えません。警告を出し、\texttt{east} とみなします。
 \end{itemize}
 \subsection{中央パネルスタイル}
@@ -2305,7 +2313,7 @@ panel={round-text=\mjgetcontext{round-wind-label}-\mjgetcontext{round-number-lab
 \texttt{panel.counter-display} は \texttt{numbers}（既定。\emph{Cont.}／\emph{Bet} の文字）または \texttt{sticks}（1000 点棒と 100 点棒の行）を選びます。従来の \texttt{preset=none} レイアウトでは、有効なカウンタが 1 行を共有し、供託が先、本場が次になります。点棒の行はその数が 0 でないときだけ描かれます。コンパクトな \texttt{riichi} および \texttt{mcr} プリセットでは、供託が左の列で本場の上に積まれます。縦線が、その左列と、牌の背のアイコンおよびそれに続く残り枚数の部分とを区切ります。点棒の行は 0 でも表示されたままです。パネルは見やすさのためわずかに拡大した短縮形の点棒アイコンを使います。牌卓と河の点棒は標準の図柄を使います。\texttt{panel.rows} の独立した \texttt{honba} と \texttt{kyoutaku} の項目は、どちらの表示モードでも対応するカウンタ行または点棒の供託行を隠します。\texttt{counters.honba} と \texttt{counters.kyoutaku} は非負の整数です。負の値や無効な値は警告を出し、0 にフォールバックします。\texttt{rest.base} は \texttt{auto}（136、三麻では 108）か明示的な総数を使います。\texttt{dora-indicators} と \texttt{uradora-indicators} はそれぞれ最大 5 つの表示牌を受け付けます。
 
 {\sloppy
-\cs{mjsetlocale}\marg{key=value,\dots} はローカライズ用のラベルと |format/table/*| テンプレートを設定します。ラベルの種類は、場風用の \texttt{label/round/wind/*}（既定は \emph{East}--\emph{North}）、カウンタ用の \texttt{label/table/cont}、\texttt{label/table/bet}、\texttt{label/table/rest}、そして隅の既定の座席ラベル用の \texttt{label/table/seat/*}（既定は \emph{E}--\emph{N}）です。従来の \cs{mjsettablenames} ラッパーはパネルのラベルだけを変更し、書式や座席ラベルは変更しません。省略したキーは現在の値を保ち、繰り返し呼び出すとマージされます。席に明示した \texttt{panel-label} は引き続き既定のラベルを上書きします。最後に、\texttt{first-dealer-marker=auto} は局番号から起家の現在の席風を導き、その席の右側に場風板を描きます。席風が回転する間も、マーカーは固定された起家を指し続けます。場風板の面は \texttt{round.wind} に従います。
+\cs{mjsetlocale}\marg{key=value,\dots} はローカライズ用のラベルと |format/table/*| テンプレートを設定します。ラベルの種類は、場風用の \texttt{label/round/wind/*}（既定は \emph{East}--\emph{North}）、カウンタ用の \texttt{label/table/cont}、\texttt{label/table/bet}、\texttt{label/table/rest}、そして隅の既定の座席ラベル用の \texttt{label/table/seat/*}（既定は \emph{E}--\emph{N}）です。従来の \cs{mjsettablenames} ラッパーはパネルのラベルだけを変更し、書式や座席ラベルは変更しません。省略したキーは現在の値を保ち、繰り返し呼び出すとマージされます。席に明示した \texttt{panel-label} は引き続き既定のラベルを上書きします。最後に、\texttt{first-dealer-marker=auto} は局番号から起家の現在の自風を導き、その席の右側に場風板を描きます。自風が回転する間も、マーカーは固定された起家を指し続けます。場風板の面は \texttt{round.wind} に従います。
 \par}
 
 \paragraph{既定のパネル}
@@ -2561,7 +2569,7 @@ panel={round-text=\mjgetcontext{round-wind-label}-\mjgetcontext{round-number-lab
 \subsection{例：MCR の牌卓}
 \label{sec:mjtabletop-example-mcr}
 
-中国公式ルール（MCR）の例です。中国式の牌面、花牌 8 枚を含む 144 枚ベース、局名と残り枚数だけのパネル、1 と 4 が赤いサイコロを示し、副露とマスクの記法も同様です。
+中国公式ルール（MCR）の例です。中国式の牌面、花牌 8 枚を含む 144 枚ベース、局名と残り枚数だけのパネル、1 と 4 が赤いサイコロを示し、副露とマスクの記法も同様です。\texttt{mcr} プリセットは、各手牌の前方（手牌と中央の間）の別の行に副露を描きます（MCR ルール 3.6.5）。
 
 \paragraph{LaTeX ソース}
 \begin{verbatim}
@@ -2727,7 +2735,7 @@ panel={round-text=\mjgetcontext{round-wind-label}-\mjgetcontext{round-number-lab
     カスタムの牌体に載せることもできます（牌卓ごとには \texttt{tiles.back-color} または
     \texttt{tiles.back-image}）。
   \item[ジョーカー] \hon{Jok} と書く万能牌です。両方の牌セットに専用牌面があり、
-    独立した literal として扱われ、分類上の種類は |joker| です。
+    独立したリテラルとして扱われ、分類上の種類は |joker| です。
   \item[疑問符牌] \mjmpsz{?} と書く、表向きの未知の牌です。現在の牌セットの
     背景の上に、あらかじめ描かれたベクターの牌面を重ねて描画され、
     伏せた牌の背 \hon{X} とは区別されます。
@@ -2851,7 +2859,8 @@ DVI ワークフローではドライバのオプションを指定する必要�
 レシピとキーの完全な一覧は、
 \href{mahjongkit-i18n-zh.pdf}{中国語ローカライズガイド}、
 \href{mahjongkit-i18n-ja.pdf}{日本語ローカライズガイド}、
-\href{mahjongkit-zh.pdf}{中国語マニュアル}を参照してください。\par}
+\href{mahjongkit-zh.pdf}{中国語版マニュアル}、
+\href{mahjongkit-ja.pdf}{日本語版マニュアル}を参照してください。\par}
 
 \medskip
 \textbf{列注記ブロックが表示されません。}
@@ -2927,6 +2936,11 @@ DVI ワークフローではドライバのオプションを指定する必要�
 \section{変更履歴}
 
 \begin{description}
+\item[1.1.2] MCR の前方副露行、副露の左配置スイッチ、検証。\hfill 2027-01-02
+  \begin{itemize}
+  \item \texttt{table.meld-placement=auto\textbar hand\textbar front\textbar left} を追加し、プリセットに応じて解決するようにしました：\texttt{mcr} プリセットは既定で \texttt{front}（手牌と中央の間の別の副露行、MCR ルール 3.6.5）を使い、4 行全部の河と重ならないよう手牌の帯を深くします；\texttt{hand} は行内配置を保ち、\texttt{left} は伝統的な香港の左側の副露領域に対応します。明示した値はキーの順序に関係なくプリセットより優先されます。
+  \item 宣言バッジが前方の副露行と重なることがあると文書化しました。
+  \end{itemize}
 \item[1.1.1] リーチと MCR のプリセット、カスタム牌メタデータを備えた展開可能な牌の分類、ドキュメントの修正。\hfill 2027-01-01
   \begin{itemize}
   \item \texttt{preset} キー（\texttt{none}、\texttt{riichi}、\texttt{mcr}）を
@@ -2944,8 +2958,7 @@ DVI ワークフローではドライバのオプションを指定する必要�
     追加しました。
   \item \cs{mjdeftile} の例のページ送りを修正し、BNF 文法でカスタムリテラル構文を
     ハイライトしました。
-  \item 簡体字中国語と日本語の README を追加し、CTAN/TDS の多言語ドキュメント
-    マニフェストとチェックを同期しました。
+  \item 簡体字中国語と日本語の README を追加しました。
   \item 英語・中国語・日本語のマニュアルとローカライズガイドで、表や逐語例の
     はみ出し、PDF しおりの文字列、改ページを修正しました。
   \end{itemize}
@@ -2965,10 +2978,7 @@ DVI ワークフローではドライバのオプションを指定する必要�
     \texttt{table.flower-placement=hand} にすると手牌のブロックに残せます。
   \item 記録の巡数マーカーは、実効列数までの 6 の倍数（6、12、18、\dots）が
     既定になりました。
-  \item 描画した牌の枠はキャッシュされ、カスタム牌の解析は
-    \pkg{l3regex} を使わなくなり、\pkg{graphbox} も不要になりました。
-  \item ドキュメントとローカライズガイドを再編し、実装に合わせ、
-    内部のパッケージングや PDF レイアウトの詳細を取り除きました。
+  \item \pkg{l3regex} と \pkg{graphbox} は不要になりました。
   \item {\sloppy 俯瞰のキー API を再設計しました：\texttt{mjtable} が主要な
     環境で、キー一覧は 1 つです。キーはオブジェクト（\texttt{round}、\texttt{counters}、
     \texttt{dora-indicators}、\texttt{uradora-indicators}、\texttt{rest}、

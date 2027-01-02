@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "symmetry-standalone"
 DPI = 1200
 FULL = "1m,2m,3m,4m,r5m,6m,1p,2p,3p,4p,<5p>,6p,1s,2s,3s,4s,r5s,6s"
+FULL24 = "1m,2m,3m,4m,r5m,6m,1p,2p,3p,4p,<5p>,6p,1s,2s,3s,4s,r5s,6s,1z,2z,3z,4z,5z,6z"
 
 PREAMBLE = r"""\documentclass[border=0pt]{standalone}
 \usepackage{xcolor}
@@ -64,10 +65,11 @@ INFO_JP = r"{\ja 東1局~0本場\newline 供託なし\newline ドラ}"
 
 
 def scenario(name, hand=H13, extra="", labels=WIND_SC, river=FULL,
-             centre=INFO_SC, strict_center=False, visual=False):
+             centre=INFO_SC, strict_center=False, visual=False,
+             table_extra=""):
     tex = PREAMBLE
     tex += "\\begin{mjtable}\n"
-    tex += "  self-wind=east, tiles={height=2ex},\n"
+    tex += "  " + table_extra + "self-wind=east, tiles={height=2ex},\n"
     tex += "  table={background=green!42!black},\n"
     tex += "  panel={rows={text}, text=" + centre + "},\n"
     seamap = {"east": "self", "south": "next",
@@ -99,6 +101,12 @@ SCENARIOS = [
     scenario("jp", labels=WIND_JP, centre=INFO_JP),
     scenario("declare", extra="declare=Riichi"),
     scenario("declare-cjk", extra=r"declare={\zh 立直}"),
+    scenario("mcr-front",
+             hand=H7,
+             extra="melds={-123m,555p,=111s}, declare=MCR",
+             labels={s: "X" for s in ("east", "south", "west", "north")},
+             river=FULL24, centre=r"{\phantom{0}}",
+             strict_center=True, table_extra="preset=mcr, "),
 ]
 
 

@@ -2,7 +2,7 @@
 % Typeset with XeLaTeX (needs xeCJK, Noto CJK fonts, mahjongkit.sty, and
 % mahjongkitdoc.sty with its booktabs/trimclip/tcolorbox/tabularx dependencies).
 %
-% Copyright (C) 2025-2026 Muka Ngae
+% Copyright (C) 2025-2027 Muka Ngae
 %
 % This file may be distributed and/or modified under the
 % conditions of the LaTeX Project Public License, either
@@ -59,7 +59,7 @@
 \title{mahjongkit 中文本地化指南\\[0.5ex]
   \large 本地化 API 与显示示例}
 \author{Muka Ngae}
-\date{2027-01-01}
+\date{2027-01-02}
 
 \begin{document}
 \maketitle
@@ -69,11 +69,11 @@
 
 \section{引言}
 
-本指南对应 \pkg{mahjongkit} 1.1.1，介绍如何用它的本地化接口，把牌桌上的局名、计数和座位，以及
+本指南对应 \pkg{mahjongkit} 1.1.2，介绍如何用它的本地化接口，把牌桌上的局名、计数和座位，以及
 对局记录里的行名与摸牌标记改成中文。文中所有牌桌和牌谱都由本文件实际执行
-\texttt{\textbackslash mjsetlocale} 后排出，既是配方，也是可以直接编译的展示。
+\texttt{\textbackslash mjsetlocale} 后排出；可直接编译，也可作为配置示例。
 完整的键列表、默认值和全部命令见主手册
-\href{mahjongkit.pdf}{mahjongkit.pdf}，日文配方见
+\href{mahjongkit.pdf}{mahjongkit.pdf}，日文示例见
 \href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}。
 
 \section{快速开始与文档环境}
@@ -106,7 +106,7 @@
 \end{document}
 \end{lstlisting}
 
-\subsection{CJK 行内牌配方}
+\subsection{CJK 行内牌示例}
 
 牌面尺寸与主手册示例保持一致：行内牌 \texttt{inline-height=3ex}、手牌 5ex、牌桌 2.4ex（三麻 2.2ex）、牌谱 4ex、牌面总表 2.5em。正文若需要更紧凑的 CJK 行内牌，可改用 \texttt{inline-height=0.95em}。
 
@@ -208,7 +208,7 @@
 \end{tabularx}
 \end{tcolorbox}
 
-下面几个配方都通过 \texttt{\textbackslash mjsetlocale} 设置这些键。
+下面几个示例都通过 \texttt{\textbackslash mjsetlocale} 设置这些键。
 
 \subsection{读取与上下文}
 
@@ -243,7 +243,7 @@
 \end{tabularx}
 \end{tcolorbox}
 
-例如，中文立直配方在 \texttt{format/round} 中依次取 \texttt{round-wind-label} 与
+例如，中文立直配置在 \texttt{format/round} 中依次取 \texttt{round-wind-label} 与
 \texttt{round-number-label}，末尾加“局”；余牌计数也可以用 \texttt{format/table/rest}
 把默认的“标签 + 不断行空格 + 数字”改成带冒号或带“枚”的格式。
 
@@ -291,7 +291,7 @@
 \end{tabularx}
 \end{tcolorbox}
 
-\section{配方：立直牌桌（东一局、南二局）}
+\section{配置示例：立直牌桌（东一局、南二局）}
 
 \texttt{\textbackslash mjsetlocale} 对整个文档生效。MCR 的东风东和立直的东一局使用不同的
 场风、局数标签和局名格式，所以切换时再次调用
@@ -636,7 +636,7 @@
 同样，\texttt{\textbackslash mjgetlocale\{label/table/seat/north\}} 读出
 \mjgetlocale{label/table/seat/north}。
 
-切回立直配方时，再次调用 \texttt{\textbackslash localeRiichi} 覆盖有变化的标签与格式即可；
+切回立直配置时，再次调用 \texttt{\textbackslash localeRiichi} 覆盖有变化的标签与格式即可；
 立直牌桌仍可在 \texttt{tiles} 组中用 \texttt{set=jp} 指定日式牌面，无需改动全局的
 \texttt{tile-set=cn}。
 
@@ -949,7 +949,7 @@
 
 \begin{itemize}
   \item \textbf{切换 MCR 与立直后标签混在一起？}
-        \texttt{\textbackslash mjsetlocale} 是文档全局的，不会自动恢复。把两套配方写成
+        \texttt{\textbackslash mjsetlocale} 是文档全局的，不会自动恢复。把两套配置写成
         宏（如 \texttt{\textbackslash localeMCR} 与 \texttt{\textbackslash localeRiichi}），
         切换时再次调用并覆盖有变化的键；省略的键保留旧值。
   \item \textbf{日志里出现本地化警告？}
@@ -1048,7 +1048,7 @@
     \texttt{stat-label} / \allowbreak\texttt{stat-number} 只能用于
     \texttt{format/table/*}；局编号超出 1--4 时回退为十进制数字。
     \par}
-  \item 日文配方见《日本語ローカライズガイド》
+  \item 日文示例见《日本語ローカライズガイド》
         \href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}；
         完整键族、默认值、记录标记和错误说明见主手册
         \href{mahjongkit.pdf}{mahjongkit.pdf} 与 \href{README.md}{README.md}。

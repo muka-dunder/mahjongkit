@@ -1,4 +1,4 @@
-# mahjongkit -- Mahjong Tile Typesetting in LaTeX
+# mahjongkit -- Mahjong Typesetting for LaTeX
 #
 # Targets: all, sty, pdf, pdf-zh, pdf-ja, pdf-full, i18n-pdf, showcase, test,
 # test-tabletop, test-engines, check-install, check-ctan, check-visual,
@@ -77,6 +77,7 @@ SOURCE_FILES = $(DTX) $(INS) mahjongkitdoc.sty
 # Source distribution extras (never in CTAN/TDS)
 SHOWCASE_FILES = showcase/build.sh showcase/README.md \
                  showcase/classical/ja-wabon.tex showcase/classical/riichi-mahjong.tex \
+                 showcase/classical/seiran-guji.tex \
                  showcase/classical/assets/_seal-riichi.tex \
                  showcase/classical/assets/seal-riichi.pdf
 SOCIAL_PREVIEW = mahjongkit-social-preview.png
@@ -217,6 +218,7 @@ test: sty
 	@bash tests/tilelist.sh
 	@bash tests/presets.sh
 	@bash tests/declare.sh
+	@bash tests/mcr-melds.sh
 	@bash tests/golden.sh
 	TEXINPUTS=".:" xelatex -interaction=nonstopmode -halt-on-error \
 	  -output-directory=tests tests/aka.tex
@@ -819,10 +821,10 @@ $(TDS): $(STY) $(PDF) $(ZH_PDF) $(ZH_DOC) $(JA_PDF) $(JA_DOC) $(I18N_DOCS) $(RUN
 dist: $(DIST)
 
 # Source distribution: package, docs, tests (sources/helpers only), tools,
-# showcase, and the social preview.  Generated test artefacts, caches, and
-# build workspaces are never copied.  tests/README.md (and any tests/*.md)
-# are picked up by the wildcard once present; tools/README.md arrives with
-# the recursive tools/ copy.
+# showcase, and the social preview.  Generated test artefacts, caches, build
+# workspaces, and the repository-only editable SVG sources are never copied.
+# tests/README.md (and any tests/*.md) are picked up by the wildcard once
+# present; tools/README.md arrives with the recursive tools/ copy.
 DIST_TEST_FILES = $(wildcard tests/*.tex tests/*.sh tests/*.py tests/*.md) \
                   tests/golden-expected.txt tests/cq-edge-expected.txt
 TOOLS_FILES = $(shell find tools -type f \
@@ -862,11 +864,11 @@ check-version:
 	@grep -qF "$(DATE)" README.md || { echo "ERROR: README.md date out of sync"; exit 1; }
 	@grep -qF "the package version ($(VERSION))" README.md || { echo "ERROR: README.md contact version out of sync"; exit 1; }
 	@grep -qF "![Version: $(VERSION)](https://img.shields.io/badge/version-$(VERSION)-blue.svg)" README-zh.md || { echo "ERROR: README-zh.md badge version out of sync"; exit 1; }
-	@grep -qF "**版本 $(VERSION) " README-zh.md || { echo "ERROR: README-zh.md headline version out of sync"; exit 1; }
+	@grep -qF "**版本 $(VERSION)" README-zh.md || { echo "ERROR: README-zh.md headline version out of sync"; exit 1; }
 	@grep -qF "$(DATE)" README-zh.md || { echo "ERROR: README-zh.md date out of sync"; exit 1; }
 	@grep -qF "宏包版本（$(VERSION)）" README-zh.md || { echo "ERROR: README-zh.md contact version out of sync"; exit 1; }
 	@grep -qF "![Version: $(VERSION)](https://img.shields.io/badge/version-$(VERSION)-blue.svg)" README-ja.md || { echo "ERROR: README-ja.md badge version out of sync"; exit 1; }
-	@grep -qF "**バージョン $(VERSION) " README-ja.md || { echo "ERROR: README-ja.md headline version out of sync"; exit 1; }
+	@grep -qF "**バージョン $(VERSION)" README-ja.md || { echo "ERROR: README-ja.md headline version out of sync"; exit 1; }
 	@grep -qF "$(DATE)" README-ja.md || { echo "ERROR: README-ja.md date out of sync"; exit 1; }
 	@grep -qF "パッケージのバージョン（$(VERSION)）" README-ja.md || { echo "ERROR: README-ja.md contact version out of sync"; exit 1; }
 	@grep -qF "\\item[$(VERSION)]" $(DTX) || { echo "ERROR: Changes entry missing for $(VERSION)"; exit 1; }

@@ -1,21 +1,20 @@
-# mahjongkit — LaTeX 中的麻将牌排版
+# mahjongkit — LaTeX 中的麻将排版
 
 [![Licence: LPPL 1.3 or later](https://img.shields.io/badge/licence-LPPL%201.3%20or%20later-blue.svg)](https://www.latex-project.org/lppl/lppl-1-3/)
 [![LaTeX3](https://img.shields.io/badge/LaTeX3-expl3-008080.svg)](https://www.latex-project.org/latex3/)
 [![CTAN: mahjongkit](https://img.shields.io/badge/CTAN-mahjongkit-blue.svg)](https://ctan.org/pkg/mahjongkit)
-![Version: 1.1.1](https://img.shields.io/badge/version-1.1.1-blue.svg)
+![Version: 1.1.2](https://img.shields.io/badge/version-1.1.2-blue.svg)
 
-**版本 1.1.1 — 立直与 MCR 预设、可展开的牌分类器与自定义牌元数据、按预设调整的桌面默认值、`table.river-rows`，以及文档修正，2027-01-01。**
+**版本 1.1.2（2027-01-02）：**新增 MCR 前方副露行与 `table.meld-placement=auto|hand|front|left`，补充宣言遮挡说明。
 
 [English](README.md) · [简体中文](README-zh.md) · [日本語](README-ja.md)
 
 [快速开始](#快速开始) · [示例](#示例) · [安装](#安装) · [功能](#功能) · [命令](#命令) · [文档](#文档) · [许可与署名](#许可与署名)
 
-![mahjongkit — LaTeX 中的麻将牌排版：带 LaTeX 源码的副露手牌，叠放在一幅符数计算的排版示例之上](mahjongkit-banner.png)
+![mahjongkit — LaTeX 中的麻将排版：日式牌面的四行牌谱与四人俯视牌桌，上方两枚插画牌，背景为淡金色「麻雀」水印](mahjongkit-banner.png)
 
-**mahjongkit** 使用 LaTeX3 排版日式与中式麻将牌，输入采用紧凑的扩展
-MPSZ 记号。同一套语法可驱动行内牌张、四行逐巡牌谱、独立的舍牌河，以及完整的
-四人或三人俯视桌面。
+**mahjongkit** 用一套紧凑的扩展 MPSZ 记号，排版日式与中式麻将的手牌、牌河、
+牌谱和牌桌图，从行内牌张一直到四人或三人的俯视牌桌。
 
 ## 快速开始
 
@@ -42,7 +41,7 @@ MPSZ 记号。同一套语法可驱动行内牌张、四行逐巡牌谱、独立
 自定义牌写作 `c[name]`，可映射到自定义牌 PDF 的某一页，或映射到已有的牌：
 
 ```latex
-% 向自定义牌组添加一张王牌页，并在记号中使用
+% 向自定义牌组添加一张百搭牌页，并在记号中使用
 \mjdeftileset{mytiles}{
   tile-pdf = my-tiles.pdf,
   page-map = {1m=12, 5p=5, 9p=27, X=40, c[joker]=17}
@@ -55,7 +54,7 @@ MPSZ 记号。同一套语法可驱动行内牌张、四行逐巡牌谱、独立
 \mjtiles{c[myjoker]}
 ```
 
-内置的王牌为 `Jok`（日式与中式牌组均有其牌面）；上面的 `c[joker]` 只是自定义牌的示例。
+内置的百搭牌为 `Jok`（日式与中式牌组均有其牌面）；上面的 `c[joker]` 只是自定义牌的示例。
 
 ## 示例
 
@@ -81,24 +80,24 @@ MPSZ 记号。同一套语法可驱动行内牌张、四行逐巡牌谱、独立
 | **行内牌张与暗牌组**<br>`\mjtiles{123m456p789s\quad<123p>}` | ![行内牌张与暗牌组](mahjongkit-gallery-notation-inline.png) |
 | **带吃牌的手牌**<br>`\mjhand{123m456p789s11z; -234s}` | ![带吃牌的手牌](mahjongkit-gallery-notation-hand.png) |
 | **叠放牌张（加杠）**<br>`\mjhand{5[r5p]55p}` | ![叠放牌张](mahjongkit-gallery-notation-stacked.png) |
-| **升级杠与自定义叠放**<br>`\mjsetup{stack-gap=2pt}\mjhand{=111p;5[r5p]55p}` | ![升级杠与自定义叠放](mahjongkit-gallery-notation-custom-stack.png) |
-| **带注记的牌**<br>`\mjhand{"A"1m}` | ![带注记的牌](mahjongkit-gallery-notation-annotation.png) |
+| **加杠与自定义叠放**<br>`\mjsetup{stack-gap=2pt}\mjhand{=111p;5[r5p]55p}` | ![加杠与自定义叠放](mahjongkit-gallery-notation-custom-stack.png) |
+| **带标注的牌**<br>`\mjhand{"A"1m}` | ![带标注的牌](mahjongkit-gallery-notation-annotation.png) |
 | **暗牌组**<br>`\mjhand{<4r56p>}` | ![暗牌组](mahjongkit-gallery-notation-veil.png) |
 | **暗杠**<br>`\mjhand{Cq9p}` | ![暗杠](mahjongkit-gallery-notation-quad.png) |
 
-### 俯视桌面
+### 俯视牌桌
 
 | 示例 | 渲染结果 |
 | --- | --- |
-| **四人立直麻将桌面（南二局）**<br>`mjtable`，含明示手牌、副露、舍牌河、宝牌指示牌、立直棒、`rest` 与中央面板 | ![四人立直麻将桌面](mahjongkit-gallery-tabletop-4p.png) |
-| **三人麻将桌面**<br>`mjtable`，使用 `players=3` 与 `preset=riichi` | ![三人麻将桌面](mahjongkit-gallery-tabletop-3p.png) |
+| **四人立直麻将牌桌（南二局）**<br>`mjtable`，含明示手牌、副露、牌河、宝牌指示牌、立直棒、`rest` 与中央面板 | ![四人立直麻将牌桌](mahjongkit-gallery-tabletop-4p.png) |
+| **三人麻将牌桌**<br>`mjtable`，使用 `players=3` 与 `preset=riichi` | ![三人麻将牌桌](mahjongkit-gallery-tabletop-3p.png) |
 
-### 牌谱与舍牌河
+### 牌谱与牌河
 
 | 示例 | 渲染结果 |
 | --- | --- |
 | **四行牌谱**<br><pre><code>\begin{mjrecord}<br>  tiles   = {height = 3.6ex},<br>  layout  = {columns = 13},<br>  deal    = 245788m259p169s3z5z,<br>  draw    = {_, 1s, 9p, 7m, V, 4p, 8s},<br>  discard = {9s, 5z, 3z, 2p, 9s, 2m},<br>  final   = 34578m456p68s/-678m,<br>\end{mjrecord}</code></pre> | ![四行牌谱](mahjongkit-gallery-record.png) |
-| **独立舍牌河**<br>`\mjriver[cols=6]{1m,9p,-r5s,1z,3z,<4s>,2m,6p,8s,4z,7m,1p}` | ![独立舍牌河](mahjongkit-gallery-river.png) |
+| **独立牌河**<br>`\mjriver[cols=6]{1m,9p,-r5s,1z,3z,<4s>,2m,6p,8s,4z,7m,1p}` | ![独立牌河](mahjongkit-gallery-river.png) |
 
 ### 符号
 
@@ -106,7 +105,7 @@ MPSZ 记号。同一套语法可驱动行内牌张、四行逐巡牌谱、独立
 | --- | --- |
 | **日式点棒**<br>`\mjstick{10k}`, `\mjstick{5k}`, `\mjstick{1k}`, `\mjstick{500}`, `\mjstick{100}` | ![日式点棒](mahjongkit-gallery-symbols-jp-sticks.png) |
 | **中式点棒**<br>`\mjstick{heaven}`, `\mjstick{earth}`, `\mjstick{human}`, `\mjstick{goose}` | ![中式点棒](mahjongkit-gallery-symbols-cn-sticks.png) |
-| **圈风牌**<br>`\mjwind{E}`, `\mjwind{S}`, `\mjwind{W}`, `\mjwind{N}` | ![圈风牌](mahjongkit-gallery-symbols-winds.png) |
+| **场风板**<br>`\mjwind{E}`, `\mjwind{S}`, `\mjwind{W}`, `\mjwind{N}` | ![场风板](mahjongkit-gallery-symbols-winds.png) |
 | **骰子**<br>`\mjdice{1,2,3,4,5,6}` | ![骰子各面](mahjongkit-gallery-symbols-dice.png) |
 | **带圈数字与减号**<br><code>\mjcircnum{1}\mjcircnum{2}\mjcircnum{3}</code><br><code>\mjcircnum{4}\mjcircnum{5}\mjcircnum{6}</code><br><code>\mjcircnum{7}\mjcircnum{8}\mjcircnum{9}</code><br><code>\qquad\mjminus</code> | ![带圈数字与减号](mahjongkit-gallery-symbols-circles.png) |
 
@@ -159,19 +158,19 @@ source/latex/mahjongkit/:  mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
 
 ## 功能
 
-- **一套记号贯穿全程。** 扩展 MPSZ 可驱动行内牌张、手牌、舍牌河、牌谱和桌面。
-  数牌、字牌、花牌、赤牌变体、牌背、王牌（`Jok`）以及未知明牌（`?`）在任何
-  位置都可使用；`<...>` 表示暗牌，`(...)` 控制间距，注记位于牌张上方，`Cq`
-  排出一组暗杠。行内手牌与牌谱可用 `//` 分隔副露；桌面座位使用 `melds` 键。
-- **俯视桌面。** `mjtable` 绘制四人或三人桌面，包含暗手牌、明副露与暗副露、
-  舍牌河、宝牌与里宝牌指示牌、立直棒、剩余牌数与中央面板。分组键覆盖
+- **同一套记号。** 扩展 MPSZ 可驱动行内牌张、手牌、牌河、牌谱和牌桌。
+  数牌、字牌、花牌、赤牌变体、牌背、百搭牌（`Jok`）以及问号牌（`?`）在任何
+  位置都可使用；`<...>` 表示暗牌，`(...)` 控制间距，标注位于牌张上方，`Cq`
+  排出一组暗杠。行内手牌与牌谱可用 `//` 分隔副露；牌桌座位使用 `melds` 键。
+- **俯视牌桌。** `mjtable` 绘制四人或三人牌桌，包含暗手牌、明副露与暗副露、
+  牌河、宝牌与里宝牌指示牌、立直棒、剩余牌数与中央面板。分组键覆盖
   `players`、风位、`round`、`counters`、`dice`、`stick-stack`、`rest`、
   `tiles`、`table` 与 `panel`；每个座位的键包括 `hand`、`melds`、`river`、
   `flowers`、`score`、`hand-state`、`riichi` 与 `declare`。`preset` 键
   （`riichi` 或 `mcr`）提供版面默认值，`rest={base=auto}` 自动计算剩余牌数。
-- **牌谱与舍牌河。** `mjrecord` 根据 `deal`、`draw`、`discard` 和 `final`
+- **牌谱与牌河。** `mjrecord` 根据 `deal`、`draw`、`discard` 和 `final`
   生成四行表格，支持吃/碰/杠/荣/自摸/立直标记、花牌与拔北条目，以及可选的
-  `notes`。`\mjriver` 排出独立的舍牌河。
+  `notes`。`\mjriver` 排出独立的牌河。
 - **Unicode 牌面字符。** 在 XeLaTeX 和 LuaLaTeX 下，可直接书写 Unicode
   麻将牌区段（`U+1F000`–`U+1F02B`）的字符作为牌面字面量。映射会为
   `\mjtilelist`/`\mjmarkedtilelist` 与分类器生成规范的 ASCII 名称；末尾的
@@ -180,7 +179,7 @@ source/latex/mahjongkit/:  mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
   映射为别名、页码或 `page-map` 条目，并可选附带 `kind`、`suit`、`rank`
   元数据。`\mjsuitof`、`\mjrankof` 和 `\mjtypeof` 是可展开的牌信息查询。
 - **符号与配置。** `\mjstick`/`\mjsticks`、`\mjwind`、`\mjdie`/`\mjdice`、
-  `\mjcircnum` 与 `\mjminus` 覆盖额外的桌面标记。高度、对齐、间距、背景、
+  `\mjcircnum` 与 `\mjminus` 覆盖额外的牌桌标记。高度、对齐、间距、背景、
   牌组和牌背样式可通过 `\mjsetup` 或宏包选项设置。
 
 ## 命令
@@ -190,20 +189,20 @@ source/latex/mahjongkit/:  mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
 | `\mjtiles[height]{mpsz}` / `\mjhand[height]{mpsz}` | 行内牌张 / 居中展示；默认高度分别为 `3ex` 与 `5ex` |
 | `\mjesc{tex}` | 在 MPSZ 中嵌入原始 TeX |
 | `\mjsetup{key=value,...}` | 运行时配置与宏包选项 |
-| `\mjget{key}` | 可展开地读取 `inline-height`、`inline-align`、`inline-drop`、`inline-raise`、`display-height`、`inter-tile-skip`、`stack-gap`、`tile-set` 或 `stick-style` |
+| `\mjget{key}` | 可展开地读取 `inline-height`、`inline-align`、`inline-drop`、`inline-raise`、`display-height`、`inter-tile-skip`、`stack-gap`、`tile-set`、`preset` 或 `stick-style` |
 | `\mjdeftileset{name}{opts}` | 注册自定义 PDF 牌组（`tile-pdf`、`bg-pdf`、`aspect-ratio`、`page-map`；`page-map` 中的自定义名称以 `c[name]` 使用） |
 | `\mjdeftile{name}{opts}` | 将自定义牌 `c[name]` 映射为别名（`alias=...`）或页码（`page=...`，可选 `tile-set=...`，以及可选 `kind`/`suit`/`rank` 元数据） |
 | `\mjsuitof{tile}`, `\mjrankof{tile}`, `\mjtypeof{tile}` | 可展开的单张牌花色、点数与类型查询（支持别名、赤牌和自定义牌元数据） |
-| `\mjtilelist{mpsz}`, `\mjmarkedtilelist{mpsz}` | 从扩展 MPSZ 记号中提取纯牌名 / 带标记的自包含牌项，不进行排版 |
+| `\mjtilelist{mpsz}`, `\mjmarkedtilelist{mpsz}` | 从扩展 MPSZ 记号中提取纯牌名 / 带标记的自包含牌项，只取数据，不排版 |
 | `mjrecord` 环境 | 四行牌谱表（`deal`、`draw`、`discard`、`final`、`notes`；`tiles`、`layout`、`labels`、`marks` 组） |
 | `\mjrecordmark{code}` | 渲染单个牌谱标记或特殊条目 |
-| `\mjriver[opts]{tiles}` | 独立舍牌河 |
-| `mjtable` 环境 | 四人或三人俯视桌面 |
+| `\mjriver[opts]{tiles}` | 独立牌河 |
+| `mjtable` 环境 | 四人或三人俯视牌桌 |
 | `\mjgetcontext{key}` | 读取局数据（`format/round`、`panel.round-text`、`panel.text`）；计数数据仅限 `format/table/*` |
 | `\mjsetlocale{k=v,...}` | 本地化标签、标记与格式模板（`label/*`、`mark/*`、`format/*`） |
 | `\mjgetlocale{key}` | 读取已保存的本地化值（`label/*`、`mark/*`、`format/*`） |
-| `\mjsettablenames{k=v,...}` | 俯视桌面面板标签的兼容包装 |
-| `\mjstick`, `\mjsticks`, `\mjwind`, `\mjcircnum`, `\mjminus` | 点棒、圈风牌、带圈数字、减号 |
+| `\mjsettablenames{k=v,...}` | 俯视牌桌面板标签的兼容包装 |
+| `\mjstick`, `\mjsticks`, `\mjwind`, `\mjcircnum`, `\mjminus` | 点棒、场风板、带圈数字、减号 |
 | `\mjdie[height]{face}`, `\mjdice[height]{faces}` | 单个骰面（1–6）/ 以逗号分隔的骰子并排排列 |
 
 常用配置键（也可作为宏包选项）：`inline-height`（`3ex`）、
@@ -213,7 +212,7 @@ source/latex/mahjongkit/:  mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
 `stick-style`（`center` 或 `ends`）、`veil-pdf`、`veil-face-pdf`、
 `back-color`（`none`）和 `back-bg`（`none`）。在 `auto` 模式下，牌底位于
 基线下方 `inline-drop` 处；`math` 保持旧的居中对齐并忽略 `inline-drop`。
-`em`、`ex` 等相对单位跟随当前字体。完整的命令参考、俯视桌面键列表与形式
+`em`、`ex` 等相对单位跟随当前字体。完整的命令参考、俯视牌桌键列表与形式
 文法见 `mahjongkit.pdf`（参见[文档](#文档)）。
 
 ## 与其他宏包比较
@@ -221,7 +220,7 @@ source/latex/mahjongkit/:  mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
 [`mahjonggame`](https://ctan.org/pkg/mahjonggame) 是最接近的整桌排版宏包；
 [`mahjong`](https://ctan.org/pkg/mahjong) 与
 [`mahjong-tiles`](https://ctan.org/pkg/mahjong-tiles) 则是记号层面的选择。
-`mahjongkit` 面向两者的交集：从行内文字到完整桌面，共用一套 MPSZ 记号和
+`mahjongkit` 面向两者的交集：从行内文字到完整牌桌，共用一套 MPSZ 记号和
 一套资源，且不依赖 TikZ 或 `ctex`。
 
 | 功能 | **mahjongkit** | [`mahjonggame`](https://ctan.org/pkg/mahjonggame) | [`mahjong`](https://ctan.org/pkg/mahjong) / [`mahjong-tiles`](https://ctan.org/pkg/mahjong-tiles) |
@@ -229,9 +228,9 @@ source/latex/mahjongkit/:  mahjongkit.dtx, mahjongkit.ins, mahjongkitdoc.sty
 | 行内记号 | 扩展 MPSZ | 自有记号 | MPSZ |
 | 整桌示意图 | `mjtable` 环境 | 有 | — |
 | 牌谱表 | `mjrecord` 环境 | — | — |
-| 独立舍牌河 | `\mjriver` | — | `\mahjongriver`（`mahjong-tiles`） |
+| 独立牌河 | `\mjriver` | — | `\mahjongriver`（`mahjong-tiles`） |
 | 单牌 `<...>` 暗牌 | 有 | 单牌覆盖层 | — |
-| 桌面绘制依赖 | 标准 LaTeX `picture` 与 graphics | TikZ、`ctex` | PDF 资源 / `stackengine` |
+| 牌桌绘制依赖 | 标准 LaTeX `picture` 与 graphics | TikZ、`ctex` | PDF 资源 / `stackengine` |
 
 ## 运行要求
 
@@ -249,7 +248,7 @@ LaTeX 内核版本：2022-06-01（`\NeedsTeXFormat{LaTeX2e}[2022-06-01]`）。
 \PassOptionsToPackage{dvipdfmx}{xcolor}
 ```
 
-在这两个选项之前加载 `graphicx` 或 `xcolor` 会导致同样的失败。
+如果先加载 `graphicx` 或 `xcolor`、再执行上面的 `\PassOptionsToPackage`，同样会失败。
 
 ## 文档
 
@@ -259,18 +258,18 @@ LaTeX 内核版本：2022-06-01（`\NeedsTeXFormat{LaTeX2e}[2022-06-01]`）。
 `mahjongkit-ja.tex`。中文与日文本地化指南
 `mahjongkit-i18n-zh.pdf` 和 `mahjongkit-i18n-ja.pdf`（附带 `.tex` 源文件）
 说明了本地化 API（`\mjsetlocale`、`\mjgetlocale`、`\mjgetcontext`、标签与
-格式模板），并排版了本地化桌面和牌谱的完整示例。
+格式模板），并排版了本地化牌桌和牌谱的完整示例。
 
 ## 贡献与反馈
 
 欢迎通过 CTAN 包页面 <https://ctan.org/pkg/mahjongkit> 上的项目与维护者
 联系方式提交缺陷报告、功能请求和文档修正。报告问题时，请附上引擎与 TeX Live
-版本、宏包版本（1.1.1）以及一个最小示例。本宏包由 Muka Ngae 维护。
+版本、宏包版本（1.1.2）以及一个最小示例。本宏包由 Muka Ngae 维护。
 
 ## 许可与署名
 
 mahjongkit 依据 LaTeX Project Public License 1.3 或更高版本发布；
-完整的 LPPL 1.3c 文本见 [LICENSE](LICENSE)。版权所有 (C) 2025–2026 Muka
+完整的 LPPL 1.3c 文本见 [LICENSE](LICENSE)。版权所有 (C) 2025–2027 Muka
 Ngae。本作品的 LPPL 维护状态为 `maintained`；当前维护者为 Muka Ngae。
 
 日式牌面资源 `mahjongkit-tiles-jp.pdf`（包括其赤牌页面）改编自 Gutenberg Labo 的
@@ -283,8 +282,15 @@ GL-MahjongTile），依据 M+ 字体许可分发。这两套牌面资源**不属
 LPPL 许可的作品。完整的署名与上游许可条款见 [THIRD-PARTY.md](THIRD-PARTY.md)。
 
 牌面背景、其他符号 PDF、暗牌覆盖层、重新着色的牌背主体、问号牌面、横幅与
-示例图片，以及 `mahjongkit-social-preview.png`，均为采用 LPPL 1.3 或更高版本
-的原创宏包/文档美术作品。`tests/`、`tools/` 和 `showcase/` 下的源码与脚本
+示例图片及可编辑 SVG 源文件（`mahjongkit-banner.svg`、
+`mahjongkit-social-preview.svg`），以及 `mahjongkit-social-preview.png`，
+均为采用 LPPL 1.3 或更高版本的原创宏包/文档美术作品。横幅使用
+[**TeX Gyre Schola**](https://www.gust.org.pl/projects/e-foundry/tex-gyre/schola)
+（GUST 字体许可，即 LPPL 1.3c 或更高版本）排印字标，并使用 Lingdong Huang 的
+[**QIJI（齊伋體）**](https://github.com/LingDong-/qiji-font)（SIL Open Font
+License 1.1）排印「麻雀」水印；版权声明与完整许可条款见
+[THIRD-PARTY.md](THIRD-PARTY.md)。两个可编辑 SVG 源文件只保留在仓库中，不进入任何
+发行包；社交预览 PNG 仅包含在源码发行包中。`tests/`、`tools/` 和 `showcase/` 下的源码与脚本
 （包括 `showcase/classical/assets/seal-riichi.pdf` 与 `_seal-riichi.tex`）
 除引用的第三方资源外，同样采用 LPPL 1.3 或更高版本；它们包含在源码发行包中，
 但不包含在 CTAN 或 TDS 包中。署名信息见 [THIRD-PARTY.md](THIRD-PARTY.md)，

@@ -1,22 +1,21 @@
-# mahjongkit — Mahjong Tile Typesetting in LaTeX
+# mahjongkit — Mahjong Typesetting for LaTeX
 
 [![Licence: LPPL 1.3 or later](https://img.shields.io/badge/licence-LPPL%201.3%20or%20later-blue.svg)](https://www.latex-project.org/lppl/lppl-1-3/)
 [![LaTeX3](https://img.shields.io/badge/LaTeX3-expl3-008080.svg)](https://www.latex-project.org/latex3/)
 [![CTAN: mahjongkit](https://img.shields.io/badge/CTAN-mahjongkit-blue.svg)](https://ctan.org/pkg/mahjongkit)
-![Version: 1.1.1](https://img.shields.io/badge/version-1.1.1-blue.svg)
+![Version: 1.1.2](https://img.shields.io/badge/version-1.1.2-blue.svg)
 
-**Version 1.1.1 — riichi and MCR presets, expandable tile classifiers with custom-tile metadata, preset-aware table defaults, `table.river-rows`, and documentation fixes, 2027-01-01.**
+**Version 1.1.2 (2027-01-02):** MCR front-row meld placement, `table.meld-placement=auto|hand|front|left`, and declaration-overlap documentation.
 
 [English](README.md) · [简体中文](README-zh.md) · [日本語](README-ja.md)
 
 [Quick start](#quick-start) · [Examples](#examples) · [Install](#install) · [Features](#features) · [Commands](#commands) · [Documentation](#documentation) · [Licence](#licence-and-attribution)
 
-![mahjongkit — mahjong tile typesetting for LaTeX: a melded hand with its LaTeX source, over a typeset example on fu calculation](mahjongkit-banner.png)
+![mahjongkit — mahjong typesetting for LaTeX: a game record with Japanese tiles and a four-player table diagram, two illustrated tiles, and a faint 麻雀 watermark](mahjongkit-banner.png)
 
-**mahjongkit** typesets Japanese and Chinese mahjong tiles in LaTeX3 from a compact
-extended MPSZ notation. The same syntax drives inline tiles, a four-row
-play-by-play record, standalone discard rivers, and complete four- or
-three-player top-view tables.
+**mahjongkit** typesets Japanese and Chinese mahjong hands, rivers, records,
+and table diagrams. One compact extended MPSZ notation covers all of them,
+from inline tiles to complete four- or three-player top-view tables.
 
 ## Quick start
 
@@ -203,7 +202,7 @@ Run `mktexlsr` if necessary.
 | `\mjtiles[height]{mpsz}` / `\mjhand[height]{mpsz}` | Inline tiles / centred display; defaults `3ex` and `5ex` |
 | `\mjesc{tex}` | Raw TeX inside MPSZ |
 | `\mjsetup{key=value,...}` | Runtime configuration and package options |
-| `\mjget{key}` | Expandable readback for `inline-height`, `inline-align`, `inline-drop`, `inline-raise`, `display-height`, `inter-tile-skip`, `stack-gap`, `tile-set`, or `stick-style` |
+| `\mjget{key}` | Expandable readback for `inline-height`, `inline-align`, `inline-drop`, `inline-raise`, `display-height`, `inter-tile-skip`, `stack-gap`, `tile-set`, `preset`, or `stick-style` |
 | `\mjdeftileset{name}{opts}` | Register a custom PDF tile set (`tile-pdf`, `bg-pdf`, `aspect-ratio`, `page-map`; custom names in `page-map` are used as `c[name]`) |
 | `\mjdeftile{name}{opts}` | Map a custom tile `c[name]` to an alias (`alias=...`) or a page (`page=...`, optional `tile-set=...`, and optional `kind`/`suit`/`rank` metadata) |
 | `\mjsuitof{tile}`, `\mjrankof{tile}`, `\mjtypeof{tile}` | Expandable single-tile suit, rank, and type queries (aliases, red tiles, and custom-tile metadata supported) |
@@ -282,13 +281,13 @@ and typeset complete worked examples of localised tables and game records.
 Bug reports, feature requests, and documentation corrections are welcome via
 the project and maintainer contact details on the CTAN package page,
 <https://ctan.org/pkg/mahjongkit>. When reporting a problem, include the engine
-and TeX Live version, the package version (1.1.1), and a minimal example. The
+and TeX Live version, the package version (1.1.2), and a minimal example. The
 package is maintained by Muka Ngae.
 
 ## Licence and attribution
 
 mahjongkit is distributed under the LaTeX Project Public License 1.3 or later;
-the full LPPL 1.3c text is in [LICENSE](LICENSE). Copyright (C) 2025–2026 Muka
+the full LPPL 1.3c text is in [LICENSE](LICENSE). Copyright (C) 2025–2027 Muka
 Ngae. This work has the LPPL maintenance status `maintained`; the current
 maintainer is Muka Ngae.
 
@@ -306,9 +305,18 @@ See [THIRD-PARTY.md](THIRD-PARTY.md) for full attribution and upstream licence
 terms.
 
 The tile background, the other symbol PDFs, the veils, the recoloured back
-bodies, the question-mark face, the banner and example images, and
+bodies, the question-mark face, the banner and example images, their editable
+SVG sources (`mahjongkit-banner.svg` and `mahjongkit-social-preview.svg`), and
 `mahjongkit-social-preview.png` are original package/documentation artwork
-under LPPL 1.3 or later. The sources and scripts under `tests/`, `tools/`, and
+under LPPL 1.3 or later. The banner uses
+[**TeX Gyre Schola**](https://www.gust.org.pl/projects/e-foundry/tex-gyre/schola)
+for the wordmark (GUST Font License, an instance of LPPL 1.3c or later) and
+[**QIJI (齊伋體)**](https://github.com/LingDong-/qiji-font) by Lingdong Huang
+for the 麻雀 watermark (SIL Open Font License 1.1); see
+[THIRD-PARTY.md](THIRD-PARTY.md) for their copyright notices and full licence
+terms. The editable SVG sources stay in the repository and are not included
+in any distribution bundle; the social preview PNG is included in the source
+distribution only. The sources and scripts under `tests/`, `tools/`, and
 `showcase/` (including `showcase/classical/assets/seal-riichi.pdf` and
 `_seal-riichi.tex`) are also LPPL 1.3 or later except for referenced
 third-party assets; they are included in the source distribution but not in

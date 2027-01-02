@@ -14,6 +14,21 @@
     panel={rows={text}, text={\phantom{0}}},
     self={#2}, next={#2}, opposite={#2}, prev={#2}\end{mjtable}%
 }
+\newcommand{\symmetricmcr}[2]{%
+  \begin{mjtable}%
+    preset=mcr, self-wind=east, tiles={height=2ex},
+    table={background=green!42!black, fit={width=\linewidth}},
+    panel={rows={text}, text={\phantom{0}}},
+    self={#2}, next={#2}, opposite={#2}, prev={#2}\end{mjtable}%
+}
+\newcommand{\symmetricleft}[2]{%
+  \begin{mjtable}%
+    preset=mcr, self-wind=east, tiles={height=2ex},
+    table={background=green!42!black, fit={width=\linewidth},
+           meld-placement=left},
+    panel={rows={text}, text={\phantom{0}}},
+    self={#2}, next={#2}, opposite={#2}, prev={#2}\end{mjtable}%
+}
 
 \begin{document}
 
@@ -47,5 +62,23 @@
   {hand=123m1z, melds={-123m,5-55p,789s},
    river={1m,2m,3m,4m,5m,6m,1p,2p,3p,4p,5p,6p,1s,2s,3s,4s,5s,6s},
    score=25000, panel-label=X, hand-state=revealed, declare=Riichi}
+\clearpage
+
+\symmetricmcr{MCR front melds + full 24-tile river}
+  {hand=123m456p7s, melds={-123m,5-55p,=111s},
+   river={1m,2m,3m,4m,5m,6m,1p,2p,3p,4p,5p,6p,1s,2s,3s,4s,5s,6s,1z,2z,3z,4z,5z,6z},
+   score=25000, panel-label=X, hand-state=revealed}
+\clearpage
+
+\symmetricmcr{MCR front melds + full river + declaration badge}
+  {hand=123m456p7s, melds={-123m,5-55p,=111s},
+   river={1m,2m,3m,4m,5m,6m,1p,2p,3p,4p,5p,6p,1s,2s,3s,4s,5s,6s,1z,2z,3z,4z,5z,6z},
+   score=25000, panel-label=X, hand-state=revealed, declare=MCR}
+\clearpage
+
+\symmetricleft{Left meld placement + full 24-tile river}
+  {hand=123m456p7s, melds={-123m,5-55p,=111s},
+   river={1m,2m,3m,4m,5m,6m,1p,2p,3p,4p,5p,6p,1s,2s,3s,4s,5s,6s,1z,2z,3z,4z,5z,6z},
+   score=25000, panel-label=X, hand-state=revealed, declare=MCR}
 
 \end{document}

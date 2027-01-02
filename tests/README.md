@@ -49,6 +49,11 @@ bundle. Run the targets from the repository root; they are defined in the
   veils, stacking, concealed quads, and comma-safe list items.
 - `tests/declare.tex` and `tests/declare.sh` cover per-seat top-view
   declaration badges, including blank values and geometry invariance.
+- `tests/mcr-melds.tex` and `tests/mcr-melds.sh` cover
+  `table.meld-placement=auto|hand|front|left`, preset-aware defaults,
+  explicit overrides in either key order, the left-before-hand meld order,
+  content-independent geometry, and clearance of a full 24-tile river from
+  stacked front-row melds.
 - `tests/moves-notes.tex` covers the `mjrecord` environment `notes` key:
   centered turn-marker-row markers, automatic note-block output,
   hyperref links, the left-aligned endnote block,

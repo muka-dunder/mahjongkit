@@ -62,11 +62,11 @@ test ! -e "$BASE/README" || fail "CTAN archive contains redundant plain README"
 test ! -e "$BASE/mahjongkit.sty" || fail "CTAN archive contains generated mahjongkit.sty"
 
 # Reject tests, tools, docs, showcase, VCS/workflow metadata, build
-# workspace, build tooling, the source-only social preview, generated
-# auxiliaries, and nested archives (including .tds.zip).
+# workspace, build tooling, the source-only social preview and editable SVG
+# sources, generated auxiliaries, and nested archives (including .tds.zip).
 entries="$(unzip -Z1 "$ZIP")"
 bad="$(printf '%s\n' "$entries" | grep -E \
-  '(^|/)(tests|tools|docs|showcase|\.git|\.forgejo|\.opencode|\.jj|build|symbols|imgs)(/|$)|(^|/)(Makefile|build\.lua|mahjongkit\.sty|mahjongkit-social-preview\.png)$|\.(aux|log|idx|ilg|ind|out|toc|cmds|lpz|xdv|dvi|hd|glo|gls|fls|fdb_latexmk|nav|snm|vrb|lof|lot)$|\.synctex|\.zip$' || true)"
+  '(^|/)(tests|tools|docs|showcase|\.git|\.forgejo|\.opencode|\.jj|build|symbols|imgs)(/|$)|(^|/)(Makefile|build\.lua|mahjongkit\.sty|mahjongkit-social-preview\.(png|svg)|mahjongkit-banner\.svg)$|\.(aux|log|idx|ilg|ind|out|toc|cmds|lpz|xdv|dvi|hd|glo|gls|fls|fdb_latexmk|nav|snm|vrb|lof|lot)$|\.synctex|\.zip$' || true)"
 [ -z "$bad" ] || fail "CTAN archive contains forbidden entries: $(printf '%s' "$bad" | tr '\n' ' ')"
 if printf '%s\n' "$entries" | grep -q '\.tds\.zip$'; then
   fail "CTAN archive contains nested TDS archive (.tds.zip)"

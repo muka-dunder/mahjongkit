@@ -44,13 +44,14 @@ def runs(mask):
 
 
 def table_crop(image):
-    rgb = np.asarray(image).astype(int)
-    green = (
-        (rgb[:, :, 1] > 70)
-        & (rgb[:, :, 1] > rgb[:, :, 0] * 1.5)
-        & (rgb[:, :, 1] > rgb[:, :, 2] * 1.5)
+    rgb = np.asarray(image).astype(np.int16)
+    red, green, blue = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+    mask = (
+        (green > 70)
+        & (2 * green > 3 * red)
+        & (2 * green > 3 * blue)
     )
-    ys, xs = np.where(green)
+    ys, xs = np.where(mask)
     if len(xs) == 0:
         raise SystemExit("panel-center: no green table found")
     return rgb[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]

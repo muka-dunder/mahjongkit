@@ -47,6 +47,12 @@
       { \iow_term:n { P-#1-compact=F } }
     \__mjtabletop_set_river_row_limit:
     \iow_term:x { P-#1-riverrows=\int_use:N \l__mjtabletop_river_row_limit_int }
+    \bool_if:NTF \l__mjtabletop_meld_front_bool
+      { \iow_term:n { P-#1-meldfront=T } }
+      { \iow_term:n { P-#1-meldfront=F } }
+    \bool_if:NTF \l__mjtabletop_meld_left_bool
+      { \iow_term:n { P-#1-meldleft=T } }
+      { \iow_term:n { P-#1-meldleft=F } }
     \group_end:
   }
 \ExplSyntaxOff
@@ -85,6 +91,17 @@
 \probePreset{INHERIT-CN}{}
 \group_end:
 \probePreset{BAD-RIVER}{preset=mcr,table={river-rows=5}}
+\probePreset{MCR-MELDHAND}{preset=mcr,table={meld-placement=hand}}
+\probePreset{RIICHI-MELDFRONT}{preset=riichi,table={meld-placement=front}}
+\probePreset{MCR-MELDORDER1}{preset=mcr,table={meld-placement=hand}}
+\probePreset{MCR-MELDORDER2}{table={meld-placement=hand},preset=mcr}
+\probePreset{MELDFRONT-ORDER1}{preset=none,table={meld-placement=front}}
+\probePreset{MELDFRONT-ORDER2}{table={meld-placement=front},preset=none}
+\probePreset{LEFT}{preset=none,table={meld-placement=left}}
+\probePreset{MCR-LEFT}{preset=mcr,table={meld-placement=left}}
+\probePreset{MCR-LEFT-ORDER1}{preset=mcr,table={meld-placement=left}}
+\probePreset{MCR-LEFT-ORDER2}{table={meld-placement=left},preset=mcr}
+\probePreset{BAD-MELD}{preset=mcr,table={meld-placement=sideways}}
 
 % A rendered MCR table with preset auto-panel: must not show Bet/Cont.
 \begin{mjtable}

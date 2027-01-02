@@ -1,6 +1,6 @@
 % mahjongkit-zh.tex -- mahjongkit 宏包手册的简体中文译本。
 %
-% Copyright (C) 2025-2026 Muka Ngae
+% Copyright (C) 2025-2027 Muka Ngae
 %
 % This file may be distributed and/or modified under the
 % conditions of the LaTeX Project Public License, either
@@ -58,12 +58,12 @@
 \begin{documentation}
 
 \begin{abstract}
-\pkg{mahjongkit} 能用紧凑的 MPSZ 记号排版日本麻将与中国麻将的牌面，既能行内排牌，也能画整张牌桌。同时也支持直接标记半透明灰色遮罩、横置或叠放的副露牌、暗杠、文字标注、字牌简写、八张花牌、七级分隔符、百搭牌、可换色牌背。宏包还能画点棒和场风板（起家标记），用几行声明式数据生成四行式牌谱，也能排四人或三人的俯视牌桌，桌上带手牌、副露、牌河和中央信息面板；牌河另有独立命令，脱离牌桌也能排。日式与中式两套牌面样式都已内置，也能用多页 PDF 注册新的牌面样式。记号写错或参数不完整时，会给出清楚的错误说明，便于对照修正。尺寸（牌高、牌间距、叠放间距等）既能在加载时设好，也能在运行时用 \cs{mjsetup} 修改。
+\pkg{mahjongkit} 用一套紧凑的扩展 MPSZ 记号，排版日式与中式麻将的手牌、牌河、牌谱和牌桌图，从行内牌张一直到四人或三人的俯视牌桌。牌面支持半透明灰色遮罩、横置或叠放的副露牌、暗杠、文字标注、字牌简写、八张花牌、七级分隔符、百搭牌和可换色牌背。宏包还可以画点棒和场风板（起家标记），用几行声明式数据生成四行式牌谱，也能排四人或三人的俯视牌桌，桌上带手牌、副露、牌河和中央信息面板；牌河还有脱离牌桌单独使用的命令。日式与中式两套牌面样式已内置，也可以用多页 PDF 注册新的牌面样式。记号写错或参数不完整时，宏包会给出清楚的错误说明，方便对照修正。牌高、牌间距、叠放间距等尺寸既能在加载时设好，也能在运行时用 \cs{mjsetup} 修改。
 
 \medskip
 \noindent\textbf{版本说明：}本手册译自英文版 \href{mahjongkit.pdf}{mahjongkit.pdf}，与英文原版同版本、同日期发布。英文版为权威版本；中英文内容如有出入，请以英文版为准。
 
-\noindent\textbf{对于 i18n（本地化），请参考}《中文本地化指南》（\href{mahjongkit-i18n-zh.pdf}{mahjongkit-i18n-zh.pdf}）、《日文本地化指南》（\href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}）以及本中文版手册（\href{mahjongkit-zh.pdf}{mahjongkit-zh.pdf}）；入口见第~\ref{sec:i18n-guides}~节。
+\noindent\textbf{本地化（i18n）说明见}《中文本地化指南》（\href{mahjongkit-i18n-zh.pdf}{mahjongkit-i18n-zh.pdf}）、《日文本地化指南》（\href{mahjongkit-i18n-ja.pdf}{mahjongkit-i18n-ja.pdf}）、本中文版手册（\href{mahjongkit-zh.pdf}{mahjongkit-zh.pdf}）以及日文版手册（\href{mahjongkit-ja.pdf}{mahjongkit-ja.pdf}）；入口见第~\ref{sec:i18n-guides}~节。
 \end{abstract}
 
 \begin{tcolorbox}[breakable, colback=blue!5, colframe=blue!50!black, title={\small 快速入门}, beforeafter skip=0pt]
@@ -89,7 +89,7 @@
 \mjtiles{123m456p789s}\quad
 \mjhand{123m456p789s11z; -234s}
 
-\textbf{对于 i18n（本地化）：}请参考《中文本地化指南》《日文本地化指南》与本中文版手册。
+\textbf{本地化（i18n）说明见}《中文本地化指南》《日文本地化指南》、本中文版手册与日文版手册。
 \end{tcolorbox}
 
 \clearpage
@@ -97,7 +97,7 @@
 
 \section{简介}
 
-麻将起源于中国，如今世界各地都有人玩。写策略文章、比赛战报、规则手册或学术论文时，玩家、分析者和作者常需要把一串牌面排进文档。MPSZ（万 Man、饼 Pin、索 Sou、字 Zi）是一套紧凑的代数记号，能表示每张牌，但进阶玩家还希望看到更多视觉提示：横置的副露牌、叠起来的加杠、标出替代牌的灰色遮罩、牌面上的文字标注。这些光靠替换字符做不到。
+麻将起源于中国，如今世界各地都有人玩。写策略文章、比赛战报、规则手册或学术论文时，玩家、分析人员和作者常需要把一串牌面排进文档。MPSZ（万 Man、饼 Pin、索 Sou、字 Zi）是一套紧凑的代数记号，能表示每张牌，但进阶玩家还希望看到更多视觉提示：横置的副露牌、叠起来的加杠、标出替代牌的灰色遮罩、牌面上的文字标注。这些光靠替换字符做不到。
 
 已经有一些宏包能用 \LaTeX{} 排麻将：
 \href{https://ctan.org/pkg/mahjong}{\pkg{mahjong}}（Daniel Schmitz）和它的衍生宏包
@@ -110,7 +110,7 @@ mahjongkit 与这些宏包建立在相同的基础上，功能有不少重叠，
 
 \begin{description}
   \item[适合写策略文章的记号。]
-    半透明灰色遮罩（\texttt{<\ldots>}）罩住可能摸到、打出或位置未定的牌，这是立直分析里常见的视觉提示；数牌、字牌、花牌、牌背都能用。标注里能写任意 \LaTeX{}（数学公式、颜色、\cs{mjesc}），牌面上能标概率、画箭头、放自定义符号。分隔符有七级（\texttt{, : ; / //}、\cs{quad}、\cs{qquad}），再用 \texttt{()} 就能关掉牌间距，牌面疏密自由调节。
+    半透明灰色遮罩（\texttt{<\ldots>}）罩住可能摸到、打出或位置未定的牌，这是立直分析里常见的视觉提示；数牌、字牌、花牌、牌背都能用。标注里能写任意 \LaTeX{}（数学公式、颜色、\cs{mjesc}），牌面上能标概率、画箭头、放自定义符号。分隔符有七级（\texttt{, : ; / //}、\cs{quad}、\cs{qquad}），再用 \texttt{()} 就能关掉牌间距，可调整牌面疏密。
   \item[对局记录。]
     \texttt{mjrecord} 环境只要几行键值数据，就能生成四行式牌谱：配牌、摸牌、舍牌、最终形；吃、碰、杠、荣和、自摸、立直、听牌等标记都已内置，并单独列在标记行中。每一列还可以用 \texttt{notes} 数据键附加列注，注释块会自动排在牌谱下方。
   \item[俯视牌桌与独立牌河。]
@@ -118,7 +118,7 @@ mahjongkit 与这些宏包建立在相同的基础上，功能有不少重叠，
   \item[牌面样式与换色牌背。]
     {\sloppy 内置日式（圆角）和中式（带边框）两套牌面样式。用 \cs{mjdeftileset} 配合自己准备的多页 PDF 就能注册新的牌面样式，可选的页面映射可以处理页面顺序非标准的 PDF。\texttt{back-color} 和 \texttt{back-bg} 只换牌背，牌面不动。\par}
   \item[赤牌变体。]
-    每种数牌和字牌都配有赤牌版本：三门数牌的 \aka{r1}--\aka{r9} 齐全，七种字牌也都不缺，赤牌沿用原有手绘素材里的红点标记。\aka{r5} 照旧能写成 \val{0}；\aka{r5z}（也就是 \aka{rWh}）是带红点的白板（白ポッチ，\mjtiles{rWh}）。花牌、百搭牌和牌背没有对应的赤色版本。
+    每种数牌和字牌都配有赤牌版本：三门数牌为 \aka{r1}--\aka{r9}，七种字牌为 \aka{r1z}--\aka{r7z}，赤牌沿用原有手绘素材里的红点标记。\aka{r5} 照旧能写成 \val{0}；\aka{r5z}（也就是 \aka{rWh}）是带红点的白板（白ポッチ，\mjtiles{rWh}）。花牌、百搭牌和牌背没有对应的赤色版本。
   \item[清楚的错误提示。]
     记号写错或参数不完整时，日志会给出清楚的错误说明，便于对照修正。
   \item[运行时配置。]
@@ -142,13 +142,16 @@ mahjongkit 与这些宏包建立在相同的基础上，功能有不少重叠，
 \begin{description}
   \item[中文本地化指南]
     \href{mahjongkit-i18n-zh.pdf}{\file{mahjongkit-i18n-zh.pdf}}
-    （源文件 \file{mahjongkit-i18n-zh.tex}）：中文配方，以及牌桌、面板标签和对局记录的完整示例。
+    （源文件 \file{mahjongkit-i18n-zh.tex}）：中文配置示例，以及牌桌、面板标签和对局记录的完整示例。
   \item[日文本地化指南]
     \href{mahjongkit-i18n-ja.pdf}{\file{mahjongkit-i18n-ja.pdf}}
     （源文件 \file{mahjongkit-i18n-ja.tex}）：对应的日文指南与展示。
   \item[英文原版手册]
     \href{mahjongkit.pdf}{\file{mahjongkit.pdf}}
     （源文件 \file{mahjongkit.dtx}）：英文权威版本；本手册为其简体中文译本。
+  \item[日文版手册]
+    \href{mahjongkit-ja.pdf}{\file{mahjongkit-ja.pdf}}
+    （源文件 \file{mahjongkit-ja.tex}）：本手册的日文译本。
 \end{description}
 
 {\sloppy 本地化接口本身（\cs{mjsetlocale}、\cs{mjgetlocale}、\cs{mjgetcontext} 以及 \texttt{label/*}/\texttt{mark/*}/\texttt{format/*} 键）见第~\ref{sec:mjrecord}~节和后面的牌桌章节。\par}
@@ -1364,7 +1367,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
   \item |deal| --- 配牌，写完整的扩展 MPSZ
   \item |draw| --- 摸到或鸣来的牌和特殊条目，逗号分隔
   \item |discard| --- 打出的牌和特殊条目，逗号分隔
-  \item |final| --- 最后一次记录的动作完成后的手牌；若本局以和牌结束，就写和牌时的整手牌。此处写完整的扩展 MPSZ
+  \item |final| --- 最后一次记录的动作完成后的手牌；若本局以和牌结束，就写和牌时的整手牌。这里写完整的扩展 MPSZ
   \item |notes| --- 列注：键值列表，键是从 1 开始的列号，值是原始 \TeX{} 文本（例如 |{3={立直}, 7={默听}}|）；注释块会自动排在牌谱下方
 \end{itemize}
 
@@ -1598,7 +1601,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
   format/round={\mjgetcontext{round-wind-label}
     \nobreakspace\mjgetcontext{round-number-label}}
   \end{verbatim}
-  在 \texttt{format/round} 中还可以追加后缀，例如局数后加“局”或“回”。带中文、日文标签的完整配方见本地化指南（\file{mahjongkit-i18n-zh.pdf}、\file{mahjongkit-i18n-ja.pdf}）。单条记录的 \texttt{labels}/\texttt{marks} 里出现未知键时，会发出 \texttt{localisation/unknown-key} 警告（类别分别为 record labels 和 record marks）并忽略该项。
+  在 \texttt{format/round} 中还可以追加后缀，例如局数后加“局”或“回”。带中文、日文标签的完整示例见本地化指南（\file{mahjongkit-i18n-zh.pdf}、\file{mahjongkit-i18n-ja.pdf}）。单条记录的 \texttt{labels}/\texttt{marks} 里出现未知键时，会发出 \texttt{localisation/unknown-key} 警告（类别分别为 record labels 和 record marks）并忽略该项。
 \end{function}
 
 \begin{function}{\mjgetlocale}
@@ -1787,9 +1790,13 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
 \texttt{panel.rows=auto} & 局数、宝牌（五格）、给出里宝牌时显示里宝牌（五格），然后左侧上下排列供托/本场，右侧为牌背图标与余牌数 & 局数；给出 \texttt{rest} 时显示牌背图标与余牌数；隐藏本场、供托、宝牌和里宝牌 \\
 \texttt{panel.counter-display} 默认 & \texttt{sticks} & \texttt{numbers} \\
 \texttt{table.river-rows=auto} & 3 行，每行 6 项 & 4 行，每行 6 项 \\
+\texttt{table.meld-placement}\allowbreak\texttt{=auto} & \texttt{hand}（手牌旁行内排列） & \texttt{front}（手牌与中央之间单独一行；MCR 3.6.5） \\
 花牌与供托 & 花牌允许但不要求；沿用现有立直棒和点棒叠放行为 & 花牌计入余牌；不要求立直；空点棒叠放不绘制任何东西 \\
 \bottomrule
 \end{tabularx}
+
+\medskip
+\texttt{mcr} 预设还会把 \texttt{table.meld-placement=auto} 解析为 \texttt{front}：明副露绘制在暗牌前方单独一行（位于手牌与中央之间），符合 MCR 规则 3.6.5。手牌区加深一行牌加四分之一牌距，使完整的四行牌河与副露互不遮挡，牌桌保持正方形与旋转对称。鸣来的牌仍由 \texttt{melds} 记法中 \csym{-} 的位置（副露内左、中、右）编码。显式写 \texttt{table.meld-placement=hand} 可恢复单一的行内排列，\texttt{table.meld-placement=front} 则在任何预设下强制使用 MCR 布局。显式写 \texttt{table.meld-placement=left} 会把明副露绘制在暗牌左侧，沿用传统香港清章（clear-chapter）布局中副露区位于牌桌左下角的摆法；没有预设默认选择它。在 \texttt{front} 模式下，\texttt{declare} 浮层保留其固定偏移，可能遮挡副露行；此时请保持宣言文字简短，或改用 \texttt{table.meld-placement=hand}。
 
 \medskip
 在 \texttt{riichi} 预设下，中央面板采用紧凑纵向布局：\emph{局数}、宝牌指示牌行（始终五格，不足用牌背补齐）、可选的里宝牌指示牌行（五格），然后是状态区：左侧上下排列供托（1000 点棒或 \emph{Bet} 行）与本场（100 点棒或 \emph{Cont.} 行），中间一条竖线，右侧用牌背图标加数字表示余牌。其 \texttt{auto} 面板始终显示宝牌和余牌标记；给出 \texttt{uradora-indicators} 时显示里宝牌行。点棒模式下，已启用的供托和本场即使数值为零也上下绘制。\texttt{mcr} 预设对其可见行采用相同的紧凑排列顺序（局数，以及给出 \texttt{rest} 时的牌背余牌标记）。紧凑布局中的余牌标记不打印 \texttt{format/table/rest} 的文字标签；该模板仍用于非紧凑面板和自定义文字。使用 \texttt{preset=none} 时保留原先的中央面板行顺序（宝牌/里宝牌在局数上方，计数行在下方），那里供托与本场共用一行。
@@ -1851,7 +1858,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
 \texttt{stick-stack} & \texttt{auto} / \texttt{none} / 组（\texttt{auto}） & 点棒叠放在庄家骰子（若场风牌同角也包括场风牌）上方；组键 \texttt{riichi-sticks}、\texttt{honba-sticks} 接受 \texttt{auto}、\texttt{none} 或非负整数 \\
 \texttt{rest} & 组（\texttt{base=auto}） & 余牌基数；\texttt{auto} 使用 136（三麻为 108），\texttt{preset=mcr} 时为 144 \\
 \texttt{tiles} & 组 & 牌面设置：\texttt{set}、\texttt{height}、\texttt{face-background}，以及 \texttt{back-color} 或 \texttt{back-image}（二选一） \\
-\texttt{table} & 组 & 桌面设置：\texttt{background}、\texttt{fit=\{width=\dots\}} 或 \texttt{fit=\{scale=\dots\}}（二选一）、\texttt{outer-label-layout=natural\textbar{}band}、\texttt{flower-placement=hand\textbar{}river}、\texttt{river-rows=auto\textbar{}3\textbar{}4} \\
+\texttt{table} & 组 & 桌面设置：\texttt{background}、\texttt{fit=\{width=\dots\}} 或 \texttt{fit=\{scale=\dots\}}（二选一）、\texttt{outer-label-layout=natural\textbar{}band}、\texttt{flower-placement=hand\textbar{}river}、\texttt{meld-placement=auto\textbar{}hand\textbar{}front\textbar{}left}、\texttt{river-rows=auto\textbar{}3\textbar{}4} \\
 \texttt{panel} & 组 & 中央面板设置：\texttt{background}、\texttt{foreground}、\texttt{rows=auto\textbar\{\dots\}}、\texttt{text=\dots}、\texttt{round-text=\dots}，以及 \texttt{counter-display=numbers\textbar{}sticks} \\
 \texttt{first-dealer-marker} & 座位 / \texttt{auto} / \texttt{none}（空） & 起家标记；只接受相对座位 \texttt{self}/\texttt{next}/\texttt{opposite}/\texttt{prev}、\texttt{auto} 或 \texttt{none}，不接受绝对风位；\texttt{auto} 按 \texttt{round.number} 推算固定起家当前的自风，牌面显示 \texttt{round.wind} \\
 \texttt{self}, \texttt{next}, \texttt{opposite}, \texttt{prev}
@@ -1886,6 +1893,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
   \sloppy
   \item 牌面设置使用 \texttt{tiles} 键组：\texttt{tiles.face-background} 在牌桌中默认是 \texttt{true}（宏包核心的 \texttt{tile-bg} 默认仍为 false），这样在彩色牌桌上牌面图形也清晰；需要关闭时写 \texttt{tiles=\{face-background=false\}}。
   \item \texttt{table.fit} 只允许给出 \texttt{width=\meta{dimension}} 或 \texttt{scale=\meta{number}} 之一；同时给出二者会报错。\texttt{tiles.back-color} 与 \texttt{tiles.back-image} 也互斥，同时给出会报错。\texttt{table.outer-label-layout} 取 \texttt{natural}（默认）时外侧标签按自然宽度排版；取 \texttt{band} 时外侧标签排在牌桌宽度固定的带状区域内，可用 \cs{hfill}、\cs{newline} 等对齐。\texttt{table.flower-placement=river} 把该座位花牌从手牌区移到牌河区域：从最后一行（日式默认第 3 行，中式 MCR 第 4 行）理论上第六列的右侧开始，向该座位右手方向排列；默认 \texttt{river} 即放在牌河区域；写 \texttt{hand} 可保持花牌在手牌区。
+  \item \texttt{table.meld-placement} 控制明副露的绘制位置：\texttt{auto}（默认）在 \texttt{preset=mcr} 下选择 \texttt{front}，其余情况选择 \texttt{hand}；\texttt{hand} 将副露行内排在暗牌旁；\texttt{front} 将其放在手牌与中央之间的单独一行，符合 MCR 规则 3.6.5。显式值无论键的先后顺序都优先于预设。在 \texttt{front} 模式下，手牌区增加一行牌加四分之一牌距，使完整的四行牌河与副露互不遮挡。\texttt{left} 将副露放在暗牌左侧，沿用传统香港清章（clear-chapter）布局中副露区位于牌桌左下角的摆法；没有预设默认选择它。鸣来的牌的 90\textdegree{} 旋转及左/中/右位置仍由 \texttt{melds} 记法（\csym{-}）决定。
   \item \texttt{rest.base=auto} 按 136 张计算（\texttt{players=3} 时为 108；\texttt{preset=mcr} 时为 144）。计算余牌时，要扣除已绘制座位的暗牌（扣着的手牌按 \texttt{hand-count} 张计）、副露、牌河、花牌，以及 \texttt{dora-indicators} 和 \texttt{uradora-indicators} 各自列出的前五张指示牌。补齐用的牌背和第五张之后的额外指示牌不计入。\texttt{dora-indicators} 和 \texttt{uradora-indicators} 每杠各写一张指示牌，不足五张时用牌背补足五个槽位；超过五张时会发出警告，并忽略多出的项。
   \item \texttt{panel.rows} 控制中央面板显示哪些行，接受 \texttt{auto}（默认）或逗号分隔的集合 \texttt{round}、\texttt{honba}、\texttt{kyoutaku}、\texttt{dora-indicators}、\texttt{uradora-indicators}、\texttt{rest}、\texttt{text}；名称顺序不影响输出，行仍按固定布局顺序排列。显式列表是纯粹的显示开关：\texttt{honba} 选本场行（\emph{Cont.}），\texttt{kyoutaku} 选供托行（\emph{Bet}；点棒模式下为对应的供托棒行），因此 \texttt{panel.rows=\{round,honba,rest\}} 可隐藏供托显示。\texttt{auto} 在 \texttt{preset=none} 下显示局名行、供托与本场同行（样式由 \texttt{panel.counter-display} 决定）、有相应数据时的宝牌和里宝牌指示牌行、显式设置过 \texttt{rest} 时的余牌行，自定义 \texttt{text} 行不会自动启用。在 \texttt{preset=riichi} 下采用第~\ref{sec:presets}~节所述的紧凑顺序（局数、五格宝牌、可选里宝牌，然后状态区左侧上下排列供托/本场、右侧牌背余牌标记），并始终包含宝牌和余牌标记。在 \texttt{preset=mcr} 下只显示局数行（以及给出 \texttt{rest} 时的牌背余牌标记），隐藏计数、宝牌和里宝牌行，除非显式选择。把 \texttt{text} 加入 \texttt{panel.rows} 即可启用自定义文字块；只写 \texttt{panel.text} 而未选择 \texttt{text} 行时会警告并忽略文本。\texttt{panel.round-text} 同样要求显示 \texttt{round} 行（\texttt{auto} 默认包含），否则警告并忽略。自定义块可与其他行组合，支持 \cs{newline} 和 \cs{mjtiles}。
   \item \texttt{self-wind} 以 \texttt{east}、\texttt{south}、\texttt{west}、\texttt{north} 为规范写法（区分大小写），也接受 \mjmpsz{E}/\mjmpsz{S}/\mjmpsz{W}/\mjmpsz{N} 与 \mjmpsz{1z}--\mjmpsz{4z} 缩写；遇到未知值时会发出警告，并按 \texttt{east} 处理。
@@ -1897,7 +1905,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
   \item \texttt{panel-label} 只影响显示：它只改中央面板里的文字，不影响座位位置和风位。默认采用该座位的风位；若写成其他风位，会发出警告。
   \item \texttt{hand-count=auto} 为隐藏手牌绘制 13 减去每副副露 3 张牌背；杠按一副副露计。也可以写整数覆盖。
   \item \texttt{hand-state} 可取 \texttt{hidden} 或 \texttt{revealed}；写出座位时 \texttt{self} 默认 \texttt{revealed}，其余座位默认 \texttt{hidden}，未写出的座位保持 \texttt{hidden}（默认 13 张牌背），每个座位都可以显式覆盖（\texttt{self} 写 \texttt{hand-state=hidden} 也生效）。\texttt{hand-muted=true} 把已亮明的手牌变灰；灰化与手牌状态分开控制。花牌默认放在牌河最后一行理论最右侧之后（\texttt{table.flower-placement=hand} 时放在手牌区）；\texttt{riichi=true} 在牌河内侧绘制立直棒。
-  \item \texttt{declare} 为该座位绘制宣言标记：白色粗体文字放在深色框中，位于手牌与牌河之间、靠近该座位，并朝向座位旋转（下 0、右 90、上 180、左 270），与 \pkg{mjrecord} HTML 顶视图中的宣言浮层一致。取值可以是任意 TeX（例如本地化后的“立直”“碰”等）；空值或空白不绘制。标记为纯覆盖层，不改变牌桌尺寸；过长的文本不会自动折行，建议保持简短。它独立于绘制立直棒的 \texttt{riichi} 布尔键。
+  \item \texttt{declare} 为该座位绘制宣言标记：白色粗体文字放在深色框中，位于手牌与牌河之间、靠近该座位，并朝向座位旋转（下 0、右 90、上 180、左 270）。取值可以是任意 TeX（例如本地化后的“立直”“碰”等）；空值或空白不绘制。标记为纯覆盖层，不改变牌桌尺寸；过长的文本不会自动折行，建议保持简短。在 \texttt{table.meld-placement=front} 模式下（\texttt{mcr} 预设默认），标记保留其固定偏移，可能遮挡前方副露行。它独立于绘制立直棒的 \texttt{riichi} 布尔键。
   \item \texttt{players=3} 时，空出的北位在东家视角下是 \texttt{prev}，南家视角下是 \texttt{opposite}，西家视角下是 \texttt{next}。宏包会忽略写在这个座位上的数据并警告；显式的 \texttt{first-dealer-marker} 若指向这里也会警告并省略标记。\texttt{first-dealer-marker=auto} 按三个有效风位（东、西、南）循环，不会指向空出的北位。三麻时 \texttt{self-wind=north} 会发出警告并退回 \texttt{east}。
 \end{itemize}
 
@@ -2078,7 +2086,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
 图中只显示中央面板。
 
 \paragraph{本地化面板名称}
-\cs{mjsettablenames} 只改动数值上方的文字，布局和牌面图案保持不变；如需同时设置座位标签和格式模板，请用 \cs{mjsetlocale}。示例使用 ASCII 标签；中文标签的完整配方见本地化指南。第二次调用恢复默认值，供后续示例使用。
+\cs{mjsettablenames} 只改动数值上方的文字，布局和牌面图案保持不变；如需同时设置座位标签和格式模板，请用 \cs{mjsetlocale}。示例使用 ASCII 标签；中文标签的完整示例见本地化指南。第二次调用恢复默认值，供后续示例使用。
 
 \begin{verbatim}
 \mjsettablenames{cont=Honba, bet=Pot, rest=Wall}
@@ -2187,7 +2195,7 @@ aspect-ratio = 0.7200            % 18pt   / 25pt     （自定义窄牌面）
 \subsection{示例：MCR 牌局}
 \label{sec:mjtabletop-example-mcr}
 
-这一例沿用相同布局，改用国标麻将（MCR）：中式牌面、含八张花牌的 144 张基数、只显示局名和余牌的面板，以及 1、4 点为红色的中式骰子；副露和遮罩写法与上例相同。
+这一例沿用相同布局，改用国标麻将（MCR）：中式牌面、含八张花牌的 144 张基数、只显示局名和余牌的面板，以及 1、4 点为红色的中式骰子；副露和遮罩写法与上例相同。\texttt{mcr} 预设会把明副露绘制在各手牌前方的单独一行（位于手牌与中央之间），符合 MCR 规则 3.6.5。
 
 \paragraph{LaTeX 源码}
 \begin{verbatim}
@@ -2381,9 +2389,11 @@ kpsewhich mahjongkit-tiles-jp.pdf
 请在牌桌或 \texttt{mjrecord} 环境之前调用 \cs{mjsetlocale}，并确认键名属于
 \texttt{label/*}、\texttt{mark/*} 或 \texttt{format/*}；列注标题的冒号要写在值里，
 例如 \texttt{label/record/notes=注释:}。单条记录的 \texttt{labels}/\texttt{marks} 只影响当前
-记录；未知键会发出 \texttt{localisation/unknown-key} 警告并忽略。对于 i18n 配方与完整
+记录；未知键会发出 \texttt{localisation/unknown-key} 警告并忽略。本地化示例与完整
 键列表，请参考 \href{mahjongkit-i18n-zh.pdf}{中文本地化指南}、
-\href{mahjongkit-i18n-ja.pdf}{日文本地化指南}和本中文版手册 \href{mahjongkit-zh.pdf}{mahjongkit-zh.pdf}。
+\href{mahjongkit-i18n-ja.pdf}{日文本地化指南}、本中文版手册
+\href{mahjongkit-zh.pdf}{mahjongkit-zh.pdf} 和日文版手册
+\href{mahjongkit-ja.pdf}{mahjongkit-ja.pdf}。
 
 \medskip
 \textbf{牌谱注释块没有出现。}
@@ -2446,13 +2456,18 @@ kpsewhich mahjongkit-tiles-jp.pdf
 \section{变更记录}
 
 \begin{description}
+\item[1.1.2] MCR 前方副露行、副露靠左开关与验证。\hfill 2027-01-02
+  \begin{itemize}
+  \item 新增 \texttt{table.meld-placement=auto\textbar hand\textbar front\textbar left} 及按预设解析：\texttt{mcr} 预设默认使用 \texttt{front}（手牌与中央之间的单独副露行，MCR 规则 3.6.5），并加深手牌区，使完整的四行牌河保持清晰；\texttt{hand} 保持行内排列，\texttt{left} 支持传统香港的左侧副露区。显式值无论键顺序都优先于预设。
+  \item 文档说明宣言标记可能与前方副露行重叠。
+  \end{itemize}
 \item[1.1.1] 立直与 MCR 预设、可展开牌面查询与自定义牌元数据、文档修正。\hfill 2027-01-01
   \begin{itemize}
   \item 新增 \texttt{preset} 键（\texttt{none}、\texttt{riichi} 或 \texttt{mcr}），可作为宏包选项、\cs{mjsetup} 键或 \texttt{mjtable} 顶层键；预设提供牌面、\texttt{rest.base=auto}、\texttt{panel.rows=auto}、计数显示和牌河容量的版式默认值，显式键优先。
   \item 新增 \texttt{table.river-rows=auto\textbar 3\textbar 4} 以及按预设解析的计数显示默认值。立直预设的中央面板改为紧凑布局：局数、五格宝牌、可选五格里宝牌，然后是左侧上下排列的供托/本场与右侧牌背余牌标记。
   \item 新增可展开单牌查询 \cs{mjsuitof}、\cs{mjrankof}、\cs{mjtypeof}，并为 \cs{mjdeftile} 增加可选 \texttt{kind}、\texttt{suit}、\texttt{rank} 元数据。
   \item 修复 \cs{mjdeftile} 示例分页问题，并高亮 BNF 语法中的自定义字面量。
-  \item 新增简体中文与日文 README，并同步 CTAN/TDS 的多语言文档打包清单与校验。
+  \item 新增简体中文与日文 README。
   \item 修复英文、中文、日文手册及本地化指南中的表格与逐字示例溢出、PDF 书签字符和分页问题。
   \end{itemize}
 \item[1.1.0] 对局记录与俯视牌桌 API 重构、自定义牌字面量、骰子与点棒叠放、点棒样式变体与文档清理。\hfill 2026-12-29
@@ -2462,8 +2477,7 @@ kpsewhich mahjongkit-tiles-jp.pdf
   \item 点棒新增 \texttt{stick-style=center}（默认）与 \texttt{stick-style=ends} 样式，日式和中式面额均适用。
   \item 俯视牌桌支持中式（MCR）四行牌河（最多 24 项），并默认把各座位花牌排在牌河最后一行理论最右侧之后；\texttt{table.flower-placement=hand} 可保持花牌在手牌区。
   \item 对局记录默认巡数标记改为 6 的倍数（6、12、18……），直到当前列数。
-  \item 缓存已渲染的牌盒，自定义牌解析不再使用 \pkg{l3regex}，并且不再依赖 \pkg{graphbox}。
-  \item 重组手册与本地化指南，修正与实现不一致之处，并移除内部打包与 PDF 页面布局说明。
+  \item 不再依赖 \pkg{l3regex} 和 \pkg{graphbox}。
   \item {\sloppy 牌桌以 \texttt{mjtable} 环境为唯一接口；牌桌键按 \texttt{tiles}（牌面）、\texttt{table}（桌面）、\texttt{panel}（中央面板）分组，并引入 \texttt{self-wind}、\texttt{first-dealer-marker}、\texttt{dora-indicators}/\texttt{uradora-indicators} 以及座位键 \texttt{panel-label}/\texttt{hand-state}/\texttt{hand-muted}/\texttt{hand-count=auto}。\par}
   \item \texttt{first-dealer-marker=auto} 按固定起家在各局的自风定位，三麻也跳过北位；标记牌面随 \texttt{round.wind} 变化。
   \item 旧平铺键与兼容别名已移除；\texttt{hand} 只写立牌，副露使用单独的 \texttt{melds} 键。

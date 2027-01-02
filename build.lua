@@ -97,7 +97,8 @@ end
 -- Documentation files copied into doc/latex/mahjongkit and to the flat CTAN
 -- root.  The README image links are flat, so the same image files sit beside
 -- README.md there and in the CTAN root.  No tests, tools, showcase, social
--- preview, Makefile, or build.lua belong in the CTAN archive.
+-- preview, editable SVG sources, Makefile, or build.lua belong in the CTAN
+-- archive.
 docfiles = {
   "README.md",
   "README-zh.md",

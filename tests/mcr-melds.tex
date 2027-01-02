@@ -1,0 +1,205 @@
+% tests/mcr-melds.tex
+%
+% MCR-style meld placement in the top-view table: preset-aware
+% table.meld-placement default/override, content-independent geometry,
+% full 24-tile river clearance, and visible rendering.
+\documentclass{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{mahjongkit}
+\pagestyle{empty}
+\input{tabletop-probes}
+
+\ExplSyntaxOn
+\dim_new:N \l_mcr_block_dim
+\dim_new:N \l_mcr_river_dim
+\dim_new:N \l_mcr_clear_dim
+\cs_new_protected:Npn \mcrplace:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n {#2}
+    \bool_if:NTF \l__mjtabletop_meld_left_bool
+      { \iow_term:n { MCRPLACE-#1=left } }
+      {
+        \bool_if:NTF \l__mjtabletop_meld_front_bool
+          { \iow_term:n { MCRPLACE-#1=front } }
+          { \iow_term:n { MCRPLACE-#1=hand } }
+      }
+    \group_end:
+  }
+\cs_new_protected:Npn \meldorder:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n {#2}
+    \tl_gclear:N \g_probe_seen_tl
+    \bool_set_true:N \g_probe_collect_bool
+    \hbox_set:Nn \l_tmpa_box
+      { \__mjtabletop_hand_box:nn {east} { \c_false_bool } }
+    \bool_set_false:N \g_probe_collect_bool
+    \iow_term:x { MELDORDER-#1=\tl_to_str:V \g_probe_seen_tl }
+    \group_end:
+  }
+\cs_new_protected:Npn \mcrocl:nn #1#2
+  {
+    \group_begin:
+    \__mjtabletop_setup:n {#2}
+    \__mjtabletop_set_size:
+    \hbox_set:Nn \l_tmpa_box
+      { \__mjtabletop_front_hand_block:nn {east} { \c_false_bool } }
+    \dim_set:Nn \l_mcr_block_dim
+      { \box_ht:N \l_tmpa_box + \box_dp:N \l_tmpa_box }
+    \hbox_set:Nn \l_tmpb_box
+      { \__mjtabletop_river_box:nn {east} {0} }
+    \dim_set:Nn \l_mcr_river_dim
+      { \box_ht:N \l_tmpb_box + \box_dp:N \l_tmpb_box }
+    \dim_set:Nn \l_mcr_clear_dim
+      {
+        \l__mjtabletop_hand_thick_dim
+        + \l__mjtabletop_chan_dim
+        - \l__mjtabletop_core_gap_dim
+        - \l_mcr_river_dim
+        - ( \l__mjtabletop_hand_thick_dim / 2
+            + \l_mcr_block_dim / 2 )
+      }
+    \dim_compare:nNnTF { \l_mcr_clear_dim } > { 1pt }
+      { \iow_term:n { MCR-OCCL-#1-OK } }
+      { \iow_term:n { MCR-OCCL-#1-FAIL } }
+    \iow_term:x
+      {
+        MCR-OCCL-#1-CLEAR=\dim_to_decimal_in_unit:nn
+          { \l_mcr_clear_dim } { 1pt }
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+
+\begin{document}
+\ExplSyntaxOn
+\mcrplace:nn{DEFAULT}{self-wind=east,self={hand=123m,river={5p}}}
+\mcrplace:nn{MCR}{preset=mcr,self-wind=east,self={hand=123m,river={5p}}}
+\mcrplace:nn{RIICHI}{preset=riichi,self-wind=east,self={hand=123m,river={5p}}}
+\mcrplace:nn{NONE-FRONT}{
+  preset=none,self-wind=east,table={meld-placement=front},
+  self={hand=123m,river={5p}}}
+\mcrplace:nn{MCR-HAND}{
+  preset=mcr,self-wind=east,table={meld-placement=hand},
+  self={hand=123m,river={5p}}}
+\mcrplace:nn{ORDER1}{
+  preset=mcr,self-wind=east,table={meld-placement=hand},
+  self={hand=123m,river={5p}}}
+\mcrplace:nn{ORDER2}{
+  table={meld-placement=hand},preset=mcr,self-wind=east,
+  self={hand=123m,river={5p}}}
+\mcrplace:nn{LEFT}{
+  self-wind=east,table={meld-placement=left},
+  self={hand=123m,river={5p}}}
+\mcrplace:nn{MCR-LEFT}{
+  preset=mcr,self-wind=east,table={meld-placement=left},
+  self={hand=123m,river={5p}}}
+\mcrplace:nn{LEFT-ORDER1}{
+  preset=mcr,self-wind=east,table={meld-placement=left},
+  self={hand=123m,river={5p}}}
+\mcrplace:nn{LEFT-ORDER2}{
+  table={meld-placement=left},preset=mcr,self-wind=east,
+  self={hand=123m,river={5p}}}
+\mcrplace:nn{BAD}{preset=mcr,self-wind=east,table={meld-placement=sideways},
+  self={hand=123m,river={5p}}}
+\meldorder:nn{HAND}{
+  self-wind=east,self={hand=111p,hand-state=revealed,melds={-222m}}}
+\meldorder:nn{LEFT}{
+  self-wind=east,table={meld-placement=left},
+  self={hand=111p,hand-state=revealed,melds={-222m}}}
+
+% Geometry is content-independent in front mode.
+\probegeom{MCR-FRONT-BASE}{
+  preset=mcr,self-wind=east,round={wind=E,number=1},
+  self={hand=123m,melds={-123m},river={1m,2m,3m}},
+  next={hand=123m,river={1p}},
+  opposite={hand=123m},prev={hand=123m}}
+\probegeom{MCR-FRONT-LONG}{
+  preset=mcr,self-wind=east,round={wind=E,number=1},
+  self={hand=123m456p789s123p456s789m11z22z,
+        melds={-123m,5-55p,=111s,7=77p,Cq9s},
+        river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,
+               1s,2s,3s,4s,5s,6s,7s|8s|9s|1z|2z}},
+  next={hand=123m,river={1p}},
+  opposite={hand=123m},prev={hand=123m}}
+\probegeom{MCR-HAND-BASE}{
+  preset=mcr,self-wind=east,round={wind=E,number=1},
+  table={meld-placement=hand},
+  self={hand=123m,melds={-123m},river={1m,2m,3m}},
+  next={hand=123m,river={1p}},
+  opposite={hand=123m},prev={hand=123m}}
+\probegeom{LEFT-BASE}{
+  preset=none,self-wind=east,round={wind=E,number=1},
+  table={meld-placement=left},
+  self={hand=123m,melds={-123m},river={1m,2m,3m}},
+  next={hand=123m,river={1p}},
+  opposite={hand=123m},prev={hand=123m}}
+
+% A full 24-tile MCR river must stay clear of the front meld row, even
+% with stacked (kakan/daiminkan) melds.
+\mcrocl:nn{FULL}{
+  preset=mcr,self-wind=east,
+  self={hand=123m456p7s,melds={-123m,5-55p,=111s,7=77p},
+        river={1m,2m,3m,4m,5m,6m,7m,8m,9m,1p,2p,3p,4p,5p,6p,7p,8p,9p,
+               1s,2s,3s,4s,5s,6s}},
+  next={hand=123m,river={5p}},
+  opposite={hand=123m,river={5p}},
+  prev={hand=123m,river={5p}}}
+\ExplSyntaxOff
+
+% Page 1: default MCR placement with full river and mixed melds.  The
+% declaration badge is an overlay and may overlap the front meld row.
+\begin{mjtable}
+  preset=mcr,
+  self-wind=east, round={wind=E,number=1}, rest={base=auto},
+  tiles={height=2.4ex},
+  table={background=green!42!black, fit={width=0.9\linewidth}},
+  self={hand=234m567m789m34p22s,
+        river={5p,4s,2z,1p,9s,4p,1s,4z},
+        flowers={Spr,Sum}, score=0, panel-label={E},
+        declare=MCR},
+  next={hand=234m67m88p, melds={-123s,5-55p},
+        river={2p,6z,3s,4z,3p,8p,7z,8m},
+        flowers={Aut,Win}, score=0, panel-label={S}, hand-state=revealed},
+  opposite={hand=234m56m34s, melds={=111m,7=77p},
+        river={7s,4p,8m,4s,1p,8p,1s,6p},
+        flowers={Plu,Orc}, score=0, panel-label={W}, hand-state=revealed},
+  prev={hand=234m678m123s4z, melds={Cq9p},
+        river={2p,1z,8s,4p,5m,7s,2z,3p},
+        flowers={Bam,Chr}, score=0, panel-label={N}, hand-state=revealed},
+\end{mjtable}
+\clearpage
+% Page 2: explicit table.meld-placement=hand overrides the MCR preset.
+\begin{mjtable}
+  preset=mcr,
+  self-wind=east, round={wind=E,number=1},
+  tiles={height=2.4ex},
+  table={background=green!42!black, fit={width=0.9\linewidth},
+         meld-placement=hand},
+  self={hand=234m567m789m34p22s, river={5p,4s}},
+  next={hand=234m67m88p, melds={-123s,5-55p}, river={2p,6z},
+        hand-state=revealed},
+  opposite={hand=234m56m34s, melds={=111m,7=77p}, river={7s,4p},
+            hand-state=revealed},
+  prev={hand=234m678m123s4z, melds={Cq9p}, river={2p,1z},
+        hand-state=revealed},
+\end{mjtable}
+\clearpage
+% Page 3: left meld placement overrides the MCR front default.
+\begin{mjtable}
+  preset=mcr,
+  self-wind=east, round={wind=E,number=1},
+  tiles={height=2.4ex},
+  table={background=green!42!black, fit={width=0.9\linewidth},
+         meld-placement=left},
+  self={hand=234m567m789m34p22s, river={5p,4s}, panel-label={LEFTLABEL}},
+  next={hand=234m67m88p, melds={-123s,5-55p}, river={2p,6z},
+        hand-state=revealed},
+  opposite={hand=234m56m34s, melds={=111m,7=77p}, river={7s,4p},
+            hand-state=revealed},
+  prev={hand=234m678m123s4z, melds={Cq9p}, river={2p,1z},
+        hand-state=revealed},
+\end{mjtable}
+\end{document}

@@ -2,7 +2,7 @@
 % Typeset with XeLaTeX (needs xeCJK, Noto CJK fonts, mahjongkit.sty, and
 % mahjongkitdoc.sty with its booktabs/trimclip/tcolorbox/tabularx dependencies).
 %
-% Copyright (C) 2025-2026 Muka Ngae
+% Copyright (C) 2025-2027 Muka Ngae
 %
 % This file may be distributed and/or modified under the
 % conditions of the LaTeX Project Public License, either
@@ -57,7 +57,7 @@
 \title{mahjongkit 日本語ローカライズガイド\\[0.5ex]
   \large ローカライズ API と表示見本}
 \author{Muka Ngae}
-\date{2027-01-01}
+\date{2027-01-02}
 
 \begin{document}
 \maketitle
@@ -69,9 +69,9 @@
 
 \section{はじめに}
 
-本ガイドは \pkg{mahjongkit} 1.1.1 に対応し、そのローカライズ API を使って、牌卓の局名・
+本ガイドは \pkg{mahjongkit} 1.1.2 に対応し、そのローカライズ API を使って、牌卓の局名・
 カウンタ・座席ラベルと対局記録の見出し・ツモマークを日本語にするための
-レシピと表示見本をまとめたものです。1.1.1 の正規のキー（\zjcmd{mjsetlocale} と
+レシピと表示見本をまとめたものです。1.1.2 の正規のキー（\zjcmd{mjsetlocale} と
 グループ化された牌卓キー）だけを使い、古い書き方には触れません。
 
 完全なキー一覧、既定値、すべてのコマンドはマニュアル
@@ -381,8 +381,8 @@ TeX グループや環境の終了では自動復元されません。
 
 \texttt{round} を \texttt{wind=south, number=2} にすれば \textbf{南二局} と表示されます。
 以下に、中央パネルだけを切り出した二例を並べます：左は
-\texttt{panel.counter-display=numbers} では本場・供託の文字を左に上下表示し、右に牌背アイコンと残り枚数を表示し、
-右側の例では \texttt{panel.counter-display=sticks} で供託棒と本場棒を左に上下表示します（右側には同じく牌背の残り枚数表示が残ります）。
+\texttt{panel.counter-display=numbers} では本場・供託の文字を左に上下表示し、右に牌の背アイコンと残り枚数を表示し、
+右側の例では \texttt{panel.counter-display=sticks} で供託棒と本場棒を左に上下表示します（右側には同じく牌の背の残り枚数表示が残ります）。
 
 \begin{center}
 \mjpanelonly{
@@ -426,7 +426,7 @@ TeX グループや環境の終了では自動復元されません。
 \subsection{中央パネルの書式}
 中央パネルは文書の現在の本文用セリフフォントと同じ光学サイズで組んでから牌卓の比率へ拡大縮小するため、欧文・数字・日本語の字形が本文と揃い、小サイズ向けフォントによる横広がりを避けます。局名行は基準サイズの約 $11/7$ 倍、点数は約 $20/21$ 倍、座席ラベルは約 $6/7$ 倍で、残り枚数・本場／供託・スティックの数字は基準サイズです。基本の行送りは基準サイズの約 $10/7$ 倍、行間は牌高の $1/7$ です。内容が高すぎる場合は四隅の点数に重ならないよう自動縮小されます（通常はカスタムテキストのみ）。
 
-コンパクトプリセット（\texttt{preset=riichi} または \texttt{preset=mcr}）では、供託と本場を左列に上下に並べ（スティック表示では 1000／100 点棒と数字、数値表示では \texttt{Bet}／\texttt{Cont.} の文字）、縦線の右側に牌背アイコンと残り枚数を表示します（数値は既存キーから \texttt{Rest} と同じ規則で算出）。コンパクト表示では \texttt{format/table/rest} の文字ラベルを表示しません。このテンプレートは \texttt{preset=none} の非コンパクト表示とカスタムテキストで引き続き使われます。
+コンパクトプリセット（\texttt{preset=riichi} または \texttt{preset=mcr}）では、供託と本場を左列に上下に並べ（スティック表示では 1000／100 点棒と数字、数値表示では \texttt{Bet}／\texttt{Cont.} の文字）、縦線の右側に牌の背アイコンと残り枚数を表示します（数値は既存キーから \texttt{Rest} と同じ規則で算出）。コンパクト表示では \texttt{format/table/rest} の文字ラベルを表示しません。このテンプレートは \texttt{preset=none} の非コンパクト表示とカスタムテキストで引き続き使われます。
 
 \subsection{panel.rows と自動行}
 
@@ -664,7 +664,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 
 対局記録（\texttt{mjrecord} 環境）の行見出しと列注記の見出しは
 \texttt{label/record/*} で設定します：\texttt{deal}（配牌）、
-\texttt{draw}（ツモ）、\texttt{discard}（打牌）、\texttt{final}（最終形）、
+\texttt{draw}（ツモ）、\texttt{discard}（捨牌）、\texttt{final}（最終形）、
 \texttt{notes}（列注記の見出し、既定 \texttt{Note:}、コロンを含む）。すべての記録マーク（文字・記号を統一）は
 \texttt{mark/record/*} で設定します：\texttt{chii}、\texttt{pon}、\texttt{kan}、
 \texttt{ron}、\texttt{tsumo}、\texttt{riichi}、\texttt{dealt-in}、\texttt{tenpai}、
@@ -675,8 +675,8 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \newcommand{\localeRecord}{%
   \mjsetlocale{
     label/record/deal=配牌, label/record/draw=ツモ,
-    label/record/discard=打牌, label/record/final=最終形,
-    label/record/notes=注釈:,
+    label/record/discard=捨牌, label/record/final=最終形,
+    label/record/notes=注記:,
     mark/record/chii=チー, mark/record/pon=ポン,
     mark/record/kan=カン, mark/record/ron=ロン,
     mark/record/riichi=リーチ, mark/record/tsumo=ツモ,
@@ -690,8 +690,8 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \newcommand{\localeRecord}{%
   \mjsetlocale{
     label/record/deal=配牌, label/record/draw=ツモ,
-    label/record/discard=打牌, label/record/final=最終形,
-    label/record/notes=注釈:,
+    label/record/discard=捨牌, label/record/final=最終形,
+    label/record/notes=注記:,
     mark/record/chii=チー, mark/record/pon=ポン,
     mark/record/kan=カン, mark/record/ron=ロン,
     mark/record/riichi=リーチ, mark/record/tsumo=ツモ,
@@ -724,7 +724,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \end{mjrecord}
 \end{lstlisting}
 
-\texttt{notes} は巡目標示の行（既定の 6/12/18/24/30… の行）に \texttt{[n]} 形式で表示し、同じ列に列注記がある場合はその列の巡数数字を表示しません。対応する注釈ブロックは、列注記がある場合に表の下へ自動的に列番号順で出力されます。見出しは \texttt{label/record/notes}（本ガイドでは「注釈:」、コロンを含む）で、見出しと各注釈項目はともに左揃えです。\pkg{hyperref} を読み込むと \texttt{[n]} は対応する注釈へリンクします。表の幅と \texttt{layout.columns} の列数は変わりません。\texttt{draw}/\texttt{discard} の項目数が \texttt{layout.columns} を超えると列数が自動拡張され \texttt{record/columns-expanded} 警告が出ます。\texttt{layout.columns} が正の整数でない場合は \texttt{record/columns-invalid} 警告を出して既定値 20 を使います。\texttt{notes} のキーが数字でない場合や、1 から最終的な列数の範囲外の場合は \texttt{record/note-out-of-range} 警告を出して無視されます。表の縦方向の行間は \texttt{layout=\{\{row-stretch=...\}\}} で調整できます（既定 0.8、正の数値）。現在の記録だけに適用され、終了後は外側の行間が復元されます。不正な値は \texttt{record/row-stretch-invalid} 警告を出して 0.8 にフォールバックします。
+\texttt{notes} は巡数マーカーの行（既定の 6/12/18/24/30… の行）に \texttt{[n]} 形式で表示し、同じ列に列注記がある場合はその列の巡数数字を表示しません。対応する注記ブロックは、列注記がある場合に表の下へ自動的に列番号順で出力されます。見出しは \texttt{label/record/notes}（本ガイドでは「注記:」、コロンを含む）で、見出しと各注記項目はともに左揃えです。\pkg{hyperref} を読み込むと \texttt{[n]} は対応する注記へリンクします。表の幅と \texttt{layout.columns} の列数は変わりません。\texttt{draw}/\texttt{discard} の項目数が \texttt{layout.columns} を超えると列数が自動拡張され \texttt{record/columns-expanded} 警告が出ます。\texttt{layout.columns} が正の整数でない場合は \texttt{record/columns-invalid} 警告を出して既定値 20 を使います。\texttt{notes} のキーが数字でない場合や、1 から最終的な列数の範囲外の場合は \texttt{record/note-out-of-range} 警告を出して無視されます。表の縦方向の行間は \texttt{layout=\{row-stretch=...\}} で調整できます（既定 0.8、正の数値）。現在の記録だけに適用され、終了後は外側の行間が復元されます。不正な値は \texttt{record/row-stretch-invalid} 警告を出して 0.8 にフォールバックします。
 
 \subsection{ツモ和了とロン和了の記録}
 
@@ -857,8 +857,8 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \mjmpsz{Cq5p} & \mjtiles[2.5em]{Cq5p} & 暗槓（\mjmpsz{X55pX} と同義） \\
 \mjmpsz{<4r56p>} & \mjtiles[2.5em]{<4r56p>} & 灰色マスク；牌を \texttt{<...>} で囲む \\
 \mjmpsz{r5p} & \mjtiles[2.5em]{r5p} & 赤五；\mjmpsz{0p} とも書ける \\
-\mjmpsz{?} & \mjtiles[2.5em]{?} & 不明牌（表向きの疑問符牌） \\
-\mjmpsz{"A"1m} & \mjtiles[2.5em]{"A"1m} & 牌の表面への注釈；任意の TeX は \texttt{\textbackslash mjesc} \\
+\mjmpsz{?} & \mjtiles[2.5em]{?} & 疑問符牌（表向きの未知の牌） \\
+\mjmpsz{"A"1m} & \mjtiles[2.5em]{"A"1m} & 牌の表面への注記；任意の TeX は \texttt{\textbackslash mjesc} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -877,7 +877,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 \end{center}
 
 花牌は三文字名（\mjmpsz{Spr, Sum, Aut, Win, Plu, Orc, Bam, Chr}）または短い
-\suit{f} 花色（\mjmpsz{1f}--\mjmpsz{8f}）で書きます。牌卓の \texttt{flowers=\{\dots\}} は既定で牌河最終行の理論上の右端の右側に配置し
+\suit{f} 花色（\mjmpsz{1f}--\mjmpsz{8f}）で書きます。牌卓の \texttt{flowers=\{\dots\}} は既定で河の最終行の理論上の右端の右側に配置し
 （\texttt{table.flower-placement=river}；\texttt{hand} で手牌側に戻せます）、MCR の \texttt{rest=\{base=144\}} は花牌 8 枚を総数に含めます：
 
 \begin{center}
@@ -951,7 +951,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
 牌 & \texttt{\textbackslash mjtiles} & 行内に牌を並べる；\texttt{\textbackslash mjhand} は手牌を中央揃えで組む \\
 手牌 & \texttt{hand=...} & 牌卓の席の門前の手牌（MPSZ 記法） \\
 副露 & \texttt{melds=...} & チー・ポン・カン；組の区切りは \texttt{;} または \texttt{,} \\
-河（捨て牌） & \texttt{river=...} & 捨て牌の並び；1 行 6 項目、\texttt{\textbar} で強制改行 \\
+河（捨牌） & \texttt{river=...} & 捨牌の並び；1 行 6 項目、\texttt{\textbar} で強制改行 \\
 花牌 & \texttt{flowers=...} & \mjmpsz{Spr}--\mjmpsz{Chr} または \mjmpsz{1f}--\mjmpsz{8f}；MCR は全 8 枚 \\
 牌の背 & \mjmpsz{X} & 牌の背；\texttt{tiles} グループの \texttt{back-color}/\texttt{back-image} または
   \texttt{\textbackslash mjsetup\{back-color=...\}} で色を変更 \\
@@ -995,7 +995,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
         \zjcmd{mjsetlocale} は文書全体に適用されます。MCR の後でリーチに戻すときは、
         変更したキーをすべて上書きし、牌セットも戻します。
   \item \textbf{古いフラットキーを使っている}
-        旧式のフラットキーは 1.1.1 では受理されません。新しい文書では
+        旧式のフラットキーは 1.1.2 では受理されません。新しい文書では
         \texttt{self-wind}, \texttt{round=\{\dots\}}, \texttt{counters=\{\dots\}},
         \texttt{rest=\{\dots\}}, \texttt{tiles=\{\dots\}}, \texttt{table=\{\dots\}},
         \texttt{panel=\{\dots\}}, \texttt{first-dealer-marker}、席の
@@ -1032,9 +1032,9 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
         消えません。ラベルと書式テンプレートは文書共有のレジストリに書き込まれ、
         \zjcmd{mjsetlocale} の設定は TeX グループの終了では復元されません。
         一方、\zjcmd{mjsetup} の設定は現在の TeX グループに限定されます。
-  \item \textbf{牌譜の注釈ブロックが出ない？}
+  \item \textbf{牌譜の注記ブロックが出ない？}
         まず \texttt{notes} キーが \texttt{mjrecord} 環境本体にあるか確認してください。
-        列注記があれば注釈ブロックは表の下へ自動的に出力されます。\texttt{notes} の列番号は
+        列注記があれば注記ブロックは表の下へ自動的に出力されます。\texttt{notes} の列番号は
         1--\texttt{layout.columns} の範囲に収める必要があり、範囲外は
         \texttt{record/note-out-of-range} 警告で無視されます。
   \item \textbf{ログに \texttt{record/columns-expanded} や \texttt{record/columns-invalid} が出る？}
@@ -1048,7 +1048,7 @@ MCR では花牌を含む 144 枚が基準です。\texttt{rest=\{base=144\}}、
   \item \textbf{ローカライズラベルが反映されない、unknown key 警告が出る？}
         牌卓や \texttt{mjrecord} の前に \texttt{\textbackslash mjsetlocale} を呼び、キー名が
         \texttt{label/*}、\texttt{mark/*}、\texttt{format/*} にあるか確認してください。
-        列注記の見出しのコロンは値に含めます（例：\texttt{label/record/notes=注釈:}）。記録ごとの
+        列注記の見出しのコロンは値に含めます（例：\texttt{label/record/notes=注記:}）。記録ごとの
         \texttt{labels}/\texttt{marks} はその記録だけに適用され、未知キーは
         \texttt{localisation/unknown-key} 警告で無視されます。\zjcmd{mjgetlocale} で現在値を
         読み戻せます；未知キーはエラーになります。
