@@ -954,6 +954,6 @@ clean:
 	  tests/*.synctex* tests/*-actual.txt tests/i18n-zh.* tests/i18n-ja.*
 	rm -rf tests/tabletop-results tests/__pycache__ .ruff_cache
 	rm -rf mahjongkit.tds mahjongkit build symmetry-report symmetry-standalone showcase/build
-	find tools tests -type d -name __pycache__ -prune -exec rm -rf {} +
-	find tools tests -type d -name .ruff_cache -prune -exec rm -rf {} +
-	find tools tests -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
+	find tools tests -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
+	find tools tests -type d -name .ruff_cache -prune -exec rm -rf {} + 2>/dev/null || true
+	find tools tests -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete 2>/dev/null || true
