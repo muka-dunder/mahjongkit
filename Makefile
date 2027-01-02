@@ -75,11 +75,13 @@ DOC_FILES = README.md README-zh.md README-ja.md THIRD-PARTY.md LICENSE
 SOURCE_FILES = $(DTX) $(INS) mahjongkitdoc.sty
 
 # Source distribution extras (never in CTAN/TDS)
-SHOWCASE_FILES = showcase/build.sh showcase/README.md \
+# Public snapshots omit the showcase/tools trees; wildcard keeps this list
+# empty there.
+SHOWCASE_FILES = $(wildcard showcase/build.sh showcase/README.md \
                  showcase/classical/ja-wabon.tex showcase/classical/riichi-mahjong.tex \
                  showcase/classical/seiran-guji.tex \
                  showcase/classical/assets/_seal-riichi.tex \
-                 showcase/classical/assets/seal-riichi.pdf
+                 showcase/classical/assets/seal-riichi.pdf)
 SOCIAL_PREVIEW = mahjongkit-social-preview.png
 
 # Package version and date, parsed from \ProvidesExplPackage in the .dtx
@@ -837,20 +839,25 @@ $(DIST): $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(JA_PDF) $(JA_DOC) $(RUNTIME_
          $(DIST_TEST_FILES) tests/golden/visual.png $(TOOLS_FILES)
 	rm -f $(DIST)
 	rm -rf mahjongkit
-	mkdir -p mahjongkit/tests/golden mahjongkit/showcase/classical/assets
+	mkdir -p mahjongkit/tests/golden
 	cp $(DTX) $(INS) $(PDF) $(ZH_PDF) $(ZH_DOC) $(JA_PDF) $(JA_DOC) $(RUNTIME_PDFS) \
 	  $(DOC_FILES) $(DOC_IMAGES) $(I18N_DOCS) $(SOCIAL_PREVIEW) \
 	  mahjongkitdoc.sty mahjongkit/
 	cp Makefile build.lua mahjongkit/
 	cp $(DIST_TEST_FILES) mahjongkit/tests/
 	cp tests/golden/visual.png mahjongkit/tests/golden/
-	cp -R tools mahjongkit/tools
-	find mahjongkit/tools -type d \( -name __pycache__ -o -name .ruff_cache \) \
-	  -prune -exec rm -rf {} +
-	find mahjongkit/tools -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
-	cp showcase/build.sh showcase/README.md mahjongkit/showcase/
-	cp showcase/classical/*.tex mahjongkit/showcase/classical/
-	cp showcase/classical/assets/_seal-riichi.tex showcase/classical/assets/seal-riichi.pdf mahjongkit/showcase/classical/assets/
+	if [ -d tools ]; then \
+	  cp -R tools mahjongkit/tools; \
+	  find mahjongkit/tools -type d \( -name __pycache__ -o -name .ruff_cache \) \
+	    -prune -exec rm -rf {} +; \
+	  find mahjongkit/tools -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete; \
+	fi
+	if [ -d showcase ]; then \
+	  mkdir -p mahjongkit/showcase/classical/assets; \
+	  cp showcase/build.sh showcase/README.md mahjongkit/showcase/; \
+	  cp showcase/classical/*.tex mahjongkit/showcase/classical/; \
+	  cp showcase/classical/assets/_seal-riichi.tex showcase/classical/assets/seal-riichi.pdf mahjongkit/showcase/classical/assets/; \
+	fi
 	cp $(TDS) mahjongkit/
 	zip -q -r $(DIST) mahjongkit
 	rm -rf mahjongkit
@@ -878,7 +885,9 @@ check-version:
 	@grep -qF "\\date{$(DATE)}" mahjongkit-i18n-ja.tex || { echo "ERROR: Japanese i18n guide date out of sync"; exit 1; }
 	@grep -qF "\\pkg{mahjongkit} $(VERSION)" mahjongkit-i18n-zh.tex || { echo "ERROR: Chinese i18n guide version out of sync"; exit 1; }
 	@grep -qF "\\pkg{mahjongkit} $(VERSION)" mahjongkit-i18n-ja.tex || { echo "ERROR: Japanese i18n guide version out of sync"; exit 1; }
-	@grep -qF "\`mahjongkit\` $(VERSION)" showcase/README.md || { echo "ERROR: showcase README version out of sync"; exit 1; }
+	@if [ -f showcase/README.md ]; then \
+	  grep -qF "\`mahjongkit\` $(VERSION)" showcase/README.md || { echo "ERROR: showcase README version out of sync"; exit 1; }; \
+	fi
 	@if [ -n "$(TAG)" ]; then \
 	  case "$(TAG)" in \
 	    v$(VERSION)|$(VERSION)) echo "version OK: $(VERSION) ($(DATE))";; \
